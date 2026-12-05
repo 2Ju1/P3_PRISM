@@ -58,7 +58,7 @@ audio_label <- function(x) {
   result <- sub("^lowlevel\\.", "", result)
   result
 }
-audio_layout <- function(p, height = 360, margin = list(l = 65, r = 35, t = 30, b = 60)) {
+audio_layout <- function(p, height = 360, margin = list(l = 85, r = 35, t = 80, b = 75)) {
   plotly::layout(p, paper_bgcolor = "white", plot_bgcolor = "white",
     font = list(family = "Arial", color = "#0D3D2D"),
     margin = margin)
@@ -175,7 +175,7 @@ insight_server <- function(input, output) {
     p <- plotly::plot_ly(v, x = ~pc, y = ~I(cumulative * 100), type = "scatter",
       mode = "lines", line = list(color = audio_green, width = 3),
       hovertemplate = "PC %{x}개 · 누적 %{y:.1f}%<extra></extra>")
-    p <- plotly::layout(p, xaxis = list(title = "주성분 수",
+    p <- plotly::layout(p, title = "음향 정보의 누적 설명 분산", xaxis = list(title = "주성분 수",
       tickvals = sort(unique(c(1, audio_k, seq(200, max(v$pc), 200)))),
       range = c(0, max(v$pc))),
       yaxis = list(title = "누적 설명 분산 (%)", range = c(0, 102)),
@@ -210,10 +210,11 @@ insight_server <- function(input, output) {
       marker = list(color = audio_green), text = sprintf("%.1f%%", g$contribution),
       hovertemplate = "%{y}<br>제곱 loading 비중 %{x:.1f}%<extra></extra>")
     audio_layout(plotly::layout(p,
+      title = paste(input$di_pc, "음향 범주별 비중"),
       barmode = "group", legend = list(orientation = "h", y = 1.17, x = 0),
       xaxis = list(title = "비중 (%)",
         range = c(0, max(g$contribution, g$input_share) * 1.25)),
-      yaxis = list(title = "")), 350, list(l = 140, r = 20, t = 55, b = 35))
+      yaxis = list(title = "")), 350, list(l = 140, r = 20, t = 85, b = 55))
   })
   output$di_loading_note <- shiny::renderUI({
     audio_note(sprintf("범주별 두 막대는 전처리 후 입력 변수 개수 비중과 %s의 제곱 loading 비중입니다. 각각 합계 100%%이며 인기나 확산에 미치는 영향이 아닙니다. 원본 1,024개 중 분석 가능한 %s개를 사용했고, PC %s개가 음향 분산의 %.1f%%를 보존합니다.",
@@ -297,7 +298,7 @@ insight_server <- function(input, output) {
     x <- audio$global
     x <- x[order(x$percent), ]
     p <- audio_forest(x, "percent", "low_percent", "high_percent", 0, 12)
-    audio_layout(plotly::layout(p,
+    audio_layout(plotly::layout(p, title = "어떤 음향 변수가 Global 차트 성과와 관련됐을까?",
       xaxis = list(title = "음향 변수 1표준편차 증가와 관련된 Global 스트리밍 변화 (%)",
         zeroline = TRUE, zerolinecolor = "#888"), yaxis = list(title = "")), 480)
   })
@@ -319,8 +320,9 @@ insight_server <- function(input, output) {
       showlegend = FALSE,
       text = sprintf("소리 시작 빈도 %.2f SD<br>평균 대비 %+.1f%%", x$x, x$relative),
       hovertemplate = "%{text}<extra></extra>")
-    audio_layout(plotly::layout(p, xaxis = list(title = "소리 시작 빈도 (표준화 값)"),
-      yaxis = list(title = "평균 수준 대비 Global 스트리밍 차이 (%)",
+    audio_layout(plotly::layout(p, title = "소리 시작 빈도가 달라질 때의 스트리밍 차이",
+      xaxis = list(title = "소리 시작 빈도 (표준화 값)"),
+      yaxis = list(title = "평균 수준보다 높거나 낮은 스트리밍 관련성 (%)",
         zeroline = TRUE, zerolinecolor = "#999")), 340)
   })
   expansion_subset <- shiny::reactive({
@@ -348,9 +350,9 @@ insight_server <- function(input, output) {
     x$label <- unname(lookup[x$feature])
     x <- x[order(x$or), ]
     p <- audio_forest(x, "or", "low", "high", 1, 11)
-    audio_layout(plotly::layout(p,
+    audio_layout(plotly::layout(p, title = "음향 특성과 국가 간 확산의 관계",
       xaxis = list(title = if (identical(input$di_outcome, "진입곡의 추가 국가 수"))
-        "추가 국가 수 배율 (IRR)" else "새 국가 진입 오즈비 (OR)",
+        "진입곡의 추가 국가 수 배율 (IRR) · 음향 변수 1표준편차 증가" else "새 국가 진입 오즈비 (OR) · 음향 변수 1표준편차 증가",
         type = "log"), yaxis = list(title = "")), 480)
   })
   output$di_expansion_result <- shiny::renderUI({
@@ -364,7 +366,8 @@ insight_server <- function(input, output) {
       lookup[[sig$feature]], sig$or, sig$low, sig$high, sig$q))
   })
   output$di_cv <- plotly::renderPlotly({
-    x <- if (identical(input$di_sample, "첫 주 1개국 차트 곡")) audio$cv_single else audio$cv
+    cv_sample <- if (!is.null(input$di_cv_sample)) input$di_cv_sample else input$di_sample
+    x <- if (identical(cv_sample, "첫 주 1개국 차트 곡")) audio$cv_single else audio$cv
     p <- plotly::plot_ly()
     p <- plotly::add_markers(p, x = x$roc_auc, y = x$model, name = "ROC-AUC",
       marker = list(color = audio_green, size = 13),
@@ -372,11 +375,13 @@ insight_server <- function(input, output) {
     p <- plotly::add_markers(p, x = x$pr_auc, y = x$model, name = "PR-AUC",
       marker = list(color = audio_purple, size = 13, symbol = "diamond"),
       text = sprintf("%.3f", x$pr_auc), hovertemplate = "%{y}: %{text}<extra></extra>")
-    audio_layout(plotly::layout(p, xaxis = list(title = "아티스트 분리 5-fold 교차검증 점수", range = c(0, 1)),
+    audio_layout(plotly::layout(p, title = "새 국가 진입 여부 예측 성능",
+      xaxis = list(title = "아티스트 분리 5-fold 교차검증 점수", range = c(0, 1)),
       yaxis = list(title = "", autorange = "reversed")), 350)
   })
   output$di_cv_result <- shiny::renderUI({
-    limited <- identical(input$di_sample, "첫 주 1개국 차트 곡")
+    cv_sample <- if (!is.null(input$di_cv_sample)) input$di_cv_sample else input$di_sample
+    limited <- identical(cv_sample, "첫 주 1개국 차트 곡")
     x <- if (limited) audio$cv_single else audio$cv
     ci <- if (limited) audio$summary$single_market_cv_delta_ci else audio$summary$cv_delta_ci
     b <- x[2, ]; named <- x[3, ]; pca <- x[4, ]
