@@ -30,8 +30,7 @@ if (d1_ready) {
   d1_bridge_choices <- setNames(D1$bridge_ids, sprintf("%s · %s (%s에서 시작)",
     d1_songs$title[match(D1$bridge_ids, d1_songs$id)], d1_songs$artist[match(D1$bridge_ids, d1_songs$id)],
     ko(d1_songs$first_country[match(D1$bridge_ids, d1_songs$id)])))
-  d1_pc_share <- diff(c(0, D1$variance$cumulative[1:5]))
-  d1_pc_choices <- setNames(paste0("PC", 1:5), sprintf("소리 축 %d (소리 차이의 %.0f%%)", 1:5, 100 * d1_pc_share))
+  d1_pc_choices <- setNames(paste0("PC", 1:5), paste0("PC", 1:5))
 }
 
 d1_song <- function(id) d1_songs[d1_songs$id == id, ][1, ]
@@ -350,7 +349,7 @@ data1_server <- function(input, output, session) {
     groups <- list(list(0, "퍼지지 않은 곡", D1_GRAY, 0.45), list(1, "퍼진 곡", D1_SPREAD, 0.9))
     for (g in groups) {
       d <- a[a$expanded == g[[1]], ]
-      fig <- fig %>% add_trace(type = "scatter", mode = "markers", x = d[[input$d1_ax_x]], y = d[[input$d1_ax_y]],
+      fig <- fig %>% add_trace(type = "scattergl", mode = "markers", x = d[[input$d1_ax_x]], y = d[[input$d1_ax_y]],
                                name = sprintf("%s (%s곡)", g[[2]], fmt_int(nrow(d))),
                                marker = list(size = 7, color = g[[3]], opacity = g[[4]], line = list(color = "white", width = 0.5)),
                                text = sprintf("%s · %s<br>8–90일 새 나라 %d곳", d$title, d$artist, d$new_after), hoverinfo = "text")
@@ -360,8 +359,8 @@ data1_server <- function(input, output, session) {
     rx <- span(a[[input$d1_ax_x]]); ry <- span(a[[input$d1_ax_y]])
     hidden <- sum(a[[input$d1_ax_x]] < rx[1] | a[[input$d1_ax_x]] > rx[2] | a[[input$d1_ax_y]] < ry[1] | a[[input$d1_ax_y]] > ry[2])
     fig %>% layout(title = sprintf("소리 지도: 가까운 점일수록 소리가 비슷함 (n=%s곡)", fmt_int(nrow(a))), margin = list(t = 50, b = 100),
-                   xaxis = list(title = names(d1_pc_choices)[d1_pc_choices == input$d1_ax_x], zeroline = FALSE, range = rx),
-                   yaxis = list(title = names(d1_pc_choices)[d1_pc_choices == input$d1_ax_y], zeroline = FALSE, range = ry),
+                   xaxis = list(title = input$d1_ax_x, zeroline = FALSE, range = rx),
+                   yaxis = list(title = input$d1_ax_y, zeroline = FALSE, range = ry),
                    legend = list(orientation = "h", y = -0.2, x = 0),
                    annotations = list(list(x = 1, y = 1, xref = "paper", yref = "paper", xanchor = "right", showarrow = FALSE,
                                            text = sprintf("소리가 아주 특이한 %d곡은 그림 밖", hidden), font = list(color = "#666", size = 11))))
