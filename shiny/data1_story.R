@@ -85,6 +85,11 @@ D1_CSS <- "
 .d1-page .well h3 { margin: 8px 0; }
 .d1-page .gtitle { fill: #0A3D2A !important; font-weight: 700 !important; }
 .d1-page details { margin: 16px 0; }
+.d1-transition { display: flex; align-items: center; gap: 30px; margin: 68px 0 0; padding: 32px 38px; background: #F0F7F2; border-left: 4px solid #4C9270; border-radius: 8px; }
+.d1-transition h2 { margin: 0 0 10px; color: #0A3D2A; font-size: 26px; font-weight: 700; }
+.d1-transition p { margin: 0; max-width: 670px; line-height: 1.65; }
+.d1-transition svg { width: 180px; min-width: 120px; height: 46px; margin-left: auto; }
+@media (max-width: 700px) { .d1-transition { padding: 26px 24px; } .d1-transition svg { display: none; } }
 "
 d1_note <- function(...) helpText(...)
 d1_key <- function(...) p(class = "d1-key", ...)
@@ -136,33 +141,40 @@ data1_ui <- function() {
       d1_key(sprintf("ROC-AUC %.3f → %.3f, 2–7일 확산까지 알면 %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5])),
       d1_note("ROC-AUC는 정답률이 아니라 퍼진 곡을 위에 놓는 능력 (0.5 = 무작위 순위)")),
 
-    d1_block("4. 확산된 곡은 음향 특성이 다를까?",
+    div(class = "d1-transition",
+      div(h2("음악 자체의 특성에 주목하다"),
+          p("앞서 차트 성과를 통해 음악의 인기와 확산 패턴을 살펴보았습니다. 그렇다면 음악을 구성하는 음향 특성은 인기와 국가 간 확산에 어떤 관계를 가질까요?")),
+      tags$svg(`viewBox` = "0 0 220 44", `aria-hidden` = "true",
+        tags$path(d = "M2 22 H28 L37 16 L46 30 L57 6 L68 38 L79 18 L90 25 L101 11 L112 33 L123 19 L134 25 L145 4 L156 40 L167 16 L178 27 L188 22 H218",
+                  fill = "none", stroke = "#4C9270", `stroke-width` = "2.5", `stroke-linecap` = "round", `stroke-linejoin` = "round"))),
+
+    d1_block("1. 확산된 곡은 음향 특성이 다를까?",
     h3("① PCA 분석 및 해석", class = "d1-section"),
     d1_key(sprintf("분석 %s곡 · 원본 음향 변수 %s개 · 전처리 후 %s개 · 90%% 보존 주성분 %s개 · 누적 설명 분산 %.1f%%",
       fmt_int(nrow(audio$songs)), fmt_int(D1$audio_counts$raw_features), fmt_int(nrow(audio$loadings)), audio_k, 100 * audio$variance$cumulative[audio_k])),
     div(class = "d1-chart", plotlyOutput("di_variance", height = "390px")),
     selectInput("di_pc", "범주별 기여를 볼 주성분", choices = audio_pc, selected = "PC1"),
     div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
-    d1_note("주파수 대역을 여러 구간으로 나누고 각 구간의 평균·변동을 기록해 주파수 관련 변수가 많습니다. 진한 막대가 연한 막대보다 길면 해당 PC에서 변수 개수에 비해 기여가 큰 범주입니다. 이는 인기나 확산에 대한 영향이 아닙니다."),
+    d1_note("주파수 대역을 나눠 측정해 관련 변수가 많습니다. 진한 막대가 연한 막대보다 길면 해당 PC에서 변수 개수 대비 기여가 큽니다. 인기나 확산에 대한 영향은 아닙니다."),
     h3("② 확산곡과 미확산곡 비교", class = "d1-section"),
     fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
              column(4, selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2")),
              column(4, checkboxInput("d1_audio_single", "첫 주 1개국 출발 곡", FALSE))),
     div(class = "d1-chart", plotlyOutput("d1_sound_map", height = "500px")),
-    d1_note(sprintf("두 축이 담는 것은 소리 차이의 %.0f%%뿐입니다. 소리는 한두 가지로 요약되지 않아, 축을 바꿔 가며 확인할 수 있게 했습니다. 여기서 '퍼진 곡'은 8–90일 사이에 새 나라에 한 곳이라도 들어간 곡입니다.",
+    d1_note(sprintf("기본 두 축은 소리 차이의 %.0f%%를 담습니다. '퍼진 곡'은 8–90일 사이 새 나라에 한 곳 이상 진입한 곡입니다.",
                      100 * D1$variance$cumulative[2])),
     d1_key("전체 음향 패턴에서는 확산곡의 뚜렷한 공통점을 발견하지 못했습니다."),
-    d1_note("그렇다면 개별 음향 특성은 음악의 인기와 국가 간 확산에 어떤 관계를 가질까요?")),
+    d1_note("이제 개별 음향 특성을 살펴봅니다.")),
 
-    d1_block("5. 어떤 음향 특성이 음악의 인기와 확산에 관련될까?",
+    d1_block("2. 어떤 음향 특성이 음악의 인기와 확산에 관련될까?",
     h3("① 음향 특성과 글로벌 인기의 관계", class = "d1-section"),
     div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
-    d1_muted("대표 음향 변수 11개의 조정된 관련성과 95% 신뢰구간입니다. 소리 시작 빈도는 새로운 음이나 박자가 시작되는 빈도로, 곡의 빠르기(BPM)와는 다릅니다. 1표준편차 높을 때 관측된 Global 90일 스트리밍이 약 41% 높은 방향이었습니다 (FDR q=0.028). 원인이라는 뜻은 아닙니다."),
+    d1_note("대표 음향 변수 11개·95% 신뢰구간. 소리 시작 빈도가 1표준편차 높을 때 Global 90일 스트리밍은 약 41% 높은 방향이었습니다 (FDR q=0.028). 새 음이나 박자가 시작되는 빈도로 BPM과 다르며, 인과효과를 뜻하지 않습니다."),
     div(class = "d1-chart", plotlyOutput("di_global_onset", height = "390px")),
     h3("② 음향 특성과 국가 간 확산의 관계", class = "d1-section"),
     fluidRow(column(4, selectInput("di_sample", "분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "결과", c("진입곡의 추가 국가 수", "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "보정 수준", c("배경 보정", "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
     uiOutput("di_expansion_n"), div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
-    d1_muted("소리의 밝기는 고음 성분이 상대적으로 얼마나 강한지를 나타냅니다. 전체 곡에서 첫 주 반응까지 고려하면 새 국가에 진입한 곡의 추가 국가 수와 음의 관계를 보였습니다. 새 국가 진입 여부는 다중검정 보정 뒤 뚜렷한 음향 변수가 없었습니다. 선택한 표본·결과·보정 수준에 따라 위 그림의 색과 값이 달라집니다."),
+    d1_note("전체 곡에서 첫 주 반응을 고려하면 소리의 밝기(고음 성분의 상대적 강도)는 진입곡의 추가 국가 수와 음의 관계를 보였습니다. 새 국가 진입 여부에서는 FDR 보정 후 유의한 음향 변수가 없었습니다."),
     h3("③ 무엇을 알면 확산될 곡을 예측할 수 있을까?", class = "d1-section"),
     h5("전체 차트 데이터"),
     div(class = "d1-chart", plotlyOutput("d1_score_big", height = "350px")),
@@ -171,7 +183,7 @@ data1_ui <- function() {
     h5("음향 데이터가 매칭된 곡"),
     selectInput("di_cv_sample", "예측 분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"), selected = "전체 곡"),
     div(class = "d1-chart", plotlyOutput("di_cv", height = "460px")), uiOutput("di_cv_result"),
-    d1_muted("A: 연도·최초 시장, B: A+첫 주 차트 반응, C: B+대표 음향 11개, D: B+전체 음향 PCA입니다. 같은 곡을 아티스트별로 분리한 5-fold 교차검증으로 비교했습니다. ROC-AUC는 퍼진 곡을 미확산곡보다 위에 놓는 능력, PR-AUC는 퍼진 곡을 찾을 때 정밀도와 재현율을 함께 본 값입니다. 새 국가 진입곡이 적어 두 지표를 함께 봅니다. 전체 차트와 음향 매칭 곡은 표본·검증 방식이 달라 점수를 직접 비교하지 않습니다."),
+    d1_note("A=연도·최초 시장, B=A+첫 주 반응, C=B+대표 음향 11개, D=B+전체 음향 PCA. 아티스트 분리 5-fold 교차검증입니다. ROC-AUC는 순위 구분 능력, PR-AUC는 드문 진입곡의 탐지 성능을 보여줍니다. 위 전체 차트 모델과는 표본·검증 방식이 달라 점수를 직접 비교하지 않습니다."),
     bridge("➜ 퍼질 곡을 알려준 것은 소리가 아니라 첫 주에 실제로 일어난 일이었습니다.")),
 
     d1_block("분석 대상",
