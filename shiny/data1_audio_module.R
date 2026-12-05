@@ -211,10 +211,10 @@ insight_server <- function(input, output) {
       hovertemplate = "%{y}<br>제곱 loading 비중 %{x:.1f}%<extra></extra>")
     audio_layout(plotly::layout(p,
       title = paste(input$di_pc, "음향 범주별 비중"),
-      barmode = "group", legend = list(orientation = "h", y = 1.05, x = 0),
+      barmode = "group", legend = list(orientation = "h", y = -0.48, x = 0, yanchor = "top"),
       xaxis = list(title = "비중 (%)",
         range = c(0, max(g$contribution, g$input_share) * 1.25)),
-      yaxis = list(title = "")), 350, list(l = 150, r = 35, t = 120, b = 75))
+      yaxis = list(title = "")), 480, list(l = 150, r = 35, t = 85, b = 145))
   })
   output$di_loading_note <- shiny::renderUI({
     audio_note(sprintf("범주별 두 막대는 전처리 후 입력 변수 개수 비중과 %s의 제곱 loading 비중입니다. 각각 합계 100%%이며 인기나 확산에 미치는 영향이 아닙니다. 원본 1,024개 중 분석 가능한 %s개를 사용했고, PC %s개가 음향 분산의 %.1f%%를 보존합니다.",
@@ -378,8 +378,8 @@ insight_server <- function(input, output) {
     audio_layout(plotly::layout(p, title = "새 국가 진입 여부 예측 성능",
       xaxis = list(title = "아티스트 분리 5-fold 교차검증 점수", range = c(0, 1)),
       yaxis = list(title = "", autorange = "reversed"),
-      legend = list(orientation = "h", x = 0, y = 1.05)), 350,
-      list(l = 210, r = 45, t = 115, b = 95))
+      legend = list(orientation = "h", x = 0, y = -0.46, yanchor = "top")), 460,
+      list(l = 210, r = 45, t = 85, b = 145))
   })
   output$di_cv_result <- shiny::renderUI({
     cv_sample <- if (!is.null(input$di_cv_sample)) input$di_cv_sample else input$di_sample

@@ -142,7 +142,7 @@ data1_ui <- function() {
       fmt_int(nrow(audio$songs)), fmt_int(D1$audio_counts$raw_features), fmt_int(nrow(audio$loadings)), audio_k, 100 * audio$variance$cumulative[audio_k])),
     div(class = "d1-chart", plotlyOutput("di_variance", height = "390px")),
     selectInput("di_pc", "범주별 기여를 볼 주성분", choices = audio_pc, selected = "PC1"),
-    div(class = "d1-chart", plotlyOutput("di_loading_family", height = "420px")),
+    div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
     d1_note("주파수 대역을 여러 구간으로 나누고 각 구간의 평균·변동을 기록해 주파수 관련 변수가 많습니다. 진한 막대가 연한 막대보다 길면 해당 PC에서 변수 개수에 비해 기여가 큰 범주입니다. 이는 인기나 확산에 대한 영향이 아닙니다."),
     h3("② 확산곡과 미확산곡 비교", class = "d1-section"),
     fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
@@ -170,7 +170,7 @@ data1_ui <- function() {
                      fmt_int(D1$split$n[D1$split$role == "train"]), fmt_int(D1$split$n[D1$split$role == "validation"]))),
     h5("음향 데이터가 매칭된 곡"),
     selectInput("di_cv_sample", "예측 분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"), selected = "전체 곡"),
-    div(class = "d1-chart", plotlyOutput("di_cv", height = "400px")), uiOutput("di_cv_result"),
+    div(class = "d1-chart", plotlyOutput("di_cv", height = "460px")), uiOutput("di_cv_result"),
     d1_muted("A: 연도·최초 시장, B: A+첫 주 차트 반응, C: B+대표 음향 11개, D: B+전체 음향 PCA입니다. 같은 곡을 아티스트별로 분리한 5-fold 교차검증으로 비교했습니다. ROC-AUC는 퍼진 곡을 미확산곡보다 위에 놓는 능력, PR-AUC는 퍼진 곡을 찾을 때 정밀도와 재현율을 함께 본 값입니다. 새 국가 진입곡이 적어 두 지표를 함께 봅니다. 전체 차트와 음향 매칭 곡은 표본·검증 방식이 달라 점수를 직접 비교하지 않습니다."),
     bridge("➜ 퍼질 곡을 알려준 것은 소리가 아니라 첫 주에 실제로 일어난 일이었습니다.")),
 
