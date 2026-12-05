@@ -27,7 +27,6 @@ if (d1_ready) {
   d1_songs <- D1$songs
   d1_n <- nrow(d1_songs)
   d1_eff <- function(rq, step) D1$effects[D1$effects$rq == rq & D1$effects$step == step, ][1, ]
-  d1_pair_choices <- setNames(seq_len(nrow(D1$pairs)), D1$pairs$label)
   d1_bridge_choices <- setNames(D1$bridge_ids, sprintf("%s · %s (%s에서 시작)",
     d1_songs$title[match(D1$bridge_ids, d1_songs$id)], d1_songs$artist[match(D1$bridge_ids, d1_songs$id)],
     ko(d1_songs$first_country[match(D1$bridge_ids, d1_songs$id)])))
@@ -37,53 +36,12 @@ if (d1_ready) {
 
 d1_song <- function(id) d1_songs[d1_songs$id == id, ][1, ]
 
-# 한 곡이 며칠째에 어느 나라에 처음 들어갔는지 (첫날 나라 = 별)
-d1_song_map <- function(id, upto, color) {
-  e <- D1$entries[D1$entries$song_id == id & D1$entries$lag_day <= upto, ]
-  e <- e[order(e$lag_day), ]
-  s <- d1_song(id)
-  origin <- e[e$lag_day == 0, ]
-  later <- e[e$lag_day > 0, ]
-  plot_ly() %>%
-    add_trace(type = "scattergeo", mode = "markers", locations = unname(iso3_of[later$country]), locationmode = "ISO-3",
-              marker = list(size = 9, color = color, opacity = 0.85, line = list(color = "white", width = 1)),
-              text = sprintf("%s · %d일째에 처음 오름", ko(later$country), later$lag_day), hoverinfo = "text", showlegend = FALSE) %>%
-    add_trace(type = "scattergeo", mode = "markers", locations = unname(iso3_of[origin$country]), locationmode = "ISO-3",
-              marker = list(size = 15, color = "#222", symbol = "star"),
-              text = sprintf("%s · 첫날", ko(origin$country)), hoverinfo = "text", showlegend = FALSE) %>%
-    layout(title = list(text = sprintf("<b>%s</b> · %s<br><sup>%d일째까지 새로 들어간 나라 %d곳 (★ = 첫날 나라)</sup>",
-                                       s$title, s$artist, upto, nrow(later)), font = list(size = 15)),
-           geo = GEO_LAYOUT, margin = list(l = 0, r = 0, t = 60, b = 0))
-}
-
-# 두 곡의 '들어간 나라 수'가 날마다 어떻게 늘었는지
-d1_cumulative <- function(ids, colors, upto) {
-  fig <- plot_ly()
-  for (k in seq_along(ids)) {
-    e <- D1$entries[D1$entries$song_id == ids[k], ]
-    y <- vapply(0:89, function(d) sum(e$lag_day <= d), 0)
-    s <- d1_song(ids[k])
-    fig <- fig %>%
-      add_trace(type = "scatter", mode = "lines", x = 0:89, y = y, name = s$title, line = list(color = colors[k], width = 3),
-                text = sprintf("%s<br>%d일째: %d개 나라", s$title, 0:89, y), hoverinfo = "text") %>%
-      add_annotations(x = 89, y = y[90], text = sprintf("<b>%s</b> %d개국", s$title, y[90]), showarrow = FALSE,
-                      xanchor = "right", yanchor = "bottom", font = list(color = "#333"))
-  }
-  fig %>% layout(title = "들어간 나라 수가 날마다 어떻게 늘었나 (두 곡)", margin = list(t = 50),
-                 xaxis = list(title = "처음 차트에 오른 뒤 며칠째", range = c(0, 90)),
-                 yaxis = list(title = "차트에 오른 나라 수 (누적)", rangemode = "tozero"),
-                 shapes = list(list(type = "line", x0 = upto, x1 = upto, yref = "paper", y0 = 0, y1 = 1, line = list(dash = "dot", color = "#888"))),
-                 showlegend = FALSE)
-}
-
-d1_song_card <- function(id, color, tag) {
-  s <- d1_song(id)
-  column(6, div(style = sprintf("border-left: 6px solid %s; padding: 8px 14px; background: #F8FAFA; border-radius: 6px;", color),
-    h4(tag), p(strong(s$title), " · ", s$artist),
-    p(sprintf("첫날: %s 차트 %d위 (%s 한 곳)", ko(s$first_country), s$first_rank, ko(s$first_country))),
-    p(sprintf("그 뒤 89일 중 차트에 있던 날: %d일", s$days_after)),
-    p(strong(sprintf("새로 들어간 나라: %d곳", s$new_after)))))
-}
+# 평면 지도: 처음 차트에 오른 시기별로 나라를 칠한다 (첫날 나라 = 황색, 늦을수록 옅은 초록)
+D1_PERIODS <- c("첫날 나라", "2–7일", "8–30일", "31–60일", "61–90일")
+D1_PERIOD_COLORS <- c("#E3A21A", "#0A3D2A", "#1F7A4D", "#6DB38A", "#BFDFCB")
+D1_FLAT_GEO <- list(projection = list(type = "equirectangular"), showframe = FALSE, showcoastlines = FALSE,
+                    showland = TRUE, landcolor = "#EEF1EF", showcountries = TRUE, countrycolor = "white",
+                    lonaxis = list(range = c(-170, 180)), lataxis = list(range = c(-56, 80)))
 
 # 조건을 맞춘 뒤 첫날 순위에 따른 결과 곡선 (가는 띠 = 그럴듯한 범위)
 d1_curve <- function(rq, stage, color, ytitle, title) {
@@ -151,6 +109,23 @@ d1w_model_labels <- c("아무 조건도 안 맞춤", "+ 첫날 재생 수·시�
 d1w_auc_labels <- c("첫 주에 차트에 있던 날 수만", "첫날에 알 수 있는 정보", "+ 첫 주에 차트에 있던 날 수",
                     "첫날 정보 + 2–7일에 새로 간 나라", "위 정보 + 첫 주에 차트에 있던 날 수")
 
+# Data 1 탭에만 적용하는 여백 (다른 탭에는 영향 없음)
+D1_CSS <- "
+.d1-page { padding-bottom: 80px; }
+.d1-page h2 { margin: 36px 0 18px; }
+.d1-page hr { margin: 80px 0 0; }
+.d1-page h3 { margin: 56px 0 28px; font-weight: 700; }
+.d1-page h4 { margin: 60px 0 22px; font-weight: 700; }
+.d1-page p.text-muted { margin: 18px 0 28px; }
+.d1-page .well { margin: 20px 0; padding: 24px; }
+.d1-page .well h5, .d1-page .well p.text-muted { margin: 0; }
+.d1-page .well h3 { margin: 18px 0 14px; }
+.d1-page .alert { margin: 32px 0 !important; padding: 20px 24px; line-height: 1.7; }
+.d1-page .html-widget { margin-bottom: 12px; }
+.d1-page ul { margin: 20px 0; line-height: 1.9; }
+.d1-page details { margin: 20px 0; }
+"
+
 # ---- 화면 ------------------------------------------------------------------------
 data1_ui <- function() {
   if (!d1_ready) return(tagList(h3("Data 1 결과 파일(data1/data1_story.rds, data1_firstweek.rds)을 찾을 수 없습니다.")))
@@ -160,7 +135,8 @@ data1_ui <- function() {
   new_scope <- sprintf("신곡 분석: 2017–2018년에 발매되어 한 나라에서 처음 차트에 오른 %s곡", fmt_int(W$n))
   all_scope <- sprintf("전체 곡 분석: %s곡", fmt_int(sum(r$tracks)))
   card <- function(title, value, note) column(4, wellPanel(h5(title), h3(value), p(class = "text-muted", note)))
-  tagList(
+  div(class = "d1-page",
+    tags$style(HTML(D1_CSS)),
     h2("Data 1 · 첫 주에 오래 머문 곡은 더 멀리 퍼질까?"),
     d1_muted("자료: Spotify 나라별 일간 차트 · 질문마다 대상 곡이 다르므로 그림 아래의 곡 수를 확인하세요."),
     div(class = "alert alert-info",
@@ -172,32 +148,14 @@ data1_ui <- function() {
       card("조건을 모두 맞춰도, 첫 주에 하루 더 머문 곡은", sprintf("새 나라 %+.3f곳", m4$est), sprintf("100곡당 약 %.0f곳 더", 100 * m4$est)),
       card("퍼질 곡 맞히기: 첫날 정보 → 첫 주 머문 날 추가", sprintf("%s → %s", d1_pct(au$auc[2]), d1_pct(au$auc[3])), "50%는 동전 던지기")
     ),
-    tags$details(tags$summary("처음 보는 분을 위한 낱말 풀이"), tags$ul(
-      tags$li(strong("남은 날: "), "곡이 처음 차트에 오른 다음 날부터 89일 동안, 어느 나라 차트에든 있었던 날 수입니다."),
-      tags$li(strong("새 나라: "), "전체 곡 분석에서는 첫날 뒤에 처음으로 차트에 오른 나라, 신곡 분석에서는 8–90일째에 처음 오른 나라입니다."),
-      tags$li(strong("첫 주에 차트에 있던 날: "), "처음 오른 나라의 차트에 첫 7일 중 며칠 있었는지입니다."),
-      tags$li(strong("첫날 순위: "), "처음 오른 날 차트에서의 위치입니다. 나라마다 차트 길이가 달라 '위에서 몇 %'로 바꿔 비교했고, 200위 차트 기준으로 몇 위쯤인지 함께 적었습니다."),
-      tags$li(strong("조건을 맞춘다: "), "첫날 재생 수나 아티스트의 유명세처럼 결과에 함께 영향을 줄 만한 것이 같은 곡끼리 비교한 것처럼 계산하는 것입니다."),
-      tags$li(strong("맞히는 비율: "), "퍼진 곡 하나와 퍼지지 않은 곡 하나를 무작위로 뽑아 보여줬을 때, 어느 쪽이 퍼질지 맞히는 비율입니다. 50%는 동전 던지기와 같습니다."))),
 
     hr(),
-    h3("도입 · 비슷하게 시작한 두 곡, 90일 뒤엔?"),
-    d1_muted("두 곡 모두 첫날 미국 차트 한 곳에서, 160위 아래로 시작했습니다. 그리고 둘 다 90일 거의 내내 차트에 남았습니다. 재생 버튼을 누르면 날짜가 흐릅니다."),
-    fluidRow(column(6, selectInput("d1_pair", "두 곡 고르기", d1_pair_choices)),
-             column(6, sliderInput("d1_day", "처음 차트에 오른 뒤 며칠째까지 볼까요?", 0, 89, 89, step = 1,
-                                   animate = animationOptions(interval = 180)))),
-    uiOutput("d1_pair_cards"),
-    fluidRow(column(6, plotlyOutput("d1_map_spread", height = "360px")), column(6, plotlyOutput("d1_map_stay", height = "360px"))),
-    plotlyOutput("d1_cumulative", height = "320px"),
-    bridge("➜ 두 곡 모두 오래 남았지만 한 곡만 퍼졌습니다. 곡 전체로 넓혀, 첫 주부터 차례로 따져 봅니다."),
-
-    hr(),
-    h3("RQ 1 · 첫 주에 오래 머문 곡은 더 멀리 퍼질까?"),
+    h3("RQ 1 · 첫 주에 한 나라 차트에 오래 머문 곡은 다른 나라 차트에도 더 많이 갈까?"),
     h4("왜 첫 7일로 나눴나"),
     plotlyOutput("d1w_spread", height = "330px"),
     d1_muted(sprintf("곡당 평균 들어간 나라 수: 첫날 %.2f곳 → 7일 %.2f곳 → 90일 %.2f곳. 첫 7일의 모습을 보고, 8–90일에 새 나라로 가는지를 따로 봅니다. (%s)",
                      sp[1], sp[2], sp[3], all_scope)),
-    h4("첫 주에 1–3일 머문 곡과 4–7일 머문 곡"),
+    h4("첫 주에 특정 나라의 차트에 1–3일 머문 곡과 4–7일 머문 곡"),
     fluidRow(column(6, plotlyOutput("d1w_group_mean", height = "380px")), column(6, plotlyOutput("d1w_group_any", height = "380px"))),
     d1_muted(sprintf("%s. 이 가운데 %.1f%%는 8–90일째에 새 나라가 한 곳도 없었습니다.", new_scope, 100 * W$zero_share)),
     h4("전체 곡으로 넓혀 보면: 90일 동안 오래 남은 곡은 더 많은 나라에 갔을까?"),
@@ -278,11 +236,11 @@ data1_ui <- function() {
 
     hr(),
     h3("곡은 어느 나라로 건너갔을까? → Data 2로"),
-    d1_muted("한 나라에서 시작해 몇 주에 걸쳐 퍼진 곡을 고르면, 출발 나라에서 새로 들어간 나라로 선을 긋습니다. 선 색은 Data 2와 같습니다: 주황 = 출발 나라와 같은 말, 파랑 = 다른 말."),
+    d1_muted("한 나라에서 시작해 몇 주에 걸쳐 퍼진 곡을 고르면, 나라마다 처음 차트에 오른 시기를 색으로 보여줍니다. 황색 = 첫날 나라, 초록은 옅을수록 늦게 들어간 나라입니다. 회색은 90일 안에 들어가지 않은 나라입니다."),
     fluidRow(column(8, selectInput("d1_bridge_song", "곡 고르기", d1_bridge_choices, width = "100%")),
              column(4, uiOutput("d1_bridge_cards"))),
     plotlyOutput("d1_bridge_map", height = "460px"),
-    d1_muted("선은 단순하게 출발 나라에서 그었습니다. 실제로는 중간에 들른 나라를 거쳐 건너갔을 수도 있습니다. 전 세계 동시 발매곡은 시차 때문에 한 나라에서 먼저 시작한 것처럼 보여 목록에서 뺐습니다."),
+    d1_muted("나라에 마우스를 올리면 며칠째에 올랐는지, 출발 나라와 같은 말을 쓰는지 볼 수 있습니다. 전 세계 동시 발매곡은 시차 때문에 한 나라에서 먼저 시작한 것처럼 보여 목록에서 뺐습니다."),
     div(class = "alert alert-success", style = "margin-top: 10px;",
         strong("➜ Data 2: "), "곡 하나로는 우연일 수 있습니다. 모든 곡과 모든 나라쌍으로 넓혀, 노래가 사람이 많이 오가는 길과 같은 말을 쓰는 길로 더 많이 건너갔는지 Data 2 탭에서 따져 봅니다."),
 
@@ -370,17 +328,6 @@ data1_server <- function(input, output, session) {
     d1_range(c("첫날 정보에 더할 때", "2–7일 확산까지 알 때"), 100 * z$diff, 100 * z$lo, 100 * z$hi, "%+.1f",
              "첫 주 머문 날을 더해 오른 폭", "맞히는 비율의 상승 (%p)")
   })
-
-  # 도입: 두 곡 비교
-  d1_pair <- reactive({ req(input$d1_pair); D1$pairs[as.integer(input$d1_pair), ] })
-  d1_upto <- reactive(if (is.null(input$d1_day)) 89 else input$d1_day)
-  output$d1_pair_cards <- renderUI({
-    pr <- d1_pair()
-    fluidRow(d1_song_card(pr$spread, D1_SPREAD, "멀리 퍼진 곡"), d1_song_card(pr$stay, D1_STAY, "오래 남았지만 퍼지지 않은 곡"))
-  })
-  output$d1_map_spread <- renderPlotly(d1_song_map(d1_pair()$spread, d1_upto(), D1_SPREAD))
-  output$d1_map_stay <- renderPlotly(d1_song_map(d1_pair()$stay, d1_upto(), D1_STAY))
-  output$d1_cumulative <- renderPlotly(d1_cumulative(c(d1_pair()$spread, d1_pair()$stay), c(D1_SPREAD, D1_STAY), d1_upto()))
 
   # RQ 2 함께 보기: 첫날 순위 → 남은 날 / 새 나라
   d1_stage <- reactive({ st <- if (is.null(input$d1_step)) "D" else input$d1_step; if (st == "E") "D" else st })
@@ -487,22 +434,29 @@ data1_server <- function(input, output, session) {
   })
   output$d1_bridge_map <- renderPlotly({
     b <- d1_bridge(); l <- b$later; s <- d1_song(b$id)
+    x <- data.frame(country = c(b$origin, l$country), day = c(1, l$lag_day + 1), shared = c(NA, l$shared))
+    x$period <- cut(x$day, c(0, 1, 7, 30, 60, 90), D1_PERIODS)
+    x$tip <- ifelse(x$day == 1, sprintf("%s · 첫날 나라", ko(x$country)),
+                    sprintf("%s · %d일째에 처음 오름%s", ko(x$country), x$day,
+                            ifelse(is.na(x$shared), "", paste0("<br>출발 나라와 ", LANG_NAMES[x$shared + 1]))))
     fig <- plot_ly()
-    done <- c(FALSE, FALSE)
-    for (i in seq_len(nrow(l))) {
-      k <- if (is.na(l$shared[i])) 1 else l$shared[i] + 1
-      fig <- add_geo_route(fig, b$origin, l$country[i], LANG_COLORS[k], 1.8, 0.7,
-                           sprintf("%s → %s<br>%d일째에 처음 오름<br>%s<br>두 나라 사이 이주한 사람(추정, 연평균): %s명",
-                                   ko(b$origin), ko(l$country[i]), l$lag_day[i], LANG_NAMES[k],
-                                   ifelse(is.na(l$migration[i]), "자료 없음", fmt_int(l$migration[i]))),
-                           name = if (done[k]) NULL else LANG_NAMES[k])
-      done[k] <- TRUE
+    for (k in seq_along(D1_PERIODS)) {
+      d <- x[x$period == D1_PERIODS[k], ]
+      if (!nrow(d)) next
+      codes <- unname(iso3_of[d$country])
+      # 나라 칠하기 + 홍콩·싱가포르처럼 작은 나라도 보이도록 점 표시
+      fig <- fig %>%
+        add_trace(type = "choropleth", locations = codes, locationmode = "ISO-3", z = rep(1, nrow(d)),
+                  colorscale = list(c(0, D1_PERIOD_COLORS[k]), c(1, D1_PERIOD_COLORS[k])), showscale = FALSE,
+                  marker = list(line = list(color = "white", width = 0.5)), text = d$tip, hoverinfo = "text",
+                  legendgroup = D1_PERIODS[k], showlegend = FALSE) %>%
+        add_trace(type = "scattergeo", mode = "markers", locations = codes, locationmode = "ISO-3", name = D1_PERIODS[k],
+                  marker = list(size = 9, color = D1_PERIOD_COLORS[k], line = list(color = "#17211B", width = 1)),
+                  text = d$tip, hoverinfo = "text", legendgroup = D1_PERIODS[k], showlegend = TRUE)
     }
-    fig %>%
-      add_trace(type = "scattergeo", mode = "markers", locations = unname(iso3_of[b$origin]), locationmode = "ISO-3",
-                marker = list(size = 15, color = "#222", symbol = "star"), text = paste(ko(b$origin), "· 첫날"), hoverinfo = "text", showlegend = FALSE) %>%
-      layout(title = sprintf("%s · %s: %s에서 출발해 90일 안에 새로 들어간 나라 %d곳 (n=1곡)", s$title, s$artist, ko(b$origin), nrow(l)),
-             geo = GEO_LAYOUT, margin = list(l = 0, r = 0, t = 45, b = 0), legend = list(orientation = "h", y = -0.02, x = 0))
+    fig %>% layout(title = sprintf("%s · %s: %s에서 출발해 90일 안에 새로 들어간 나라 %d곳 (n=1곡)", s$title, s$artist, ko(b$origin), nrow(l)),
+                   geo = D1_FLAT_GEO, margin = list(l = 0, r = 0, t = 45, b = 30),
+                   legend = list(orientation = "h", y = -0.02, x = 0.5, xanchor = "center"))
   })
 
   output$d1_stats_table <- renderTable({
