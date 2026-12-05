@@ -2202,10 +2202,13 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "75fc5fb368c8fd4f7ea408cfade8a832"
+      "checksum": "90b011bdb2145573790b76bee441c8df"
     },
     "data1_story.R": {
-      "checksum": "2deee3c19af1aed584a4e437dfcce8eb"
+      "checksum": "7aa87e65106da73869806a0c420f56a1"
+    },
+    "data1/data1_firstweek.rds": {
+      "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
     },
     "data1/data1_story.rds": {
       "checksum": "c345342bdc2d7e715ce38d10194a673f"

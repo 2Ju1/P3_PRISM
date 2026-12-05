@@ -7,8 +7,8 @@ R Shiny 앱과 Streamlit 앱을 실행·배포하는 데 필요한 파일만 모
 P3_PRISM/
 ├─ shiny/                 R Shiny 앱 (탭: PCA · Data 1 · Data 2 · AI)
 │  ├─ app.R               앱 본체: PCA, Data 2, AI 탭 + Data 1 불러오기
-│  ├─ data1_story.R       Data 1 화면·서버 (6장면)
-│  ├─ data1/              Data 1 결과 묶음 (data1_story.rds)
+│  ├─ data1_story.R       Data 1 화면·서버 (RQ 1–3)
+│  ├─ data1/              Data 1 결과 묶음 (data1_story.rds, data1_firstweek.rds)
 │  ├─ analysis_data/      Data 2 결과 CSV (이주·언어·차트 겹침)
 │  ├─ shoes/ shoes_meta.csv selfcheck/ our_shoes/   PCA(신발) 사진
 │  └─ manifest.json       Posit Connect 배포용 (파일을 추가·삭제하면 다시 만들기)
@@ -19,7 +19,7 @@ P3_PRISM/
 │  ├─ analysis_data/      Data 2 결과 CSV (shiny/와 같은 파일)
 │  ├─ PRISM_Project2_deploy/   신발 사진 (app.py가 이 폴더 이름으로 찾음)
 │  └─ requirements.txt
-└─ build/build_team_data1.R    Data 1 결과 묶음을 다시 만드는 코드
+└─ build/                      Data 1 결과 묶음을 다시 만드는 코드
 ```
 
 ## 실행
@@ -47,6 +47,7 @@ R 패키지: shiny, magick, ggplot2, dplyr, plotly, irlba, scales
 | Data 2 | `shiny/app.R` (`data2_ui()`, Data 2 서버 부분) | `streamlit/app.py` (`with tab2:`) |
 | AI 탭 | `shiny/app.R` (`output$ai_table`, `output$ai_reflection`) | `streamlit/app.py` (`with tab_ai:`) |
 
+- Data 1의 RQ 1–3 구성은 지금 R Shiny에만 반영되어 있습니다. Streamlit은 이전 구성입니다.
 - 두 앱은 같은 내용을 보여줘야 합니다. 한쪽 문구·숫자를 고치면 다른 쪽도 같이 고치세요.
 - 화면 문구는 통계 용어 없이 씁니다. 전문 수치는 맨 아래 "통계를 아는 사람용" 접기에만 둡니다.
 - Data 2 결과 CSV를 바꾸면 `shiny/analysis_data`와 `streamlit/analysis_data` 두 곳에 똑같이 넣으세요.
@@ -61,14 +62,20 @@ cd 지원/P3
 Rscript ../../P3_PRISM/build/build_team_data1.R   # shiny/data1 과 streamlit/data1 을 함께 다시 만듦
 ```
 
-## Data 1 이야기 (6장면)
+## Data 1 이야기 (R Shiny)
 
-1. 비슷하게 시작한 두 곡, 90일 뒤엔? — Bodak Yellow(45개국으로 퍼짐) vs When It Rains It Pours(미국에만 89일)
-2. 오래 남은 곡은 멀리도 퍼졌을까? — 60일 넘게 남은 곡의 68%는 새 나라 0곳
-3. 첫날 순위가 좋으면? — 약 23일 더 남지만, 새 나라 수는 아티스트 과거 성적을 맞추면 차이 없음
-4. 퍼진 곡은 소리가 다를까? — 음향 830개 특징 PCA, 퍼진 곡이 따로 모이지 않음 (1,037곡)
-5. 무엇을 알면 맞힐까? — 첫 주 반응을 더하면 오르고(79%→83%), 소리를 더하면 안 오름
-6. 곡은 어느 나라로 건너갔을까? → Data 2로
+- 도입: 비슷하게 시작한 두 곡, 90일 뒤엔?
+- RQ 1: 첫 주에 오래 머문 곡은 더 멀리 퍼질까? (신곡 12,788곡 + 전체 곡 확인)
+- RQ 2: 원래 잘될 곡이었거나, 이미 퍼진 곡이라서일까? (조건 맞춤, 첫 주에 퍼진 곡 제외, 첫날 순위)
+- RQ 3: 첫 주를 알면 퍼질 곡을 더 잘 맞힐까?
+- 더 알아보기: 소리 / Data 2로 가는 지도
+
+`data1_firstweek.rds`는 기존 신곡 분석 폴더(spotify_merged)에서 만듭니다.
+
+```bash
+cd P3_PRISM
+Rscript build/build_data1_firstweek.R "spotify_merged 폴더 경로"
+```
 
 ## 제출 전 확인할 것
 

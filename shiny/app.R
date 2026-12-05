@@ -1632,7 +1632,7 @@ server <- function(input, output, session) {
       "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching, and category prediction.",
       "AI generated the code for the required PCA visualizations in Steps 1–6 and the additional cumulative explained variance graph.",
       "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching, category prediction, and team test accuracy visualization.",
-      "AI reorganised the saved Data 1 results into six scenes (two-song maps with a day slider, stay-vs-spread bars, rank curves with a condition switch, an audio PCA map, prediction bars and a bridge map to Data 2) and wrote the bundling script.",
+      "AI reorganised the saved Data 1 results around three research questions (first-week stay and later spread, adjusted and early-spread-excluded comparisons, prediction scores), added supporting views (two-song maps, rank curves, an audio PCA map and a bridge map to Data 2) and wrote the bundling scripts.",
       "AI implemented the side-by-side people/song flow maps, the control-switch partial-regression plot whose regression line changes with the selected controls, the migration × official-language line chart, clickable people-vs-song heatmaps by region and language bloc, the stream-group comparison and the chart-similarity control ladder."
     ),
     `What we did` = c(
