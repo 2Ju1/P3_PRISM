@@ -69,7 +69,7 @@ Rscript ../../P3_PRISM/build/build_team_data1.R   # shiny/data1 과 streamlit/da
 - RQ 2: 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?
 - RQ 3: 이 조건들을 알아도, 첫 주에 머문 날이 예측에 도움이 될까?
 - 4. 확산된 곡은 음향 특성이 다를까? / 5. 어떤 음향 특성이 인기와 확산에 관련될까? (data1_audio_module.R, data1_audio/)
-- 곡은 어느 나라로 갔을까 (평면 지도) / 분석 대상
+- 분석 대상
 
 `data1_firstweek.rds`는 기존 신곡 분석 폴더(spotify_merged)에서 만듭니다.
 

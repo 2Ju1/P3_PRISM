@@ -27,14 +27,6 @@ if (d1_ready) {
   d1_pc_choices <- setNames(paste0("PC", 1:5), paste0("PC", 1:5))
 }
 
-d1_song <- function(id) d1_songs[d1_songs$id == id, ][1, ]
-
-# 평면 지도: 처음 차트에 오른 시기별로 나라를 칠한다 (첫날 나라 = 황색, 늦을수록 옅은 초록)
-D1_PERIODS <- c("첫날 나라", "2–7일", "8–30일", "31–60일", "61–90일")
-D1_PERIOD_COLORS <- c("#E3A21A", "#0A3D2A", "#1F7A4D", "#6DB38A", "#BFDFCB")
-D1_FLAT_GEO <- list(projection = list(type = "equirectangular"), showframe = FALSE, showcoastlines = FALSE,
-                    showland = TRUE, landcolor = "#EEF1EF", showcountries = TRUE, countrycolor = "white",
-                    lonaxis = list(range = c(-170, 180)), lataxis = list(range = c(-56, 80)))
 
 # ROC-AUC 점수 막대. 0.5는 무작위 순위와 같은 기준이다.
 d1_score_bars <- function(labels, scores, colors, title) {
@@ -175,13 +167,7 @@ data1_ui <- function() {
     selectInput("di_cv_sample", "예측 분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"), selected = "전체 곡"),
     plotlyOutput("di_cv", height = "400px"), uiOutput("di_cv_result"),
     d1_muted("A: 연도·최초 시장, B: A+첫 주 차트 반응, C: B+대표 음향 11개, D: B+전체 음향 PCA입니다. 같은 곡을 아티스트별로 분리한 5-fold 교차검증으로 비교했습니다. ROC-AUC는 퍼진 곡을 미확산곡보다 위에 놓는 능력, PR-AUC는 퍼진 곡을 찾을 때 정밀도와 재현율을 함께 본 값입니다. 새 국가 진입곡이 적어 두 지표를 함께 봅니다. 전체 차트와 음향 매칭 곡은 표본·검증 방식이 달라 점수를 직접 비교하지 않습니다."),
-    bridge("➜ 퍼질 곡을 알려준 것은 소리가 아니라 첫 주에 실제로 일어난 일이었습니다. 그럼 곡은 어느 나라로 건너갈까요?")),
-
-    d1_block("곡은 어느 나라로 갔을까?",
-      fluidRow(column(8, selectInput("d1_bridge_song", "곡 고르기", d1_bridge_choices, width = "100%")),
-               column(4, uiOutput("d1_bridge_cards"))),
-      plotlyOutput("d1_bridge_map", height = "460px"),
-      d1_note("황색 첫날 나라 · 초록은 옅을수록 늦게 진입 · 회색 90일 내 미진입")),
+    bridge("➜ 퍼질 곡을 알려준 것은 소리가 아니라 첫 주에 실제로 일어난 일이었습니다.")),
 
     d1_block("분석 대상",
       p(sprintf("신곡 첫 차트 진입일 %s ~ %s", W$period[1], W$period[2])),
@@ -190,7 +176,6 @@ data1_ui <- function() {
       tags$li(sprintf("신곡 분석: 발매 1일 전–30일 후에 한 나라 차트에 처음 오른 2017–2018년 발매곡. 처음 오른 날은 %s ~ %s입니다.", W$period[1], W$period[2])),
       tags$li("2017–2018년 Spotify 나라별 일간 차트(59개 나라, Global 차트는 나라 수에서 뺌). 곡은 Spotify 곡 번호로 구분했고, 처음 차트에 오른 날부터 90일을 모두 볼 수 있는 곡만 썼습니다."),
       tags$li("나라마다 차트를 기록하기 시작한 날이 달라, 기록이 없는 날을 '차트에 없었던 날'로 세지 않았습니다."),
-      tags$li("마지막 지도의 곡 목록에서는 전 세계 동시 발매곡을 뺐습니다(시차 때문에 한 나라에서 먼저 시작한 것처럼 보임)."),
       tags$li("같은 곡이 리믹스·재발매로 다른 곡 번호를 가진 경우는 따로 셉니다."),
       tags$li("RQ 1–3의 결과는 함께 나타나는 경향이며, 원인과 결과를 증명하지 않습니다."),
       tags$li(sprintf("음향 분석은 음향 자료가 붙은 곡(차트 곡의 %.0f%%)만 봅니다. 유명한 곡에 음향 자료가 더 많이 있을 수 있어 전체 곡으로 넓혀 말할 수 없습니다.",
@@ -295,58 +280,5 @@ data1_server <- function(input, output, session) {
                   D1$predict_big$score, c(D1_GRAY, D1_SPREAD, D1_SPREAD, D1_SPREAD),
                   sprintf("전체 곡: 2018년 초 곡으로 확인 (n=%s곡)", fmt_int(D1$split$n[D1$split$role == "validation"])))
   })
-  # Data 2로: 출발 나라 → 새 나라, 같은 말 / 다른 말
-  d1_bridge <- reactive({
-    req(input$d1_bridge_song)
-    id <- as.numeric(input$d1_bridge_song)
-    e <- D1$entries[D1$entries$song_id == id, ]
-    origin <- e$country[e$lag_day == 0][1]
-    later <- e[e$lag_day > 0, ]
-    later <- later[order(later$lag_day), ]
-    if (lang_ready) {
-      pr <- L$pairs[L$pairs$source_market == origin, ]
-      later$shared <- pr$shared_official_language[match(later$country, pr$target_market)]
-      later$migration <- pr$migration_flow_estimate[match(later$country, pr$target_market)]
-      others <- setdiff(D1$markets59, origin)
-      base <- mean(pr$shared_official_language[match(others, pr$target_market)], na.rm = TRUE)
-    } else {
-      later$shared <- NA; later$migration <- NA; base <- NA
-    }
-    list(id = id, origin = origin, later = later, base = base)
-  })
-  output$d1_bridge_cards <- renderUI({
-    b <- d1_bridge(); l <- b$later
-    if (all(is.na(l$shared))) return(NULL)
-    wellPanel(h5(sprintf("새로 들어간 %d곳 중 같은 말을 쓰는 나라 (출발: %s)", nrow(l), ko(b$origin))),
-              h3(sprintf("%d곳 (%s)", sum(l$shared == 1, na.rm = TRUE), d1_pct(mean(l$shared == 1, na.rm = TRUE)))),
-              p(class = "text-muted", sprintf("비교: 59개 나라 전체에서 같은 말을 쓰는 나라는 %s", d1_pct(b$base))))
-  })
-  output$d1_bridge_map <- renderPlotly({
-    b <- d1_bridge(); l <- b$later; s <- d1_song(b$id)
-    x <- data.frame(country = c(b$origin, l$country), day = c(1, l$lag_day + 1), shared = c(NA, l$shared))
-    x$period <- cut(x$day, c(0, 1, 7, 30, 60, 90), D1_PERIODS)
-    x$tip <- ifelse(x$day == 1, sprintf("%s · 첫날 나라", ko(x$country)),
-                    sprintf("%s · %d일째에 처음 오름%s", ko(x$country), x$day,
-                            ifelse(is.na(x$shared), "", paste0("<br>출발 나라와 ", LANG_NAMES[x$shared + 1]))))
-    fig <- plot_ly()
-    for (k in seq_along(D1_PERIODS)) {
-      d <- x[x$period == D1_PERIODS[k], ]
-      if (!nrow(d)) next
-      codes <- unname(iso3_of[d$country])
-      # 나라 칠하기 + 홍콩·싱가포르처럼 작은 나라도 보이도록 점 표시
-      fig <- fig %>%
-        add_trace(type = "choropleth", locations = codes, locationmode = "ISO-3", z = rep(1, nrow(d)),
-                  colorscale = list(c(0, D1_PERIOD_COLORS[k]), c(1, D1_PERIOD_COLORS[k])), showscale = FALSE,
-                  marker = list(line = list(color = "white", width = 0.5)), text = d$tip, hoverinfo = "text",
-                  legendgroup = D1_PERIODS[k], showlegend = FALSE) %>%
-        add_trace(type = "scattergeo", mode = "markers", locations = codes, locationmode = "ISO-3", name = D1_PERIODS[k],
-                  marker = list(size = 9, color = D1_PERIOD_COLORS[k], line = list(color = "#17211B", width = 1)),
-                  text = d$tip, hoverinfo = "text", legendgroup = D1_PERIODS[k], showlegend = TRUE)
-    }
-    fig %>% layout(title = sprintf("%s · %s: %s에서 출발해 90일 안에 새로 들어간 나라 %d곳 (n=1곡)", s$title, s$artist, ko(b$origin), nrow(l)),
-                   geo = D1_FLAT_GEO, margin = list(l = 0, r = 0, t = 45, b = 30),
-                   legend = list(orientation = "h", y = -0.02, x = 0.5, xanchor = "center"))
-  })
-
 
 }
