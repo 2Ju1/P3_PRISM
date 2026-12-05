@@ -8,6 +8,7 @@ d1_path <- "data1/data1_story.rds"
 d1w_path <- "data1/data1_firstweek.rds"   # 첫 주 분석 (만드는 코드: build/build_data1_firstweek.R)
 d1_ready <- file.exists(d1_path) && file.exists(d1w_path)
 if (d1_ready) { D1 <- readRDS(d1_path); W <- readRDS(d1w_path) }
+source("data1_audio_module.R", local = FALSE)
 
 # 색: 청록 = 멀리 퍼진 곡, 갈색 = 오래 남았지만 퍼지지 않은 곡. 회색 = 비교 기준.
 D1_SPREAD <- "#008080"
@@ -241,16 +242,34 @@ data1_ui <- function() {
     bridge("➜ 첫 주의 모습은 도움이 됩니다. 그럼 곡의 소리도 도움이 될까요?"),
 
     hr(),
-    h3("더 알아보기 · 퍼진 곡은 소리가 다를까?"),
+    h3("4. 확산된 곡은 음향 특성이 다를까?"),
     d1_muted(sprintf("음향 분석 자료가 있는 %s곡만 봅니다 (2017–2018 차트 곡 %s곡 중 음향 자료가 붙은 %s곡에서, 90일을 지켜볼 수 있는 곡). 곡마다 소리 특징 %s개를 재서, 비슷한 소리끼리 가깝게 놓이도록 몇 개의 축으로 줄였습니다.",
                      fmt_int(D1$audio_counts$n), fmt_int(D1$audio_counts$chart_tracks), fmt_int(D1$audio_counts$matched), fmt_int(D1$audio_counts$raw_features))),
     fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
              column(4, selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2")),
              column(4, checkboxInput("d1_audio_single", "첫 주에 한 나라 차트에만 있던 곡만 보기", FALSE))),
-    fluidRow(column(7, plotlyOutput("d1_sound_map", height = "460px")), column(5, plotlyOutput("d1_sound_bars", height = "460px"))),
+    h4("PCA 분석 및 해석"),
+    d1_muted(sprintf("분석 %s곡 · 원본 1,024개 변수 중 전처리 후 %s개 사용 · 90%% 누적 설명 분산까지 PC %s개 (%.1f%%).",
+      fmt_int(nrow(audio$songs)), fmt_int(nrow(audio$loadings)), audio_k, 100 * audio$variance$cumulative[audio_k])),
+    plotlyOutput("di_variance", height = "350px"),
+    selectInput("di_pc", "주성분 선택", choices = audio_pc, selected = "PC1"),
+    radioButtons("d1_loading_view", "Loading 보기", c("범주별" = "family", "개별 변수 Top 10" = "top"), inline = TRUE),
+    conditionalPanel("input.d1_loading_view == 'family'", plotlyOutput("di_loading_family", height = "350px")),
+    conditionalPanel("input.d1_loading_view == 'top'", plotlyOutput("di_loading_top", height = "470px")),
+    tags$details(tags$summary("전체 변수 loading 검색"), textInput("di_loading_search", "변수명 검색"), tableOutput("di_loading_detail")),
+    d1_muted("주파수 대역별 평균·변동을 따로 기록해 관련 변수가 많습니다. 제곱 loading 비중이 변수 개수 비중보다 크면 해당 PC를 구성하는 비중이 상대적으로 큰 것입니다."),
+    h4("확산곡과 미확산곡 비교"),
+    fluidRow(column(7, plotlyOutput("d1_sound_map", height = "460px")), column(5, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1"), selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2"), checkboxInput("d1_audio_single", "첫 주 1개국 출발 곡", FALSE))),
     d1_muted(sprintf("두 축이 담는 것은 소리 차이의 %.0f%%뿐입니다. 소리는 한두 가지로 요약되지 않아, 축을 바꿔 가며 확인할 수 있게 했습니다. 여기서 '퍼진 곡'은 8–90일 사이에 새 나라에 한 곳이라도 들어간 곡입니다.",
                      100 * D1$variance$cumulative[2])),
-    uiOutput("d1_sound_text"),
+    bridge("전체 음향 패턴에서는 확산곡의 뚜렷한 공통점을 발견하지 못했습니다. 그렇다면 개별 음향 특성은 음악의 인기와 국가 간 확산에 어떤 관계를 가질까요?"),
+    h3("5. 어떤 음향 특성이 음악의 인기와 확산에 관련될까?"),
+    h4("글로벌 인기와 음향 특성"), plotlyOutput("di_global_forest", height = "480px"),
+    plotlyOutput("di_global_onset", height = "340px"),
+    h4("국가 확산과 음향 특성"),
+    fluidRow(column(4, selectInput("di_sample", "분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "결과", c("진입곡의 추가 국가 수", "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "보정 수준", c("배경 보정", "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
+    uiOutput("di_expansion_n"), plotlyOutput("di_expansion_forest", height = "480px"), uiOutput("di_expansion_result"),
+    h4("예측 성능"), plotlyOutput("d1_score_audio", height = "300px"), plotlyOutput("di_cv", height = "350px"), uiOutput("di_cv_result"),
     h4("소리를 더하면 더 잘 맞힐까?"),
     checkboxInput("d1_score_single", "첫 주에 한 나라 차트에만 있던 곡만 보기", FALSE),
     plotlyOutput("d1_score_audio", height = "300px"),
