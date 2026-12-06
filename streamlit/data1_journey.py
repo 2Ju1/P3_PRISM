@@ -67,9 +67,8 @@ def render_journey(m,w,finish):
     st.caption('서로 다른 조건으로 정의한 분석 집단입니다. 모두 순차 필터링된 흐름이 아닙니다. Global은 국가 수에서 제외합니다.')
 
 def research_design(w):
-    j=load_journey();st.markdown('### Research Design · 초기 반응과 이후 성과의 분리')
+    j=load_journey();st.markdown('### 첫 주의 기록은 그 뒤의 확산을 얼마나 알려 줄까?')
     flow('Day 1–7 · 초기 정보','X · 최초 시장에서 등장한 일수 (1–7일)','Day 8–90 · 이후 성과','Y1 · 신규 국가 수 / Y2 · 신규 진입 여부')
-    st.caption(j['cohort_definition']);st.write('첫 주 체류일은 전체 국가 활동일도, 최장 연속 활동일도 아닙니다. 최초 시장의 첫 7일 중 실제 등장한 날짜 수입니다.')
     st.caption(f"신곡 {w['n']:,}곡 · 공통 조정·예측 {w['n_same']:,}곡 · 첫 주 확산 없는 조정 {w['n_quiet']:,}곡")
 
 def audio_finding():

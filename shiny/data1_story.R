@@ -129,8 +129,7 @@ data1_ui <- function() {
       d1_note(sprintf("신곡 %s곡", fmt_int(W$n))),
       h3("첫날 출발 조건이 달라서는 아닐까?"),
       plotlyOutput("d1w_models", height = "380px"),
-      d1_key(sprintf("비슷한 곡끼리 비교해도 차이가 남음: 하루당 %+.3f곳 → %+.3f곳", W$models$est[1], m4$est)),
-      d1_note(sprintf("맞춘 조건: 첫날 재생 수, 시작 나라, 아티스트의 직전 곡 수, 음반사(레이블) · 신곡 %s곡 · 점은 추정치, 선은 그럴듯한 범위", fmt_int(W$n_same)))),
+      d1_key(sprintf("비슷한 곡끼리 비교해도 차이가 남음: 하루당 %+.3f곳 → %+.3f곳", W$models$est[1], m4$est))),
 
     d1_block("RQ 2 · 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?",
       fluidRow(column(5, plotlyOutput("d1w_early", height = "380px")), column(7, plotlyOutput("d1w_quiet", height = "380px"))),

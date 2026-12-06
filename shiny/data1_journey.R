@@ -21,15 +21,14 @@ d1r_legacy_parts<-function(){
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
  h2('Beyond Popularity: Does the Music Itself Matter?'),p('Do audio features provide information about international diffusion beyond chart behaviour?'),
  div(class='d1-page d1-audio-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
-d1r_design_ui<-function()d1r_block('Research Design · 초기 반응과 이후 성과의 분리',
+d1r_design_ui<-function()d1r_block('첫 주의 기록은 그 뒤의 확산을 얼마나 알려 줄까?',
  d1r_flow('Day 1–7 · 초기 정보','X · 최초 시장에서 등장한 일수 (1–7일)','Day 8–90 · 이후 성과','Y1 · 처음 진입한 신규 국가 수 / Y2 · 신규 진입 여부'),
- p(D1R_J$cohort_definition),helpText('첫 주 체류일은 전체 국가 활동일도, 최장 연속 활동일도 아닙니다. 최초 시장의 첫 7일 중 실제 등장한 날짜 수입니다.'),
- p(sprintf('신곡 %s곡 → 공통 조정·예측 %s곡 / 첫 주 확산 없는 조정 %s곡. 예측 양성 %s곡 (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
+  p(sprintf('신곡 %s곡 → 공통 조정·예측 %s곡 / 첫 주 확산 없는 조정 %s곡. 예측 양성 %s곡 (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
 d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$audio)==2)
  tagList(d1r_design_ui(),div(class='d1-page',tags$style(HTML(D1_CSS)),tabsetPanel(id='d1r_rq',
   tabPanel('RQ1 · 관련성',value='rq1',z$rq[[1]],
    p(sprintf('이후 신규 진입 비율: 첫 주 1–3일 %.2f%% / 4–7일 %.2f%%',100*W$groups$any_new[1],100*W$groups$any_new[2])),
-   tags$details(tags$summary('Methodology · 관련성 분석'),p('OLS 회귀 · 아티스트 군집 95% 구간. log(첫날 재생 수)·최초 시장 고정효과 → log(1+아티스트 직전 90일 곡 수) → 레이블 고정효과. 저장된 동일 표본 모형을 표시합니다.')),d1r_next(D1R_J$rq_next[[1]])),
+   d1r_next(D1R_J$rq_next[[1]])),
   tabPanel('RQ2 · 초기 확산',value='rq2',z$rq[[2]],helpText('서로 다른 집단의 비교입니다. 추정치 감소를 특정 비율의 인과적 매개효과로 해석하지 않습니다.'),d1r_next(D1R_J$rq_next[[2]])),
   tabPanel('RQ3 · 예측 정보',value='rq3',z$rq[[3]],
    helpText(sprintf('양성 사건 %s / %s곡 (%.2f%%) · 릿지 로지스틱 · 아티스트 분리 5-fold CV. 시간순 외부 테스트가 아닙니다.',fmt_int(W$events),fmt_int(W$n_auc),100*W$events/W$n_auc)),

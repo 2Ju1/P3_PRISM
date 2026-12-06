@@ -2202,7 +2202,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "99f6f2022d7d3674ed4d3cae6b130a77"
+      "checksum": "37d556854f4127357832026cbdfa1ec4"
     },
     "cache/catalog_loo_accuracy.rds": {
       "checksum": "058eb66e8bf2596f1e99a1a167532f57"
@@ -2211,7 +2211,7 @@
       "checksum": "5d41584accd672bd11e4653a6e15e690"
     },
     "data1_audio_module.R": {
-      "checksum": "0f51bfdd5d7778e93abff5da12837635"
+      "checksum": "b0124dad7a562017bc2d2431555c05af"
     },
     "data1_audio/artist_dist_v2.csv": {
       "checksum": "5f396d5b8afe923c9bd22bfabc5ba6c8"
@@ -2253,7 +2253,7 @@
       "checksum": "e6a0632207addf392492872bad758390"
     },
     "data1_journey.R": {
-      "checksum": "2a1561ff43f1077f42e33b1a1dc0ce85"
+      "checksum": "8f9a9df82b7d666185f8df8ce7129dda"
     },
     "data1_research.R": {
       "checksum": "09b3bc3f1413a1c708788ed252bf4037"
@@ -2574,7 +2574,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "69fcc745304cacebc0e4590155dfa46d"
+      "checksum": "0663638fa72b606c6a4878625f13187e"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
