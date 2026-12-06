@@ -2202,7 +2202,10 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "80a3edf94c8f655f12aa69524d73771f"
+      "checksum": "d17a25f981f3961f2f90e395548f16c5"
+    },
+    "data1_audio_module.R": {
+      "checksum": "0f51bfdd5d7778e93abff5da12837635"
     },
     "data1_audio/artist_dist_v2.csv": {
       "checksum": "5f396d5b8afe923c9bd22bfabc5ba6c8"
@@ -2243,17 +2246,17 @@
     "data1_audio/variance.csv": {
       "checksum": "e6a0632207addf392492872bad758390"
     },
-    "data1_audio_module.R": {
-      "checksum": "9318f50e7038850168371ec04a0ee9b0"
-    },
     "data1_story.R": {
-      "checksum": "818a4371196c36f75496dd4741b9a03e"
+      "checksum": "2222f1adcb8858c7a253c3297e440c34"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
     },
     "data1/data1_story.rds": {
       "checksum": "c345342bdc2d7e715ce38d10194a673f"
+    },
+    "data2/song_journeys.csv": {
+      "checksum": "e364df9a78062d123cb6ece8c59bbc47"
     },
     "our_shoes/Jiwon_Shoes_1.png": {
       "checksum": "6b22f6df8a4a7ddb8c91308ab203fa6a"
