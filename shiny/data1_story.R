@@ -186,7 +186,6 @@ data1_ui <- function() {
     div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
     d1_note("After adjusting for first-week chart behaviour, spectral brightness was negatively associated with the number of additional countries among songs that entered a new country chart.", br(), "No audio feature was significant for entry into a new country after FDR correction."),
     h3("③ What Helps Predict International Diffusion?", class = "d1-section"),
-    div(class = "d1-chart", plotlyOutput("d1_score_big", height = "350px")),
     selectInput("di_cv_sample", "Prediction sample", c("All songs" = "전체 곡", "Songs charting in only one country during the first week" = "첫 주 1개국 차트 곡"), selected = "전체 곡"),
     div(class = "d1-chart", plotlyOutput("di_cv", height = "460px")),
     d1_note("Artist-grouped 5-fold Cross-validation. ROC-AUC measures ranking discrimination; PR-AUC evaluates detection of the less common entry events."),
