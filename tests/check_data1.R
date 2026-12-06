@@ -1,0 +1,45 @@
+# Run from repository root. No regression/PCA analysis refits in this test.
+setwd('shiny')
+library(shiny);library(plotly)
+n<-read.csv('analysis_data/02_derived/migration_network/app_support/market_names_ko.csv')
+ko<-function(x){r<-n$name_ko[match(x,n$market)];ifelse(is.na(r),x,r)}
+fmt_int<-function(x)formatC(round(x),format='f',digits=0,big.mark=',')
+bridge<-function(...)div(...)
+mc<-read.csv('analysis_data/02_derived/migration_network/matched_markets.csv')
+iso3_of<-setNames(mc$migration_iso3,mc$spotify_iso2)
+GEO_LAYOUT<-list(showland=TRUE,projection=list(type='natural earth'))
+source('data1_research.R',encoding='UTF-8')
+stopifnot(D1R_META$eda_n==34008L,W$n==12788L,W$n_same==11632L,
+ sum(D1R$longevity$n)==34008L,
+ length(unique(D1R$calendar$country))==59L,
+ sum(D1R$early_bins$n[D1R$early_bins$observation_days==1])==34008L)
+stopifnot(nrow(d1r_calendar_subset(character(),as.Date(c('2017-01-01','2018-12-31'))))==0L)
+x<-d1r_calendar_subset(c('us','gb'),as.Date(c('2017-01-01','2018-12-31')))
+stopifnot(nrow(x)==1460L,setequal(x$country,c('us','gb')))
+x<-d1r_calendar_subset('vn',as.Date(c('2017-01-01','2017-01-10')))
+stopifnot(nrow(x)==10L,!any(x$chart_observed))
+html<-htmltools::renderTags(data1_ui())$html
+for(s in c('연구 개요','EDA','RQ1','연구 결과','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days'))stopifnot(grepl(s,html,fixed=TRUE))
+ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
+stopifnot(!anyDuplicated(ids))
+stopifnot(nrow(D1R_FIGURES)==90L,all(file.exists(file.path('data1_research/figures',paste0(D1R_FIGURES$id,'.png')))))
+# Original coefficient/AUC results remain the current team values.
+stopifnot(abs(W$models$est[4]-.05410640618026149)<1e-14,
+ abs(W$auc$auc[3]-.7661752181500873)<1e-14)
+testServer(data1_server,{
+ session$setInputs(d1r_countries=c('us','gb'),d1r_dates=as.Date(c('2017-01-01','2018-12-31')),
+  d1r_market=c('us','jp'),d1r_metric='mean_streams',d1r_initial='1',d1r_pair='1',d1r_map_day=89)
+ stopifnot(nrow(calendar())==1460L,nrow(early())>0)
+ for(id in c('d1r_calendar','d1r_market_plot','d1r_pop_days','d1r_pop_markets','d1r_longevity','d1w_models','d1w_auc','d1r_map_spread','d1r_map_stay','d1r_pair_curve')){
+   z<-output[[id]];stopifnot(nchar(z)>100);cat('PASS render',id,'\n')
+ }
+ widget<-jsonlite::fromJSON(output$d1r_calendar,simplifyVector=FALSE)
+ stopifnot(identical(widget$x$layout$xaxis$type,'date'))
+ session$setInputs(d1r_countries=character())
+ stopifnot(nrow(calendar())==0L,grepl('표시 시장 0',output$d1r_calendar_meta))
+ e<-tryCatch({output$d1r_calendar;FALSE},error=function(e)inherits(e,'shiny.silent.error'));stopifnot(e)
+ session$setInputs(d1r_metric='mean_share',d1r_initial='7',d1r_figure=D1R_FIGURES$id[1])
+ stopifnot(nchar(output$d1r_market_plot)>100,sum(early()$n)==34008L)
+ stopifnot(grepl(D1R_FIGURES$title[1],output$d1r_figure_note,fixed=TRUE))
+})
+cat('PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values\n')

@@ -7,14 +7,16 @@ R Shiny 앱과 Streamlit 앱을 실행·배포하는 데 필요한 파일만 모
 P3_PRISM/
 ├─ shiny/                 R Shiny 앱 (탭: PCA · Data 1 · Data 2 · AI)
 │  ├─ app.R               앱 본체: PCA, Data 2, AI 탭 + Data 1 불러오기
-│  ├─ data1_story.R       Data 1 화면·서버 (RQ 1–3)
+│  ├─ data1_research.R    Data 1 연구 개요·EDA·기존 RQ·결과 래퍼
+│  ├─ data1_story.R       기존 RQ 1–3·음향 분석 (보존)
 │  ├─ data1/              Data 1 결과 묶음 (data1_story.rds, data1_firstweek.rds)
 │  ├─ analysis_data/      Data 2 결과 CSV (이주·언어·차트 겹침)
 │  ├─ shoes/ shoes_meta.csv selfcheck/ our_shoes/   PCA(신발) 사진
 │  └─ manifest.json       Posit Connect 배포용 (파일을 추가·삭제하면 다시 만들기)
 ├─ streamlit/             Streamlit 앱 (같은 4개 탭)
 │  ├─ app.py              앱 본체: PCA, Data 2, AI 탭 + Data 1 불러오기
-│  ├─ data1_story.py      Data 1 화면 (R과 같은 6장면)
+│  ├─ data1_research.py   Data 1 연구 개요·EDA·동일 신곡 RQ·결과
+│  ├─ data1_story.py      기존 지도·곡 비교·확장 탐색 (보존)
 │  ├─ data1/              Data 1 결과 (CSV/JSON)
 │  ├─ analysis_data/      Data 2 결과 CSV (shiny/와 같은 파일)
 │  ├─ PRISM_Project2_deploy/   신발 사진 (app.py가 이 폴더 이름으로 찾음)
@@ -43,11 +45,11 @@ R 패키지: shiny, magick, ggplot2, dplyr, plotly, irlba, scales
 | 고칠 것 | R Shiny | Streamlit |
 |---|---|---|
 | PCA (신발) | `shiny/app.R` | `streamlit/app.py` |
-| Data 1 | `shiny/data1_story.R` | `streamlit/data1_story.py` |
+| Data 1 | `shiny/data1_research.R` + 기존 `data1_story.R` | `streamlit/data1_research.py` + 기존 `data1_story.py` |
 | Data 2 | `shiny/app.R` (`data2_ui()`, Data 2 서버 부분) | `streamlit/app.py` (`with tab2:`) |
 | AI 탭 | `shiny/app.R` (`output$ai_table`, `output$ai_reflection`) | `streamlit/app.py` (`with tab_ai:`) |
 
-- Data 1의 RQ 1–3 구성은 지금 R Shiny에만 반영되어 있습니다. Streamlit은 이전 구성입니다.
+- Data 1은 연구 개요 → EDA → 기존 신곡 RQ1–3 → 연구 결과로 구성했습니다. 두 앱이 같은 신곡 결과를 사용하며 이전 탐색도 보존합니다. [통합 설명·필터·검증](DATA1_INTEGRATION.md)을 참고하세요.
 - 두 앱은 같은 내용을 보여줘야 합니다. 한쪽 문구·숫자를 고치면 다른 쪽도 같이 고치세요.
 - 화면 문구는 통계 용어 없이 씁니다. 전문 수치는 맨 아래 "통계를 아는 사람용" 접기에만 둡니다.
 - Data 2 결과 CSV를 바꾸면 `shiny/analysis_data`와 `streamlit/analysis_data` 두 곳에 똑같이 넣으세요.

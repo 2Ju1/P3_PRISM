@@ -1,0 +1,39 @@
+from pathlib import Path
+import gzip,json,hashlib,sys
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'streamlit'))
+import pandas as pd
+from streamlit.testing.v1 import AppTest
+from data1_research import calendar_subset, load_research, calendar_figure
+from datetime import date
+for p in (ROOT/'shiny/data1_research').rglob('*'):
+ if p.is_file():assert p.read_bytes()==(ROOT/'streamlit/data1_research'/p.relative_to(ROOT/'shiny/data1_research')).read_bytes(),p.name
+x=calendar_subset([], (date(2017,1,1),date(2018,12,31)));assert x.empty
+x=calendar_subset(['us','gb'], (date(2017,1,1),date(2018,12,31)));assert len(x)==1460
+x=calendar_subset(['vn'],(date(2017,1,1),date(2017,1,10)));assert len(x)==10 and not x.chart_observed.any()
+f=calendar_figure(x,['vn'],str);assert all(pd.isna(v) for v in f.data[0].y) and len(f.layout.shapes)>=2
+at=AppTest.from_file(str(ROOT/'streamlit/app.py'),default_timeout=120).run()
+def check(name):
+ assert not at.exception,[(e.message) for e in at.exception]
+ print('PASS',name,flush=True)
+def page(value):at.radio(key='d1r_page').set_value(value).run();check(value)
+check('Full integrated app initialized with PCA, Data 1, Data 2, AI')
+page('EDA')
+at.button(key='d1r_clear').click().run();check('Clear country filter');assert len(at.info)>0
+at.button(key='d1r_reset').click().run();check('Restore country filter');assert len(at.session_state['d1r_countries'])==4
+at.radio(key='d1r_eda').set_value('시장 차이').run();check('Market comparison')
+at.multiselect(key='d1r_market').set_value([]).run();check('Empty market comparison')
+at.radio(key='d1r_eda').set_value('초기 인기').run();check('First-day popularity')
+at.radio(key='d1r_initial').set_value(7).run();check('First-week popularity')
+at.radio(key='d1r_eda').set_value('지속성과 확산').run();check('Longevity definitions and 90-day summaries')
+page('RQ1 · RQ2 · RQ3')
+for label in at.radio(key='d1r_rq').options:
+ at.radio(key='d1r_rq').set_value(label).run();check(label)
+page('연구 결과')
+assert any('+0.054' in x.value for x in at.markdown)
+page('지도·곡 비교·확장 탐색')
+page('전체 EDA 그림')
+catalog=pd.read_csv(ROOT/'streamlit/data1_research/figures.csv')
+assert len(catalog)==90 and all((ROOT/'streamlit/data1_research/figures'/f'{i}.png').exists() for i in catalog.id)
+page('연구 개요')
+print('PASS Shared asset equality, calendar gap handling, all research sections and preserved explorer',flush=True)

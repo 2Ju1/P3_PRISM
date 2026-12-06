@@ -1,0 +1,24 @@
+2026-12-06 12:56:26.166 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 12:56:26.167 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 12:56:26.168 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 12:56:26.226 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 12:56:26.226 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 12:56:26.318 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+PASS Full integrated app initialized with PCA, Data 1, Data 2, AI
+PASS EDA
+PASS Clear country filter
+PASS Restore country filter
+PASS Market comparison
+PASS Empty market comparison
+PASS First-day popularity
+PASS First-week popularity
+PASS Longevity definitions and 90-day summaries
+PASS RQ1 · RQ2 · RQ3
+PASS RQ1 · 첫 주에 한 나라 차트에 오래 머문 곡은 다른 나라 차트에도 더 많이 갈까?
+PASS RQ2 · 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?
+PASS RQ3 · 이 조건들을 알아도, 첫 주에 머문 날이 예측에 도움이 될까?
+PASS 연구 결과
+PASS 지도·곡 비교·확장 탐색
+PASS 전체 EDA 그림
+PASS 연구 개요
+PASS Shared asset equality, calendar gap handling, all research sections and preserved explorer

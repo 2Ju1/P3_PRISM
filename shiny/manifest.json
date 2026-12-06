@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "locale": "en_US",
-  "platform": "4.4.1",
+  "locale": "C",
+  "platform": "4.6.1",
   "metadata": {
     "appmode": "shiny",
     "primary_rmd": null,
@@ -40,8 +40,7 @@
         "Maintainer": "Martin Maechler <mmaechler+Matrix@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-03-21 14:40:03 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-03-21 16:12:05 UTC; unix",
-        "Archs": "Matrix.so.dSYM"
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-06-25 21:54:11 UTC; unix"
       }
     },
     "R6": {
@@ -68,7 +67,7 @@
         "Maintainer": "Winston Chang <winston@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-02-15 00:50:02 UTC",
-        "Built": "R 4.4.1; ; 2025-02-15 01:38:13 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:39:09 UTC; unix"
       }
     },
     "RColorBrewer": {
@@ -89,7 +88,7 @@
         "NeedsCompilation": "no",
         "Repository": "CRAN",
         "Date/Publication": "2022-04-03 19:20:13 UTC",
-        "Built": "R 4.4.0; ; 2024-05-30 05:42:10 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:40:08 UTC; unix"
       }
     },
     "Rcpp": {
@@ -117,7 +116,7 @@
         "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
         "Repository": "CRAN",
         "Date/Publication": "2026-07-05 08:30:08 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-07-05 09:22:46 UTC; unix",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-07-05 10:40:15 UTC; unix",
         "Archs": "Rcpp.so.dSYM"
       }
     },
@@ -150,7 +149,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-22 11:00:10 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-22 12:38:37 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 09:28:03 UTC; unix",
         "Archs": "S7.so.dSYM"
       }
     },
@@ -178,7 +177,7 @@
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2024-10-04 07:20:03 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2024-10-04 08:47:58 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:17:34 UTC; unix",
         "Archs": "askpass.so.dSYM"
       }
     },
@@ -202,7 +201,7 @@
         "Packaged": "2026-02-02 01:51:07 UTC; rforge",
         "Repository": "CRAN",
         "Date/Publication": "2026-02-02 06:31:10 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2026-02-02 08:18:47 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:38:42 UTC; unix",
         "Archs": "base64enc.so.dSYM"
       }
     },
@@ -212,7 +211,7 @@
       "description": {
         "Package": "bslib",
         "Title": "Custom 'Bootstrap' 'Sass' Themes for 'shiny' and 'rmarkdown'",
-        "Version": "0.11.0",
+        "Version": "0.12.0",
         "Authors@R": "c(\n    person(\"Carson\", \"Sievert\", , \"carson@posit.co\", role = c(\"aut\", \"cre\"),\n           comment = c(ORCID = \"0000-0002-4958-2844\")),\n    person(\"Joe\", \"Cheng\", , \"joe@posit.co\", role = \"aut\"),\n    person(\"Garrick\", \"Aden-Buie\", , \"garrick@posit.co\", role = \"aut\",\n           comment = c(ORCID = \"0000-0002-7111-0077\")),\n    person(\"Posit Software, PBC\", role = c(\"cph\", \"fnd\")),\n    person(, \"Bootstrap contributors\", role = \"ctb\",\n           comment = \"Bootstrap library\"),\n    person(, \"Twitter, Inc\", role = \"cph\",\n           comment = \"Bootstrap library\"),\n    person(\"Javi\", \"Aguilar\", role = c(\"ctb\", \"cph\"),\n           comment = \"Bootstrap colorpicker library\"),\n    person(\"Thomas\", \"Park\", role = c(\"ctb\", \"cph\"),\n           comment = \"Bootswatch library\"),\n    person(, \"PayPal\", role = c(\"ctb\", \"cph\"),\n           comment = \"Bootstrap accessibility plugin\")\n  )",
         "Description": "Simplifies custom 'CSS' styling of both 'shiny' and\n    'rmarkdown' via 'Bootstrap' 'Sass'. Supports 'Bootstrap' 3, 4 and 5 as\n    well as their various 'Bootswatch' themes. An interactive widget is\n    also provided for previewing themes in real time.",
         "License": "MIT + file LICENSE",
@@ -229,14 +228,14 @@
         "Config/testthat/parallel": "true",
         "Config/testthat/start-first": "zzzz-bs-sass, fonts, zzz-precompile,\ntheme-*, rmd-*",
         "Encoding": "UTF-8",
-        "Collate": "'accordion.R' 'breakpoints.R' 'bs-current-theme.R'\n'bs-dependencies.R' 'bs-global.R' 'bs-remove.R'\n'bs-theme-layers.R' 'bs-theme-preset-bootswatch.R'\n'bs-theme-preset-brand.R' 'bs-theme-preset-builtin.R'\n'bs-theme-preset.R' 'utils.R' 'bs-theme-preview.R'\n'bs-theme-update.R' 'bs-theme.R' 'bslib-package.R' 'buttons.R'\n'card.R' 'deprecated.R' 'files.R' 'fill.R' 'imports.R'\n'input-code-editor.R' 'input-dark-mode.R' 'input-submit.R'\n'input-switch.R' 'layout.R' 'nav-items.R' 'nav-update.R'\n'navbar_options.R' 'navs-legacy.R' 'navs.R' 'onLoad.R' 'page.R'\n'popover.R' 'precompiled.R' 'print.R' 'shiny-devmode.R'\n'sidebar.R' 'staticimports.R' 'toast.R' 'toolbar.R' 'tooltip.R'\n'utils-deps.R' 'utils-shiny.R' 'utils-tags.R' 'value-box.R'\n'version-default.R' 'versions.R'",
+        "Collate": "'accordion.R' 'breakpoints.R' 'bs-current-theme.R'\n'bs-dependencies.R' 'bs-global.R' 'bs-remove.R'\n'bs-theme-layers.R' 'bs-theme-preset-bootswatch.R'\n'bs-theme-preset-brand.R' 'bs-theme-preset-builtin.R'\n'bs-theme-preset.R' 'utils.R' 'bs-theme-preview.R'\n'bs-theme-update.R' 'bs-theme.R' 'bslib-package.R' 'buttons.R'\n'card.R' 'deprecated.R' 'files.R' 'fill.R' 'imports.R'\n'input-code-editor.R' 'input-dark-mode.R' 'input-submit.R'\n'input-switch.R' 'layout.R' 'nav-items.R' 'nav-update.R'\n'navbar_options.R' 'navs-legacy.R' 'navs.R' 'offcanvas.R'\n'onLoad.R' 'page.R' 'popover.R' 'precompiled.R' 'print.R'\n'shiny-devmode.R' 'sidebar.R' 'staticimports.R' 'toast.R'\n'toolbar.R' 'tooltip.R' 'utils-deps.R' 'utils-shiny.R'\n'utils-tags.R' 'value-box.R' 'version-default.R' 'versions.R'",
         "NeedsCompilation": "no",
-        "Packaged": "2026-05-15 15:16:19 UTC; cpsievert",
+        "Packaged": "2026-08-03 22:55:38 UTC; cpsievert",
         "Author": "Carson Sievert [aut, cre] (ORCID:\n    <https://orcid.org/0000-0002-4958-2844>),\n  Joe Cheng [aut],\n  Garrick Aden-Buie [aut] (ORCID:\n    <https://orcid.org/0000-0002-7111-0077>),\n  Posit Software, PBC [cph, fnd],\n  Bootstrap contributors [ctb] (Bootstrap library),\n  Twitter, Inc [cph] (Bootstrap library),\n  Javi Aguilar [ctb, cph] (Bootstrap colorpicker library),\n  Thomas Park [ctb, cph] (Bootswatch library),\n  PayPal [ctb, cph] (Bootstrap accessibility plugin)",
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
-        "Date/Publication": "2026-05-16 08:10:07 UTC",
-        "Built": "R 4.4.3; ; 2026-05-16 10:49:04 UTC; unix"
+        "Date/Publication": "2026-08-04 00:40:02 UTC",
+        "Built": "R 4.6.1; ; 2026-08-04 04:11:06 UTC; unix"
       }
     },
     "cachem": {
@@ -263,7 +262,7 @@
         "Maintainer": "Winston Chang <winston@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2024-05-16 09:50:11 UTC",
-        "Built": "R 4.4.0; x86_64-apple-darwin20; 2024-05-30 05:44:12 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:13:45 UTC; unix",
         "Archs": "cachem.so.dSYM"
       }
     },
@@ -293,7 +292,7 @@
         "Maintainer": "Gábor Csárdi <gabor@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-09 09:50:18 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-09 13:26:10 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:10 UTC; unix",
         "Archs": "cli.so.dSYM"
       }
     },
@@ -320,7 +319,7 @@
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2025-07-07 13:40:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-07-07 16:16:52 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 09:27:57 UTC; unix",
         "Archs": "commonmark.so.dSYM"
       }
     },
@@ -350,7 +349,7 @@
         "Maintainer": "Davis Vaughan <davis@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-05-06 14:40:12 UTC",
-        "Built": "R 4.4.3; ; 2026-05-06 17:09:10 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-05-06 16:42:29 UTC; unix"
       }
     },
     "crosstalk": {
@@ -377,7 +376,7 @@
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-08-26 23:50:02 UTC",
-        "Built": "R 4.4.1; ; 2025-08-27 00:03:58 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:27 UTC; unix"
       }
     },
     "curl": {
@@ -387,7 +386,7 @@
         "Package": "curl",
         "Type": "Package",
         "Title": "A Modern and Flexible Web Client for R",
-        "Version": "7.1.0",
+        "Version": "8.0.0",
         "Authors@R": "c(\n    person(\"Jeroen\", \"Ooms\", role = c(\"aut\", \"cre\"), email = \"jeroenooms@gmail.com\",\n      comment = c(ORCID = \"0000-0002-4035-0289\")),\n    person(\"Hadley\", \"Wickham\", role = \"ctb\"),\n    person(\"Posit Software, PBC\", role = \"cph\"))",
         "Description": "Bindings to 'libcurl' <https://curl.se/libcurl/> for performing fully\n    configurable HTTP/FTP requests where responses can be processed in memory, on\n    disk, or streaming via the callback or connection interfaces. Some knowledge\n    of 'libcurl' is recommended; for a more-user-friendly web client see the \n    'httr2' package which builds on this package with http specific tools and logic.",
         "License": "MIT + file LICENSE",
@@ -397,16 +396,16 @@
         "Suggests": "spelling, testthat (>= 1.0.0), knitr, jsonlite, later,\nrmarkdown, httpuv (>= 1.4.4), webutils",
         "VignetteBuilder": "knitr",
         "Depends": "R (>= 3.0.0)",
-        "RoxygenNote": "7.3.2",
         "Encoding": "UTF-8",
         "Language": "en-US",
+        "Config/roxygen2/version": "8.0.0",
         "NeedsCompilation": "yes",
-        "Packaged": "2026-04-21 14:47:54 UTC; jeroen",
+        "Packaged": "2026-08-25 12:49:41 UTC; jeroen",
         "Author": "Jeroen Ooms [aut, cre] (ORCID: <https://orcid.org/0000-0002-4035-0289>),\n  Hadley Wickham [ctb],\n  Posit Software, PBC [cph]",
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
-        "Date/Publication": "2026-04-22 09:40:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-22 12:39:19 UTC; unix",
+        "Date/Publication": "2026-08-25 16:40:02 UTC",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-08-25 18:01:50 UTC; unix",
         "Archs": "curl.so.dSYM"
       }
     },
@@ -415,7 +414,7 @@
       "Repository": "https://cloud.r-project.org",
       "description": {
         "Package": "data.table",
-        "Version": "1.18.4",
+        "Version": "1.18.6.1",
         "Title": "Extension of `data.frame`",
         "Depends": "R (>= 3.4.0)",
         "Imports": "methods",
@@ -427,14 +426,14 @@
         "VignetteBuilder": "knitr",
         "Encoding": "UTF-8",
         "ByteCompile": "TRUE",
-        "Authors@R": "c(\n  person(\"Tyson\",\"Barrett\",        role=c(\"aut\",\"cre\"), email=\"t.barrett88@gmail.com\", comment = c(ORCID=\"0000-0002-2137-1391\")),\n  person(\"Matt\",\"Dowle\",           role=\"aut\",          email=\"mattjdowle@gmail.com\"),\n  person(\"Arun\",\"Srinivasan\",      role=\"aut\",          email=\"asrini@pm.me\"),\n  person(\"Jan\",\"Gorecki\",          role=\"aut\",          email=\"j.gorecki@wit.edu.pl\"),\n  person(\"Michael\",\"Chirico\",      role=\"aut\",          email=\"michaelchirico4@gmail.com\", comment = c(ORCID=\"0000-0003-0787-087X\")),\n  person(\"Toby\",\"Hocking\",         role=\"aut\",          email=\"toby.hocking@r-project.org\", comment = c(ORCID=\"0000-0002-3146-0865\")),\n  person(\"Benjamin\",\"Schwendinger\",role=\"aut\", comment = c(ORCID=\"0000-0003-3315-8114\")),\n  person(\"Ivan\", \"Krylov\",         role=\"aut\",          email=\"ikrylov@disroot.org\",   comment = c(ORCID=\"0000-0002-0172-3812\")),\n  person(\"Pasha\",\"Stetsenko\",      role=\"ctb\"),\n  person(\"Tom\",\"Short\",            role=\"ctb\"),\n  person(\"Steve\",\"Lianoglou\",      role=\"ctb\"),\n  person(\"Eduard\",\"Antonyan\",      role=\"ctb\"),\n  person(\"Markus\",\"Bonsch\",        role=\"ctb\"),\n  person(\"Hugh\",\"Parsonage\",       role=\"ctb\"),\n  person(\"Scott\",\"Ritchie\",        role=\"ctb\"),\n  person(\"Kun\",\"Ren\",              role=\"ctb\"),\n  person(\"Xianying\",\"Tan\",         role=\"ctb\"),\n  person(\"Rick\",\"Saporta\",         role=\"ctb\"),\n  person(\"Otto\",\"Seiskari\",        role=\"ctb\"),\n  person(\"Xianghui\",\"Dong\",        role=\"ctb\"),\n  person(\"Michel\",\"Lang\",          role=\"ctb\"),\n  person(\"Watal\",\"Iwasaki\",        role=\"ctb\"),\n  person(\"Seth\",\"Wenchel\",         role=\"ctb\"),\n  person(\"Karl\",\"Broman\",          role=\"ctb\"),\n  person(\"Tobias\",\"Schmidt\",       role=\"ctb\"),\n  person(\"David\",\"Arenburg\",       role=\"ctb\"),\n  person(\"Ethan\",\"Smith\",          role=\"ctb\"),\n  person(\"Francois\",\"Cocquemas\",   role=\"ctb\"),\n  person(\"Matthieu\",\"Gomez\",       role=\"ctb\"),\n  person(\"Philippe\",\"Chataignon\",  role=\"ctb\"),\n  person(\"Nello\",\"Blaser\",         role=\"ctb\"),\n  person(\"Dmitry\",\"Selivanov\",     role=\"ctb\"),\n  person(\"Andrey\",\"Riabushenko\",   role=\"ctb\"),\n  person(\"Cheng\",\"Lee\",            role=\"ctb\"),\n  person(\"Declan\",\"Groves\",        role=\"ctb\"),\n  person(\"Daniel\",\"Possenriede\",   role=\"ctb\"),\n  person(\"Felipe\",\"Parages\",       role=\"ctb\"),\n  person(\"Denes\",\"Toth\",           role=\"ctb\"),\n  person(\"Mus\",\"Yaramaz-David\",    role=\"ctb\"),\n  person(\"Ayappan\",\"Perumal\",      role=\"ctb\"),\n  person(\"James\",\"Sams\",           role=\"ctb\"),\n  person(\"Martin\",\"Morgan\",        role=\"ctb\"),\n  person(\"Michael\",\"Quinn\",        role=\"ctb\"),\n  person(given=\"@javrucebo\",       role=\"ctb\", comment=\"GitHub user\"),\n  person(\"Marc\",\"Halperin\",        role=\"ctb\"),\n  person(\"Roy\",\"Storey\",           role=\"ctb\"),\n  person(\"Manish\",\"Saraswat\",      role=\"ctb\"),\n  person(\"Morgan\",\"Jacob\",         role=\"ctb\"),\n  person(\"Michael\",\"Schubmehl\",    role=\"ctb\"),\n  person(\"Davis\",\"Vaughan\",        role=\"ctb\"),\n  person(\"Leonardo\",\"Silvestri\",   role=\"ctb\"),\n  person(\"Jim\",\"Hester\",           role=\"ctb\"),\n  person(\"Anthony\",\"Damico\",       role=\"ctb\"),\n  person(\"Sebastian\",\"Freundt\",    role=\"ctb\"),\n  person(\"David\",\"Simons\",         role=\"ctb\"),\n  person(\"Elliott\",\"Sales de Andrade\", role=\"ctb\"),\n  person(\"Cole\",\"Miller\",          role=\"ctb\"),\n  person(\"Jens Peder\",\"Meldgaard\", role=\"ctb\"),\n  person(\"Vaclav\",\"Tlapak\",        role=\"ctb\"),\n  person(\"Kevin\",\"Ushey\",          role=\"ctb\"),\n  person(\"Dirk\",\"Eddelbuettel\",    role=\"ctb\"),\n  person(\"Tony\",\"Fischetti\",       role=\"ctb\"),\n  person(\"Ofek\",\"Shilon\",          role=\"ctb\"),\n  person(\"Vadim\",\"Khotilovich\",    role=\"ctb\"),\n  person(\"Hadley\",\"Wickham\",       role=\"ctb\"),\n  person(\"Bennet\",\"Becker\",        role=\"ctb\"),\n  person(\"Kyle\",\"Haynes\",          role=\"ctb\"),\n  person(\"Boniface Christian\",\"Kamgang\", role=\"ctb\"),\n  person(\"Olivier\",\"Delmarcell\",   role=\"ctb\"),\n  person(\"Josh\",\"O'Brien\",         role=\"ctb\"),\n  person(\"Dereck\",\"de Mezquita\",   role=\"ctb\"),\n  person(\"Michael\",\"Czekanski\",    role=\"ctb\"),\n  person(\"Dmitry\", \"Shemetov\",     role=\"ctb\"),\n  person(\"Nitish\", \"Jha\",          role=\"ctb\"),\n  person(\"Joshua\", \"Wu\",           role=\"ctb\"),\n  person(\"Iago\", \"Giné-Vázquez\",   role=\"ctb\"),\n  person(\"Anirban\", \"Chetia\",      role=\"ctb\"),\n  person(\"Doris\", \"Amoakohene\",    role=\"ctb\"),\n  person(\"Angel\", \"Feliz\",         role=\"ctb\"),\n  person(\"Michael\",\"Young\",        role=\"ctb\"),\n  person(\"Mark\", \"Seeto\",          role=\"ctb\"),\n  person(\"Philippe\", \"Grosjean\",   role=\"ctb\"),\n  person(\"Vincent\", \"Runge\",       role=\"ctb\"),\n  person(\"Christian\", \"Wia\",       role=\"ctb\"),\n  person(\"Elise\", \"Maigné\",        role=\"ctb\"),\n  person(\"Vincent\", \"Rocher\",      role=\"ctb\"),\n  person(\"Vijay\", \"Lulla\",         role=\"ctb\"),\n  person(\"Aljaž\", \"Sluga\",         role=\"ctb\"),\n  person(\"Bill\", \"Evans\",          role=\"ctb\"),\n  person(\"Reino\", \"Bruner\",        role=\"ctb\"),\n  person(given=\"@badasahog\",       role=\"ctb\", comment=\"GitHub user\"),\n  person(\"Vinit\", \"Thakur\",        role=\"ctb\"),\n  person(\"Mukul\", \"Kumar\",         role=\"ctb\"),\n  person(\"Ildikó\", \"Czeller\",      role=\"ctb\"),\n  person(\"Manmita\", \"Das\",         role=\"ctb\"),\n  person(\"Tarun\", \"Thammisetty\",   role=\"ctb\")\n  )",
+        "Authors@R": "c(\n  person(\"Tyson\",\"Barrett\",        role=c(\"aut\",\"cre\"), email=\"t.barrett88@gmail.com\", comment = c(ORCID=\"0000-0002-2137-1391\")),\n  person(\"Matt\",\"Dowle\",           role=\"aut\",          email=\"mattjdowle@gmail.com\"),\n  person(\"Arun\",\"Srinivasan\",      role=\"aut\",          email=\"asrini@pm.me\"),\n  person(\"Jan\",\"Gorecki\",          role=\"aut\",          email=\"j.gorecki@wit.edu.pl\"),\n  person(\"Michael\",\"Chirico\",      role=\"aut\",          email=\"michaelchirico4@gmail.com\", comment = c(ORCID=\"0000-0003-0787-087X\")),\n  person(\"Toby\",\"Hocking\",         role=\"aut\",          email=\"toby.hocking@r-project.org\", comment = c(ORCID=\"0000-0002-3146-0865\")),\n  person(\"Benjamin\",\"Schwendinger\",role=\"aut\", comment = c(ORCID=\"0000-0003-3315-8114\")),\n  person(\"Ivan\", \"Krylov\",         role=\"aut\",          email=\"ikrylov@disroot.org\",   comment = c(ORCID=\"0000-0002-0172-3812\")),\n  person(\"Pasha\",\"Stetsenko\",      role=\"ctb\"),\n  person(\"Tom\",\"Short\",            role=\"ctb\"),\n  person(\"Steve\",\"Lianoglou\",      role=\"ctb\"),\n  person(\"Eduard\",\"Antonyan\",      role=\"ctb\"),\n  person(\"Markus\",\"Bonsch\",        role=\"ctb\"),\n  person(\"Hugh\",\"Parsonage\",       role=\"ctb\"),\n  person(\"Scott\",\"Ritchie\",        role=\"ctb\"),\n  person(\"Kun\",\"Ren\",              role=\"ctb\"),\n  person(\"Xianying\",\"Tan\",         role=\"ctb\"),\n  person(\"Rick\",\"Saporta\",         role=\"ctb\"),\n  person(\"Otto\",\"Seiskari\",        role=\"ctb\"),\n  person(\"Xianghui\",\"Dong\",        role=\"ctb\"),\n  person(\"Michel\",\"Lang\",          role=\"ctb\"),\n  person(\"Watal\",\"Iwasaki\",        role=\"ctb\"),\n  person(\"Seth\",\"Wenchel\",         role=\"ctb\"),\n  person(\"Karl\",\"Broman\",          role=\"ctb\"),\n  person(\"Tobias\",\"Schmidt\",       role=\"ctb\"),\n  person(\"David\",\"Arenburg\",       role=\"ctb\"),\n  person(\"Ethan\",\"Smith\",          role=\"ctb\"),\n  person(\"Francois\",\"Cocquemas\",   role=\"ctb\"),\n  person(\"Matthieu\",\"Gomez\",       role=\"ctb\"),\n  person(\"Philippe\",\"Chataignon\",  role=\"ctb\"),\n  person(\"Nello\",\"Blaser\",         role=\"ctb\"),\n  person(\"Dmitry\",\"Selivanov\",     role=\"ctb\"),\n  person(\"Andrey\",\"Riabushenko\",   role=\"ctb\"),\n  person(\"Cheng\",\"Lee\",            role=\"ctb\"),\n  person(\"Declan\",\"Groves\",        role=\"ctb\"),\n  person(\"Daniel\",\"Possenriede\",   role=\"ctb\"),\n  person(\"Felipe\",\"Parages\",       role=\"ctb\"),\n  person(\"Denes\",\"Toth\",           role=\"ctb\"),\n  person(\"Mus\",\"Yaramaz-David\",    role=\"ctb\"),\n  person(\"Ayappan\",\"Perumal\",      role=\"ctb\"),\n  person(\"James\",\"Sams\",           role=\"ctb\"),\n  person(\"Martin\",\"Morgan\",        role=\"ctb\"),\n  person(\"Michael\",\"Quinn\",        role=\"ctb\"),\n  person(given=\"@javrucebo\",       role=\"ctb\", comment=\"GitHub user\"),\n  person(\"Marc\",\"Halperin\",        role=\"ctb\"),\n  person(\"Roy\",\"Storey\",           role=\"ctb\"),\n  person(\"Manish\",\"Saraswat\",      role=\"ctb\"),\n  person(\"Morgan\",\"Jacob\",         role=\"ctb\"),\n  person(\"Michael\",\"Schubmehl\",    role=\"ctb\"),\n  person(\"Davis\",\"Vaughan\",        role=\"ctb\"),\n  person(\"Leonardo\",\"Silvestri\",   role=\"ctb\"),\n  person(\"Jim\",\"Hester\",           role=\"ctb\"),\n  person(\"Anthony\",\"Damico\",       role=\"ctb\"),\n  person(\"Sebastian\",\"Freundt\",    role=\"ctb\"),\n  person(\"David\",\"Simons\",         role=\"ctb\"),\n  person(\"Elliott\",\"Sales de Andrade\", role=\"ctb\"),\n  person(\"Cole\",\"Miller\",          role=\"ctb\"),\n  person(\"Jens Peder\",\"Meldgaard\", role=\"ctb\"),\n  person(\"Vaclav\",\"Tlapak\",        role=\"ctb\"),\n  person(\"Kevin\",\"Ushey\",          role=\"ctb\"),\n  person(\"Dirk\",\"Eddelbuettel\",    role=\"ctb\"),\n  person(\"Tony\",\"Fischetti\",       role=\"ctb\"),\n  person(\"Ofek\",\"Shilon\",          role=\"ctb\"),\n  person(\"Vadim\",\"Khotilovich\",    role=\"ctb\"),\n  person(\"Hadley\",\"Wickham\",       role=\"ctb\"),\n  person(\"Bennet\",\"Becker\",        role=\"ctb\"),\n  person(\"Kyle\",\"Haynes\",          role=\"ctb\"),\n  person(\"Boniface Christian\",\"Kamgang\", role=\"ctb\"),\n  person(\"Olivier\",\"Delmarcell\",   role=\"ctb\"),\n  person(\"Josh\",\"O'Brien\",         role=\"ctb\"),\n  person(\"Dereck\",\"Mezquita\",      role=\"ctb\", comment = c(ORCID=\"0000-0002-9307-6762\")),\n  person(\"Michael\",\"Czekanski\",    role=\"ctb\"),\n  person(\"Dmitry\", \"Shemetov\",     role=\"ctb\"),\n  person(\"Nitish\", \"Jha\",          role=\"ctb\"),\n  person(\"Joshua\", \"Wu\",           role=\"ctb\"),\n  person(\"Iago\", \"Giné-Vázquez\",   role=\"ctb\"),\n  person(\"Anirban\", \"Chetia\",      role=\"ctb\"),\n  person(\"Doris\", \"Amoakohene\",    role=\"ctb\"),\n  person(\"Angel\", \"Feliz\",         role=\"ctb\"),\n  person(\"Michael\",\"Young\",        role=\"ctb\"),\n  person(\"Mark\", \"Seeto\",          role=\"ctb\"),\n  person(\"Philippe\", \"Grosjean\",   role=\"ctb\"),\n  person(\"Vincent\", \"Runge\",       role=\"ctb\"),\n  person(\"Christian\", \"Wia\",       role=\"ctb\"),\n  person(\"Elise\", \"Maigné\",        role=\"ctb\"),\n  person(\"Vincent\", \"Rocher\",      role=\"ctb\"),\n  person(\"Vijay\", \"Lulla\",         role=\"ctb\"),\n  person(\"Aljaž\", \"Sluga\",         role=\"ctb\"),\n  person(\"Bill\", \"Evans\",          role=\"ctb\"),\n  person(\"Reino\", \"Bruner\",        role=\"ctb\"),\n  person(given=\"@badasahog\",       role=\"ctb\", comment=\"GitHub user\"),\n  person(\"Vinit\", \"Thakur\",        role=\"ctb\"),\n  person(\"Mukul\", \"Kumar\",         role=\"ctb\"),\n  person(\"Ildikó\", \"Czeller\",      role=\"ctb\"),\n  person(\"Manmita\", \"Das\",         role=\"ctb\"),\n  person(\"Tarun\", \"Thammisetty\",   role=\"ctb\"),\n  person(\"Marco\", \"Colombo\",       role=\"ctb\", comment = c(ORCID = \"0000-0001-6672-0623\")),\n  person(\"Tim\", \"Taylor\",          role=\"ctb\", comment = c(ORCID = \"0000-0002-8587-7113\"))\n  )",
         "NeedsCompilation": "yes",
-        "Packaged": "2026-05-05 05:46:53 UTC; a00932230",
-        "Author": "Tyson Barrett [aut, cre] (ORCID:\n    <https://orcid.org/0000-0002-2137-1391>),\n  Matt Dowle [aut],\n  Arun Srinivasan [aut],\n  Jan Gorecki [aut],\n  Michael Chirico [aut] (ORCID: <https://orcid.org/0000-0003-0787-087X>),\n  Toby Hocking [aut] (ORCID: <https://orcid.org/0000-0002-3146-0865>),\n  Benjamin Schwendinger [aut] (ORCID:\n    <https://orcid.org/0000-0003-3315-8114>),\n  Ivan Krylov [aut] (ORCID: <https://orcid.org/0000-0002-0172-3812>),\n  Pasha Stetsenko [ctb],\n  Tom Short [ctb],\n  Steve Lianoglou [ctb],\n  Eduard Antonyan [ctb],\n  Markus Bonsch [ctb],\n  Hugh Parsonage [ctb],\n  Scott Ritchie [ctb],\n  Kun Ren [ctb],\n  Xianying Tan [ctb],\n  Rick Saporta [ctb],\n  Otto Seiskari [ctb],\n  Xianghui Dong [ctb],\n  Michel Lang [ctb],\n  Watal Iwasaki [ctb],\n  Seth Wenchel [ctb],\n  Karl Broman [ctb],\n  Tobias Schmidt [ctb],\n  David Arenburg [ctb],\n  Ethan Smith [ctb],\n  Francois Cocquemas [ctb],\n  Matthieu Gomez [ctb],\n  Philippe Chataignon [ctb],\n  Nello Blaser [ctb],\n  Dmitry Selivanov [ctb],\n  Andrey Riabushenko [ctb],\n  Cheng Lee [ctb],\n  Declan Groves [ctb],\n  Daniel Possenriede [ctb],\n  Felipe Parages [ctb],\n  Denes Toth [ctb],\n  Mus Yaramaz-David [ctb],\n  Ayappan Perumal [ctb],\n  James Sams [ctb],\n  Martin Morgan [ctb],\n  Michael Quinn [ctb],\n  @javrucebo [ctb] (GitHub user),\n  Marc Halperin [ctb],\n  Roy Storey [ctb],\n  Manish Saraswat [ctb],\n  Morgan Jacob [ctb],\n  Michael Schubmehl [ctb],\n  Davis Vaughan [ctb],\n  Leonardo Silvestri [ctb],\n  Jim Hester [ctb],\n  Anthony Damico [ctb],\n  Sebastian Freundt [ctb],\n  David Simons [ctb],\n  Elliott Sales de Andrade [ctb],\n  Cole Miller [ctb],\n  Jens Peder Meldgaard [ctb],\n  Vaclav Tlapak [ctb],\n  Kevin Ushey [ctb],\n  Dirk Eddelbuettel [ctb],\n  Tony Fischetti [ctb],\n  Ofek Shilon [ctb],\n  Vadim Khotilovich [ctb],\n  Hadley Wickham [ctb],\n  Bennet Becker [ctb],\n  Kyle Haynes [ctb],\n  Boniface Christian Kamgang [ctb],\n  Olivier Delmarcell [ctb],\n  Josh O'Brien [ctb],\n  Dereck de Mezquita [ctb],\n  Michael Czekanski [ctb],\n  Dmitry Shemetov [ctb],\n  Nitish Jha [ctb],\n  Joshua Wu [ctb],\n  Iago Giné-Vázquez [ctb],\n  Anirban Chetia [ctb],\n  Doris Amoakohene [ctb],\n  Angel Feliz [ctb],\n  Michael Young [ctb],\n  Mark Seeto [ctb],\n  Philippe Grosjean [ctb],\n  Vincent Runge [ctb],\n  Christian Wia [ctb],\n  Elise Maigné [ctb],\n  Vincent Rocher [ctb],\n  Vijay Lulla [ctb],\n  Aljaž Sluga [ctb],\n  Bill Evans [ctb],\n  Reino Bruner [ctb],\n  @badasahog [ctb] (GitHub user),\n  Vinit Thakur [ctb],\n  Mukul Kumar [ctb],\n  Ildikó Czeller [ctb],\n  Manmita Das [ctb],\n  Tarun Thammisetty [ctb]",
+        "Packaged": "2026-08-22 18:37:47 UTC; a00932230",
+        "Author": "Tyson Barrett [aut, cre] (ORCID:\n    <https://orcid.org/0000-0002-2137-1391>),\n  Matt Dowle [aut],\n  Arun Srinivasan [aut],\n  Jan Gorecki [aut],\n  Michael Chirico [aut] (ORCID: <https://orcid.org/0000-0003-0787-087X>),\n  Toby Hocking [aut] (ORCID: <https://orcid.org/0000-0002-3146-0865>),\n  Benjamin Schwendinger [aut] (ORCID:\n    <https://orcid.org/0000-0003-3315-8114>),\n  Ivan Krylov [aut] (ORCID: <https://orcid.org/0000-0002-0172-3812>),\n  Pasha Stetsenko [ctb],\n  Tom Short [ctb],\n  Steve Lianoglou [ctb],\n  Eduard Antonyan [ctb],\n  Markus Bonsch [ctb],\n  Hugh Parsonage [ctb],\n  Scott Ritchie [ctb],\n  Kun Ren [ctb],\n  Xianying Tan [ctb],\n  Rick Saporta [ctb],\n  Otto Seiskari [ctb],\n  Xianghui Dong [ctb],\n  Michel Lang [ctb],\n  Watal Iwasaki [ctb],\n  Seth Wenchel [ctb],\n  Karl Broman [ctb],\n  Tobias Schmidt [ctb],\n  David Arenburg [ctb],\n  Ethan Smith [ctb],\n  Francois Cocquemas [ctb],\n  Matthieu Gomez [ctb],\n  Philippe Chataignon [ctb],\n  Nello Blaser [ctb],\n  Dmitry Selivanov [ctb],\n  Andrey Riabushenko [ctb],\n  Cheng Lee [ctb],\n  Declan Groves [ctb],\n  Daniel Possenriede [ctb],\n  Felipe Parages [ctb],\n  Denes Toth [ctb],\n  Mus Yaramaz-David [ctb],\n  Ayappan Perumal [ctb],\n  James Sams [ctb],\n  Martin Morgan [ctb],\n  Michael Quinn [ctb],\n  @javrucebo [ctb] (GitHub user),\n  Marc Halperin [ctb],\n  Roy Storey [ctb],\n  Manish Saraswat [ctb],\n  Morgan Jacob [ctb],\n  Michael Schubmehl [ctb],\n  Davis Vaughan [ctb],\n  Leonardo Silvestri [ctb],\n  Jim Hester [ctb],\n  Anthony Damico [ctb],\n  Sebastian Freundt [ctb],\n  David Simons [ctb],\n  Elliott Sales de Andrade [ctb],\n  Cole Miller [ctb],\n  Jens Peder Meldgaard [ctb],\n  Vaclav Tlapak [ctb],\n  Kevin Ushey [ctb],\n  Dirk Eddelbuettel [ctb],\n  Tony Fischetti [ctb],\n  Ofek Shilon [ctb],\n  Vadim Khotilovich [ctb],\n  Hadley Wickham [ctb],\n  Bennet Becker [ctb],\n  Kyle Haynes [ctb],\n  Boniface Christian Kamgang [ctb],\n  Olivier Delmarcell [ctb],\n  Josh O'Brien [ctb],\n  Dereck Mezquita [ctb] (ORCID: <https://orcid.org/0000-0002-9307-6762>),\n  Michael Czekanski [ctb],\n  Dmitry Shemetov [ctb],\n  Nitish Jha [ctb],\n  Joshua Wu [ctb],\n  Iago Giné-Vázquez [ctb],\n  Anirban Chetia [ctb],\n  Doris Amoakohene [ctb],\n  Angel Feliz [ctb],\n  Michael Young [ctb],\n  Mark Seeto [ctb],\n  Philippe Grosjean [ctb],\n  Vincent Runge [ctb],\n  Christian Wia [ctb],\n  Elise Maigné [ctb],\n  Vincent Rocher [ctb],\n  Vijay Lulla [ctb],\n  Aljaž Sluga [ctb],\n  Bill Evans [ctb],\n  Reino Bruner [ctb],\n  @badasahog [ctb] (GitHub user),\n  Vinit Thakur [ctb],\n  Mukul Kumar [ctb],\n  Ildikó Czeller [ctb],\n  Manmita Das [ctb],\n  Tarun Thammisetty [ctb],\n  Marco Colombo [ctb] (ORCID: <https://orcid.org/0000-0001-6672-0623>),\n  Tim Taylor [ctb] (ORCID: <https://orcid.org/0000-0002-8587-7113>)",
         "Maintainer": "Tyson Barrett <t.barrett88@gmail.com>",
         "Repository": "CRAN",
-        "Date/Publication": "2026-05-06 05:10:20 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-05-06 05:45:18 UTC; unix",
+        "Date/Publication": "2026-08-24 08:40:13 UTC",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-08-24 13:00:59 UTC; unix",
         "Archs": "data_table.so.dSYM"
       }
     },
@@ -462,7 +461,7 @@
         "Maintainer": "Dirk Eddelbuettel <edd@debian.org>",
         "Repository": "CRAN",
         "Date/Publication": "2025-11-19 13:20:08 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-11-19 17:18:51 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:38:59 UTC; unix",
         "Archs": "digest.so.dSYM"
       }
     },
@@ -495,7 +494,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-03 07:30:08 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-07 23:20:36 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-26 11:09:07 UTC; unix",
         "Archs": "dplyr.so.dSYM"
       }
     },
@@ -524,7 +523,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-08-27 16:40:02 UTC",
-        "Built": "R 4.4.1; ; 2025-08-27 17:54:02 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:39:47 UTC; unix"
       }
     },
     "farver": {
@@ -550,7 +549,7 @@
         "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2024-05-13 09:33:09 UTC",
-        "Built": "R 4.4.0; x86_64-apple-darwin20; 2024-05-30 05:41:45 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:40:10 UTC; unix",
         "Archs": "farver.so.dSYM"
       }
     },
@@ -575,7 +574,7 @@
         "Maintainer": "Winston Chang <winston@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2024-05-15 09:00:07 UTC",
-        "Built": "R 4.4.0; x86_64-apple-darwin20; 2024-05-30 05:42:47 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:38:44 UTC; unix",
         "Archs": "fastmap.so.dSYM"
       }
     },
@@ -605,7 +604,7 @@
         "Maintainer": "Richard Iannone <rich@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2024-11-16 17:30:02 UTC",
-        "Built": "R 4.4.1; ; 2024-11-18 04:37:43 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:26 UTC; unix"
       }
     },
     "fs": {
@@ -638,7 +637,7 @@
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-18 15:10:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-18 16:57:58 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:15 UTC; unix",
         "Archs": "fs.so.dSYM"
       }
     },
@@ -667,7 +666,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-05-09 23:50:06 UTC",
-        "Built": "R 4.4.1; ; 2025-05-10 01:26:04 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:40:57 UTC; unix"
       }
     },
     "ggplot2": {
@@ -700,7 +699,7 @@
         "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-22 09:10:03 UTC",
-        "Built": "R 4.4.3; ; 2026-04-22 15:55:26 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 05:16:05 UTC; unix"
       }
     },
     "glue": {
@@ -731,7 +730,7 @@
         "Maintainer": "Jennifer Bryan <jenny@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-17 05:11:01 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-17 05:29:45 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:32 UTC; unix",
         "Archs": "glue.so.dSYM"
       }
     },
@@ -762,7 +761,7 @@
         "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2024-10-25 13:20:02 UTC",
-        "Built": "R 4.4.1; ; 2024-10-25 14:22:49 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:41 UTC; unix"
       }
     },
     "highr": {
@@ -790,7 +789,7 @@
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
         "Date/Publication": "2026-03-06 06:30:47 UTC",
-        "Built": "R 4.4.3; ; 2026-03-10 18:36:42 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 23:14:12 UTC; unix"
       }
     },
     "htmltools": {
@@ -821,7 +820,7 @@
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-12-04 11:50:09 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-12-04 12:16:45 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:13:58 UTC; unix",
         "Archs": "htmltools.so.dSYM"
       }
     },
@@ -850,7 +849,7 @@
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2023-12-06 06:00:06 UTC",
-        "Built": "R 4.4.0; ; 2024-05-31 22:36:26 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 15:49:50 UTC; unix"
       }
     },
     "httpuv": {
@@ -883,7 +882,7 @@
         "Maintainer": "Winston Chang <winston@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-03-18 06:12:59 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-03-19 01:20:08 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-26 05:14:15 UTC; unix",
         "Archs": "httpuv.so.dSYM"
       }
     },
@@ -893,7 +892,7 @@
       "description": {
         "Package": "httr",
         "Title": "Tools for Working with URLs and HTTP",
-        "Version": "1.4.8",
+        "Version": "1.4.9",
         "Authors@R": "c(\n    person(\"Hadley\", \"Wickham\", , \"hadley@posit.co\", role = c(\"aut\", \"cre\")),\n    person(\"Posit Software, PBC\", role = c(\"cph\", \"fnd\"))\n  )",
         "Description": "Useful tools for working with HTTP organised by HTTP verbs\n    (GET(), POST(), etc). Configuration functions make it easy to control\n    additional request components (authenticate(), add_headers() and so\n    on).",
         "License": "MIT + file LICENSE",
@@ -904,15 +903,15 @@
         "Suggests": "covr, httpuv, jpeg, knitr, png, readr, rmarkdown, testthat\n(>= 0.8.0), xml2",
         "VignetteBuilder": "knitr",
         "Config/Needs/website": "tidyverse/tidytemplate",
+        "Config/roxygen2/version": "8.1.0",
         "Encoding": "UTF-8",
-        "RoxygenNote": "7.3.3",
         "NeedsCompilation": "no",
-        "Packaged": "2026-02-13 13:25:45 UTC; hadleywickham",
+        "Packaged": "2026-08-31 22:59:51 UTC; hadleywickham",
         "Author": "Hadley Wickham [aut, cre],\n  Posit Software, PBC [cph, fnd]",
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
-        "Date/Publication": "2026-02-13 16:20:15 UTC",
-        "Built": "R 4.4.3; ; 2026-02-15 08:58:28 UTC; unix"
+        "Date/Publication": "2026-09-01 13:20:02 UTC",
+        "Built": "R 4.6.1; ; 2026-09-01 17:10:27 UTC; unix"
       }
     },
     "irlba": {
@@ -922,8 +921,8 @@
         "Package": "irlba",
         "Type": "Package",
         "Title": "Fast Truncated Singular Value Decomposition and Principal\nComponents Analysis for Large Dense and Sparse Matrices",
-        "Version": "2.3.7",
-        "Date": "2026-1-26",
+        "Version": "2.4.1",
+        "Date": "2026-9-30",
         "Authors@R": "c(\n    person(\"Jim\", \"Baglama\", role=c(\"aut\", \"cph\"), email=\"jbaglama@uri.edu\"),\n    person(\"Lothar\", \"Reichel\", role=c(\"aut\", \"cph\"), email=\"reichel@math.kent.edu\"),\n    person(\"B. W.\", \"Lewis\", role=c(\"aut\",\"cre\",\"cph\"), email=\"blewis@illposed.net\"))",
         "Description": "Fast and memory efficient methods for truncated singular value\n    decomposition and principal components analysis of large sparse and dense\n    matrices.",
         "Depends": "R (>= 3.6.2), Matrix",
@@ -931,16 +930,21 @@
         "Imports": "stats, methods",
         "License": "GPL-3",
         "BugReports": "https://github.com/bwlewis/irlba/issues",
-        "RoxygenNote": "7.3.3",
         "NeedsCompilation": "yes",
-        "Packaged": "2026-01-27 21:45:00 UTC; blewis",
+        "Packaged": "2026-10-01 23:12:30 UTC; blewis",
         "Author": "Jim Baglama [aut, cph],\n  Lothar Reichel [aut, cph],\n  B. W. Lewis [aut, cre, cph]",
         "Maintainer": "B. W. Lewis <blewis@illposed.net>",
         "Repository": "CRAN",
         "Encoding": "UTF-8",
-        "Date/Publication": "2026-01-30 07:20:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2026-01-30 07:57:19 UTC; unix",
-        "Archs": "irlba.so.dSYM"
+        "Date/Publication": "2026-10-05 09:10:08 UTC",
+        "Config/roxygen2/version": "8.1.0",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-10-05 10:23:12 UTC; unix",
+        "Archs": "irlba.so.dSYM",
+        "RemoteType": "standard",
+        "RemotePkgRef": "irlba",
+        "RemoteRef": "irlba",
+        "RemoteRepos": "https://cran.rstudio.com",
+        "RemoteSha.Version": "2.4.1"
       }
     },
     "isoband": {
@@ -971,7 +975,7 @@
         "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-12-07 06:10:07 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-12-07 08:58:39 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:14:25 UTC; unix",
         "Archs": "isoband.so.dSYM"
       }
     },
@@ -996,7 +1000,7 @@
         "Maintainer": "Carson Sievert <carson@rstudio.com>",
         "Repository": "CRAN",
         "Date/Publication": "2021-04-26 17:10:02 UTC",
-        "Built": "R 4.4.0; ; 2024-05-31 06:28:21 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:12 UTC; unix"
       }
     },
     "jsonlite": {
@@ -1022,7 +1026,7 @@
         "Author": "Jeroen Ooms [aut, cre] (<https://orcid.org/0000-0002-4035-0289>),\n  Duncan Temple Lang [ctb],\n  Lloyd Hilaiel [cph] (author of bundled libyajl)",
         "Repository": "CRAN",
         "Date/Publication": "2025-03-27 06:40:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-03-27 07:50:28 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:00 UTC; unix",
         "Archs": "jsonlite.so.dSYM"
       }
     },
@@ -1053,7 +1057,7 @@
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
         "Date/Publication": "2025-12-20 14:30:02 UTC",
-        "Built": "R 4.4.1; ; 2025-12-20 15:10:03 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:51 UTC; unix"
       }
     },
     "labeling": {
@@ -1075,7 +1079,7 @@
         "Packaged": "2023-08-29 21:01:57 UTC; loki",
         "Repository": "CRAN",
         "Date/Publication": "2023-08-29 22:20:02 UTC",
-        "Built": "R 4.4.0; ; 2024-05-30 05:41:58 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:40:07 UTC; unix"
       }
     },
     "later": {
@@ -1108,7 +1112,7 @@
         "Maintainer": "Charlie Gao <charlie.gao@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-03-05 07:50:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-03-05 08:24:54 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:14:28 UTC; unix",
         "Archs": "later.so.dSYM"
       }
     },
@@ -1138,8 +1142,7 @@
         "Maintainer": "Deepayan Sarkar <deepayan.sarkar@r-project.org>",
         "Repository": "CRAN",
         "Date/Publication": "2026-02-09 06:10:13 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2026-02-09 07:06:00 UTC; unix",
-        "Archs": "lattice.so.dSYM"
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-06-25 21:54:07 UTC; unix"
       }
     },
     "lazyeval": {
@@ -1164,7 +1167,7 @@
         "Maintainer": "Hadley Wickham <hadley@rstudio.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-04 05:10:53 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-07 22:45:02 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:14:07 UTC; unix",
         "Archs": "lazyeval.so.dSYM"
       }
     },
@@ -1194,7 +1197,7 @@
         "Maintainer": "Lionel Henry <lionel@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-01-08 08:00:02 UTC",
-        "Built": "R 4.4.1; ; 2026-01-08 10:29:28 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 10:32:18 UTC; unix"
       }
     },
     "magick": {
@@ -1225,7 +1228,7 @@
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-02-28 15:40:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-03-01 07:47:39 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 16:03:37 UTC; unix",
         "Archs": "magick.so.dSYM"
       }
     },
@@ -1255,7 +1258,7 @@
         "Maintainer": "Lionel Henry <lionel@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-04 08:00:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-07 22:27:48 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:33 UTC; unix",
         "Archs": "magrittr.so.dSYM"
       }
     },
@@ -1281,7 +1284,7 @@
         "Maintainer": "Winston Chang <winston@rstudio.com>",
         "Repository": "CRAN",
         "Date/Publication": "2021-11-26 16:11:10 UTC",
-        "Built": "R 4.4.0; ; 2024-05-30 22:54:55 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:19 UTC; unix"
       }
     },
     "mime": {
@@ -1306,7 +1309,7 @@
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
         "Date/Publication": "2025-03-17 20:20:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-03-17 23:02:54 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:38:55 UTC; unix",
         "Archs": "mime.so.dSYM"
       }
     },
@@ -1335,7 +1338,7 @@
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-06-09 13:30:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-06-09 16:45:45 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-06-09 16:28:40 UTC; unix",
         "Archs": "openssl.so.dSYM"
       }
     },
@@ -1364,7 +1367,7 @@
         "Maintainer": "Gábor Csárdi <csardi.gabor@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2025-08-29 13:30:07 UTC",
-        "Built": "R 4.4.1; ; 2025-08-29 16:56:06 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:39:31 UTC; unix"
       }
     },
     "pillar": {
@@ -1397,7 +1400,7 @@
         "Maintainer": "Kirill Müller <kirill@cynkra.com>",
         "Repository": "CRAN",
         "Date/Publication": "2025-09-17 11:20:02 UTC",
-        "Built": "R 4.4.1; ; 2025-09-17 12:40:41 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 11:14:26 UTC; unix"
       }
     },
     "pkgconfig": {
@@ -1421,7 +1424,7 @@
         "Packaged": "2019-09-22 08:42:40 UTC; gaborcsardi",
         "Repository": "CRAN",
         "Date/Publication": "2019-09-22 09:20:02 UTC",
-        "Built": "R 4.4.0; ; 2024-05-30 05:40:35 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:40:59 UTC; unix"
       }
     },
     "plotly": {
@@ -1449,7 +1452,7 @@
         "Maintainer": "Carson Sievert <cpsievert1@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-07-22 06:10:02 UTC",
-        "Built": "R 4.4.3; ; 2026-07-22 11:01:14 UTC; unix"
+        "Built": "R 4.6.1; ; 2026-07-22 07:14:25 UTC; unix"
       }
     },
     "promises": {
@@ -1481,7 +1484,7 @@
         "Maintainer": "Barret Schloerke <barret@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-11-01 06:30:02 UTC",
-        "Built": "R 4.4.1; ; 2025-11-01 10:18:33 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:18:42 UTC; unix"
       }
     },
     "purrr": {
@@ -1514,7 +1517,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-10 17:00:09 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-10 17:15:18 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 11:14:29 UTC; unix",
         "Archs": "purrr.so.dSYM"
       }
     },
@@ -1545,7 +1548,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-01-17 08:40:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2026-01-17 11:37:35 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 09:27:56 UTC; unix",
         "Archs": "rappdirs.so.dSYM"
       }
     },
@@ -1579,7 +1582,7 @@
         "Maintainer": "Lionel Henry <lionel@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-07-05 08:40:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-07-05 09:24:11 UTC; unix",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-07-05 10:40:38 UTC; unix",
         "Archs": "rlang.so.dSYM"
       }
     },
@@ -1590,28 +1593,27 @@
         "Type": "Package",
         "Package": "rmarkdown",
         "Title": "Dynamic Documents for R",
-        "Version": "2.31",
+        "Version": "2.32",
         "Authors@R": "c(\n    person(\"JJ\", \"Allaire\", , \"jj@posit.co\", role = \"aut\"),\n    person(\"Yihui\", \"Xie\", , \"xie@yihui.name\", role = c(\"aut\", \"cre\"), comment = c(ORCID = \"0000-0003-0645-5666\")),\n    person(\"Christophe\", \"Dervieux\", , \"cderv@posit.co\", role = \"aut\", comment = c(ORCID = \"0000-0003-4474-2498\")),\n    person(\"Jonathan\", \"McPherson\", , \"jonathan@posit.co\", role = \"aut\"),\n    person(\"Javier\", \"Luraschi\", role = \"aut\"),\n    person(\"Kevin\", \"Ushey\", , \"kevin@posit.co\", role = \"aut\"),\n    person(\"Aron\", \"Atkins\", , \"aron@posit.co\", role = \"aut\"),\n    person(\"Hadley\", \"Wickham\", , \"hadley@posit.co\", role = \"aut\"),\n    person(\"Joe\", \"Cheng\", , \"joe@posit.co\", role = \"aut\"),\n    person(\"Winston\", \"Chang\", , \"winston@posit.co\", role = \"aut\"),\n    person(\"Richard\", \"Iannone\", , \"rich@posit.co\", role = \"aut\", comment = c(ORCID = \"0000-0003-3925-190X\")),\n    person(\"Andrew\", \"Dunning\", role = \"ctb\", comment = c(ORCID = \"0000-0003-0464-5036\")),\n    person(\"Atsushi\", \"Yasumoto\", role = c(\"ctb\", \"cph\"), comment = c(ORCID = \"0000-0002-8335-495X\", cph = \"Number sections Lua filter\")),\n    person(\"Barret\", \"Schloerke\", role = \"ctb\"),\n    person(\"Carson\", \"Sievert\", role = \"ctb\", comment = c(ORCID = \"0000-0002-4958-2844\")), \n    person(\"Devon\", \"Ryan\", , \"dpryan79@gmail.com\", role = \"ctb\", comment = c(ORCID = \"0000-0002-8549-0971\")),\n    person(\"Frederik\", \"Aust\", , \"frederik.aust@uni-koeln.de\", role = \"ctb\", comment = c(ORCID = \"0000-0003-4900-788X\")),\n    person(\"Jeff\", \"Allen\", , \"jeff@posit.co\", role = \"ctb\"), \n    person(\"JooYoung\", \"Seo\", role = \"ctb\", comment = c(ORCID = \"0000-0002-4064-6012\")),\n    person(\"Malcolm\", \"Barrett\", role = \"ctb\"),\n    person(\"Rob\", \"Hyndman\", , \"Rob.Hyndman@monash.edu\", role = \"ctb\"),\n    person(\"Romain\", \"Lesur\", role = \"ctb\"),\n    person(\"Roy\", \"Storey\", role = \"ctb\"),\n    person(\"Ruben\", \"Arslan\", , \"ruben.arslan@uni-goettingen.de\", role = \"ctb\"),\n    person(\"Sergio\", \"Oller\", role = \"ctb\"),\n    person(given = \"Posit Software, PBC\", role = c(\"cph\", \"fnd\")),\n    person(, \"jQuery UI contributors\", role = c(\"ctb\", \"cph\"), comment = \"jQuery UI library; authors listed in inst/rmd/h/jqueryui/AUTHORS.txt\"),\n    person(\"Mark\", \"Otto\", role = \"ctb\", comment = \"Bootstrap library\"),\n    person(\"Jacob\", \"Thornton\", role = \"ctb\", comment = \"Bootstrap library\"),\n    person(, \"Bootstrap contributors\", role = \"ctb\", comment = \"Bootstrap library\"),\n    person(, \"Twitter, Inc\", role = \"cph\", comment = \"Bootstrap library\"),\n    person(\"Alexander\", \"Farkas\", role = c(\"ctb\", \"cph\"), comment = \"html5shiv library\"),\n    person(\"Scott\", \"Jehl\", role = c(\"ctb\", \"cph\"), comment = \"Respond.js library\"),\n    person(\"Ivan\", \"Sagalaev\", role = c(\"ctb\", \"cph\"), comment = \"highlight.js library\"),\n    person(\"Greg\", \"Franko\", role = c(\"ctb\", \"cph\"), comment = \"tocify library\"),\n    person(\"John\", \"MacFarlane\", role = c(\"ctb\", \"cph\"), comment = \"Pandoc templates\"),\n    person(, \"Google, Inc.\", role = c(\"ctb\", \"cph\"), comment = \"ioslides library\"),\n    person(\"Dave\", \"Raggett\", role = \"ctb\", comment = \"slidy library\"),\n    person(, \"W3C\", role = \"cph\", comment = \"slidy library\"),\n    person(\"Dave\", \"Gandy\", role = c(\"ctb\", \"cph\"), comment = \"Font-Awesome\"),\n    person(\"Ben\", \"Sperry\", role = \"ctb\", comment = \"Ionicons\"),\n    person(, \"Drifty\", role = \"cph\", comment = \"Ionicons\"),\n    person(\"Aidan\", \"Lister\", role = c(\"ctb\", \"cph\"), comment = \"jQuery StickyTabs\"),\n    person(\"Benct Philip\", \"Jonsson\", role = c(\"ctb\", \"cph\"), comment = \"pagebreak Lua filter\"),\n    person(\"Albert\", \"Krewinkel\", role = c(\"ctb\", \"cph\"), comment = \"pagebreak Lua filter\")\n  )",
         "Description": "Convert R Markdown documents into a variety of formats.",
-        "License": "GPL-3",
+        "License": "MIT + file LICENSE",
         "URL": "https://github.com/rstudio/rmarkdown,\nhttps://pkgs.rstudio.com/rmarkdown/",
         "BugReports": "https://github.com/rstudio/rmarkdown/issues",
         "Depends": "R (>= 3.0)",
-        "Imports": "bslib (>= 0.2.5.1), evaluate (>= 0.13), fontawesome (>=\n0.5.0), htmltools (>= 0.5.1), jquerylib, jsonlite, knitr (>=\n1.43), methods, tinytex (>= 0.31), tools, utils, xfun (>=\n0.36), yaml (>= 2.1.19)",
+        "Imports": "bslib (>= 0.2.5.1), evaluate (>= 0.13), fontawesome (>=\n0.5.0), htmltools (>= 0.5.1), jquerylib, jsonlite, knitr (>=\n1.50), methods, tinytex (>= 0.31), tools, utils, xfun (>=\n0.36), yaml (>= 2.1.19)",
         "Suggests": "digest, dygraphs, fs, rsconnect, downlit (>= 0.4.0), katex\n(>= 1.4.0), sass (>= 0.4.0), shiny (>= 1.6.0), testthat (>=\n3.0.3), tibble, vctrs, cleanrmd, withr (>= 2.4.2), xml2",
         "VignetteBuilder": "knitr",
-        "Config/Needs/website": "rstudio/quillt, pkgdown",
         "Config/testthat/edition": "3",
         "Encoding": "UTF-8",
-        "RoxygenNote": "7.3.3",
-        "SystemRequirements": "pandoc (>= 1.14) - http://pandoc.org",
+        "SystemRequirements": "pandoc (>= 2.8) - http://pandoc.org",
+        "Config/roxygen2/version": "8.1.0",
         "NeedsCompilation": "no",
-        "Packaged": "2026-03-25 18:23:38 UTC; yihui",
+        "Packaged": "2026-08-28 14:24:20 UTC; yihui",
         "Author": "JJ Allaire [aut],\n  Yihui Xie [aut, cre] (ORCID: <https://orcid.org/0000-0003-0645-5666>),\n  Christophe Dervieux [aut] (ORCID:\n    <https://orcid.org/0000-0003-4474-2498>),\n  Jonathan McPherson [aut],\n  Javier Luraschi [aut],\n  Kevin Ushey [aut],\n  Aron Atkins [aut],\n  Hadley Wickham [aut],\n  Joe Cheng [aut],\n  Winston Chang [aut],\n  Richard Iannone [aut] (ORCID: <https://orcid.org/0000-0003-3925-190X>),\n  Andrew Dunning [ctb] (ORCID: <https://orcid.org/0000-0003-0464-5036>),\n  Atsushi Yasumoto [ctb, cph] (ORCID:\n    <https://orcid.org/0000-0002-8335-495X>, cph: Number sections Lua\n    filter),\n  Barret Schloerke [ctb],\n  Carson Sievert [ctb] (ORCID: <https://orcid.org/0000-0002-4958-2844>),\n  Devon Ryan [ctb] (ORCID: <https://orcid.org/0000-0002-8549-0971>),\n  Frederik Aust [ctb] (ORCID: <https://orcid.org/0000-0003-4900-788X>),\n  Jeff Allen [ctb],\n  JooYoung Seo [ctb] (ORCID: <https://orcid.org/0000-0002-4064-6012>),\n  Malcolm Barrett [ctb],\n  Rob Hyndman [ctb],\n  Romain Lesur [ctb],\n  Roy Storey [ctb],\n  Ruben Arslan [ctb],\n  Sergio Oller [ctb],\n  Posit Software, PBC [cph, fnd],\n  jQuery UI contributors [ctb, cph] (jQuery UI library; authors listed in\n    inst/rmd/h/jqueryui/AUTHORS.txt),\n  Mark Otto [ctb] (Bootstrap library),\n  Jacob Thornton [ctb] (Bootstrap library),\n  Bootstrap contributors [ctb] (Bootstrap library),\n  Twitter, Inc [cph] (Bootstrap library),\n  Alexander Farkas [ctb, cph] (html5shiv library),\n  Scott Jehl [ctb, cph] (Respond.js library),\n  Ivan Sagalaev [ctb, cph] (highlight.js library),\n  Greg Franko [ctb, cph] (tocify library),\n  John MacFarlane [ctb, cph] (Pandoc templates),\n  Google, Inc. [ctb, cph] (ioslides library),\n  Dave Raggett [ctb] (slidy library),\n  W3C [cph] (slidy library),\n  Dave Gandy [ctb, cph] (Font-Awesome),\n  Ben Sperry [ctb] (Ionicons),\n  Drifty [cph] (Ionicons),\n  Aidan Lister [ctb, cph] (jQuery StickyTabs),\n  Benct Philip Jonsson [ctb, cph] (pagebreak Lua filter),\n  Albert Krewinkel [ctb, cph] (pagebreak Lua filter)",
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
-        "Date/Publication": "2026-03-26 16:30:02 UTC",
-        "Built": "R 4.4.3; ; 2026-03-26 17:37:37 UTC; unix"
+        "Date/Publication": "2026-09-01 13:10:02 UTC",
+        "Built": "R 4.6.1; ; 2026-09-01 17:10:43 UTC; unix"
       }
     },
     "sass": {
@@ -1640,7 +1642,7 @@
         "Maintainer": "Carson Sievert <carson@rstudio.com>",
         "Repository": "CRAN",
         "Date/Publication": "2025-04-11 19:50:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-04-11 22:30:57 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-26 02:19:08 UTC; unix",
         "Archs": "sass.so.dSYM"
       }
     },
@@ -1671,7 +1673,7 @@
         "Maintainer": "Thomas Lin Pedersen <thomas.pedersen@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-04-24 11:00:02 UTC",
-        "Built": "R 4.4.1; ; 2025-04-24 12:50:50 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 23:14:37 UTC; unix"
       }
     },
     "shiny": {
@@ -1701,7 +1703,7 @@
         "Maintainer": "Carson Sievert <carson@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-06-21 14:10:08 UTC",
-        "Built": "R 4.4.3; ; 2026-06-21 17:32:14 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-06-21 15:41:33 UTC; unix"
       }
     },
     "sourcetools": {
@@ -1726,7 +1728,7 @@
         "Author": "Kevin Ushey [aut, cre]",
         "Repository": "CRAN",
         "Date/Publication": "2026-03-28 06:10:35 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-03-28 07:06:34 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:30 UTC; unix",
         "Archs": "sourcetools.so.dSYM"
       }
     },
@@ -1735,8 +1737,8 @@
       "Repository": "https://cloud.r-project.org",
       "description": {
         "Package": "stringi",
-        "Version": "1.8.7",
-        "Date": "2025-03-27",
+        "Version": "1.8.9",
+        "Date": "2026-07-30",
         "Title": "Fast and Portable Character String Processing Facilities",
         "Description": "A collection of character string/text/natural language\n    processing tools for pattern searching (e.g., with 'Java'-like regular\n    expressions or the 'Unicode' collation algorithm), random string generation,\n    case mapping, string transliteration, concatenation, sorting, padding,\n    wrapping, Unicode normalisation, date-time formatting and parsing,\n    and many more. They are fast, consistent, convenient, and -\n    thanks to 'ICU' (International Components for Unicode) -\n    portable across all locales and platforms. Documentation about 'stringi' is\n    provided via its website at <https://stringi.gagolewski.com/> and\n    the paper by Gagolewski (2022, <doi:10.18637/jss.v103.i02>).",
         "URL": "https://stringi.gagolewski.com/,\nhttps://github.com/gagolews/stringi, https://icu.unicode.org/",
@@ -1748,16 +1750,16 @@
         "Biarch": "TRUE",
         "License": "file LICENSE",
         "Authors@R": "c(person(given = \"Marek\",\n                      family = \"Gagolewski\",\n                      role = c(\"aut\", \"cre\", \"cph\"),\n                      email = \"marek@gagolewski.com\",\n                      comment = c(ORCID = \"0000-0003-0637-6028\")),\n               person(given = \"Bartek\",\n                      family = \"Tartanus\",\n                      role = \"ctb\"),\n               person(\"Unicode, Inc. and others\", role=\"ctb\",\n                      comment = \"ICU4C source code, Unicode Character Database\")\n    )",
-        "RoxygenNote": "7.3.2",
         "Encoding": "UTF-8",
+        "Config/roxygen2/version": "8.0.0",
         "NeedsCompilation": "yes",
-        "Packaged": "2025-03-27 10:27:19 UTC; gagolews",
-        "Author": "Marek Gagolewski [aut, cre, cph]\n    (<https://orcid.org/0000-0003-0637-6028>),\n  Bartek Tartanus [ctb],\n  Unicode, Inc. and others [ctb] (ICU4C source code, Unicode Character\n    Database)",
+        "Packaged": "2026-07-30 08:44:50 UTC; gagolews",
+        "Author": "Marek Gagolewski [aut, cre, cph] (ORCID:\n    <https://orcid.org/0000-0003-0637-6028>),\n  Bartek Tartanus [ctb],\n  Unicode, Inc. and others [ctb] (ICU4C source code, Unicode Character\n    Database)",
         "Maintainer": "Marek Gagolewski <marek@gagolewski.com>",
         "License_is_FOSS": "yes",
         "Repository": "CRAN",
-        "Date/Publication": "2025-03-27 13:10:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-03-27 15:38:57 UTC; unix"
+        "Date/Publication": "2026-08-04 16:30:03 UTC",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-08-04 18:11:06 UTC; unix"
       }
     },
     "stringr": {
@@ -1788,7 +1790,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-11-04 14:00:02 UTC",
-        "Built": "R 4.4.1; ; 2025-11-04 16:00:38 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 11:14:29 UTC; unix"
       }
     },
     "sys": {
@@ -1814,7 +1816,7 @@
         "Maintainer": "Jeroen Ooms <jeroenooms@gmail.com>",
         "Repository": "CRAN",
         "Date/Publication": "2024-10-04 09:40:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2024-10-04 10:50:29 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:48:55 UTC; unix",
         "Archs": "sys.so.dSYM"
       }
     },
@@ -1850,7 +1852,7 @@
         "Maintainer": "Kirill Müller <kirill@cynkra.com>",
         "Repository": "CRAN",
         "Date/Publication": "2026-01-11 10:10:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2026-01-11 13:35:54 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-26 05:14:40 UTC; unix",
         "Archs": "tibble.so.dSYM"
       }
     },
@@ -1883,7 +1885,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-12-19 09:20:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-12-19 11:39:17 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-26 15:50:18 UTC; unix",
         "Archs": "tidyr.so.dSYM"
       }
     },
@@ -1914,7 +1916,7 @@
         "Maintainer": "Lionel Henry <lionel@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2024-03-11 14:10:02 UTC",
-        "Built": "R 4.4.0; ; 2024-05-31 13:08:26 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-26 02:19:10 UTC; unix"
       }
     },
     "tinytex": {
@@ -1940,7 +1942,7 @@
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
         "Date/Publication": "2026-06-16 05:10:02 UTC",
-        "Built": "R 4.4.3; ; 2026-06-16 11:33:55 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-06-16 08:09:22 UTC; unix"
       }
     },
     "utf8": {
@@ -1967,7 +1969,7 @@
         "Maintainer": "Kirill Müller <kirill@cynkra.com>",
         "Repository": "CRAN",
         "Date/Publication": "2025-06-08 19:00:02 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-06-19 07:17:34 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:41:06 UTC; unix",
         "Archs": "utf8.so.dSYM"
       }
     },
@@ -2001,7 +2003,7 @@
         "Maintainer": "Davis Vaughan <davis@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-04-11 06:20:03 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-04-11 09:52:03 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 23:15:23 UTC; unix",
         "Archs": "vctrs.so.dSYM"
       }
     },
@@ -2029,7 +2031,7 @@
         "Author": "Simon Garnier [aut, cre],\n  Noam Ross [ctb, cph],\n  Bob Rudis [ctb, cph],\n  Marco Sciaini [ctb, cph],\n  Antônio Pedro Camargo [ctb, cph],\n  Cédric Scherer [ctb, cph]",
         "Repository": "CRAN",
         "Date/Publication": "2026-02-04 06:40:10 UTC",
-        "Built": "R 4.4.1; ; 2026-02-04 10:27:51 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:40:19 UTC; unix"
       }
     },
     "withr": {
@@ -2059,7 +2061,7 @@
         "Maintainer": "Lionel Henry <lionel@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2026-06-19 05:30:02 UTC",
-        "Built": "R 4.4.3; ; 2026-06-19 05:52:49 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-06-19 06:07:49 UTC; unix"
       }
     },
     "xfun": {
@@ -2087,7 +2089,7 @@
         "Maintainer": "Yihui Xie <xie@yihui.name>",
         "Repository": "CRAN",
         "Date/Publication": "2026-07-09 10:50:02 UTC",
-        "Built": "R 4.4.3; x86_64-apple-darwin20; 2026-07-09 11:13:18 UTC; unix",
+        "Built": "R 4.6.1; aarch64-apple-darwin23; 2026-07-09 11:38:03 UTC; unix",
         "Archs": "xfun.so.dSYM"
       }
     },
@@ -2113,7 +2115,7 @@
         "Packaged": "2026-02-20 02:51:53 UTC; dsco0",
         "Author": "David B. Dahl [aut],\n  David Scott [aut, cre],\n  Charles Roosen [aut],\n  Arni Magnusson [aut],\n  Jonathan Swinton [aut],\n  Ajay Shah [ctb],\n  Arne Henningsen [ctb],\n  Benno Puetz [ctb],\n  Bernhard Pfaff [ctb],\n  Claudio Agostinelli [ctb],\n  Claudius Loehnert [ctb],\n  David Mitchell [ctb],\n  David Whiting [ctb],\n  Fernando da Rosa [ctb],\n  Guido Gay [ctb],\n  Guido Schulz [ctb],\n  Ian Fellows [ctb],\n  Jeff Laake [ctb],\n  John Walker [ctb],\n  Jun Yan [ctb],\n  Liviu Andronic [ctb],\n  Markus Loecher [ctb],\n  Martin Gubri [ctb],\n  Matthieu Stigler [ctb],\n  Robert Castelo [ctb],\n  Seth Falcon [ctb],\n  Stefan Edwards [ctb],\n  Sven Garbade [ctb],\n  Uwe Ligges [ctb]",
         "Date/Publication": "2026-02-22 11:20:02 UTC",
-        "Built": "R 4.4.3; ; 2026-02-25 06:46:48 UTC; unix"
+        "Built": "R 4.6.0; ; 2026-04-25 15:39:58 UTC; unix"
       }
     },
     "yaml": {
@@ -2141,7 +2143,7 @@
         "Maintainer": "Hadley Wickham <hadley@posit.co>",
         "Repository": "CRAN",
         "Date/Publication": "2025-12-10 07:00:01 UTC",
-        "Built": "R 4.4.1; x86_64-apple-darwin20; 2025-12-10 08:10:34 UTC; unix",
+        "Built": "R 4.6.0; aarch64-apple-darwin23; 2026-04-25 15:39:54 UTC; unix",
         "Archs": "yaml.so.dSYM"
       }
     }
@@ -2202,7 +2204,10 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "80a3edf94c8f655f12aa69524d73771f"
+      "checksum": "72af7a6ac61e0077c5f7a5637f3e83ed"
+    },
+    "data1_audio_module.R": {
+      "checksum": "794bbb3bdf8b5fa1151344a6a779a8bc"
     },
     "data1_audio/artist_dist_v2.csv": {
       "checksum": "5f396d5b8afe923c9bd22bfabc5ba6c8"
@@ -2243,11 +2248,323 @@
     "data1_audio/variance.csv": {
       "checksum": "e6a0632207addf392492872bad758390"
     },
-    "data1_audio_module.R": {
-      "checksum": "9318f50e7038850168371ec04a0ee9b0"
+    "data1_research.R": {
+      "checksum": "2bd8a6015ac87d0ee18ac2862daec79f"
+    },
+    "data1_research/calendar.csv.gz": {
+      "checksum": "479e339c65c821bdf869f31a70bca77d"
+    },
+    "data1_research/content.json": {
+      "checksum": "e16d72e0f4de7557f8e561ced8d3ea39"
+    },
+    "data1_research/definitions.csv.gz": {
+      "checksum": "d85eae6c4a5786c63ae67a66a2d9ec2b"
+    },
+    "data1_research/early_bins.csv.gz": {
+      "checksum": "dc1dd92763b5779de19cbc9a9441bb21"
+    },
+    "data1_research/figures.csv": {
+      "checksum": "b70f2dbe477cef943eb129882eed298d"
+    },
+    "data1_research/figures/A01_artist_tracks.png": {
+      "checksum": "f60420df8fcc14fc2fb8f73a1807ac6f"
+    },
+    "data1_research/figures/A02_artist_performance.png": {
+      "checksum": "87006bb5e72892cfe9a896118f841920"
+    },
+    "data1_research/figures/A03_label_spread.png": {
+      "checksum": "1e5050130959fa630c8ddd36011ad28c"
+    },
+    "data1_research/figures/A04_label_duration.png": {
+      "checksum": "1f969aa8349541ea82afcea10bd8287c"
+    },
+    "data1_research/figures/A05_artist_past_future.png": {
+      "checksum": "80254d9a3989ebc1eabe5494829537ac"
+    },
+    "data1_research/figures/A06_concentration.png": {
+      "checksum": "bff8c733a6d8d142584b80c7a55ec3bf"
+    },
+    "data1_research/figures/A07_artist_past_duration.png": {
+      "checksum": "b5c90a65b7ba5d71ecd9178522f8720a"
+    },
+    "data1_research/figures/A08_label_past.png": {
+      "checksum": "657202d5d3ce29829ad17395d9d1dc69"
+    },
+    "data1_research/figures/A09_past_duration.png": {
+      "checksum": "2d2f9acce280b4ce75764b1f7838e53a"
+    },
+    "data1_research/figures/C3_01_reconstruction.png": {
+      "checksum": "f6e4bce750d3834c736eaefe4608af21"
+    },
+    "data1_research/figures/C3_02_reconstruction_distribution.png": {
+      "checksum": "b0e60bdee17206168ed38d7c5d64261a"
+    },
+    "data1_research/figures/C3_03_rq1_curves.png": {
+      "checksum": "fca0a6cc408d9119b75240e75a23cf0c"
+    },
+    "data1_research/figures/C3_04_rq1_effects.png": {
+      "checksum": "39e804d189d9c31d5ca2881e5a403325"
+    },
+    "data1_research/figures/C3_05_rq2_rank.png": {
+      "checksum": "c8a5212652f9e8704f1da485a63326fa"
+    },
+    "data1_research/figures/C3_06_rq3_rank_nonlinear.png": {
+      "checksum": "d6478abed7c068fc9245e57a54577765"
+    },
+    "data1_research/figures/C3_07_rq3_any.png": {
+      "checksum": "5e362eef591f6c25817c8444c3136917"
+    },
+    "data1_research/figures/C3_08_fullmodel_effects.png": {
+      "checksum": "61e4acb76b74c1eb232a5328903f6d3f"
+    },
+    "data1_research/figures/C3_09_prior_adjustment.png": {
+      "checksum": "d583524e8f7d854214494cf02fff90ab"
+    },
+    "data1_research/figures/C3_10_sensitivity.png": {
+      "checksum": "f2f0df6a7ee5b0125b882d2fded1ba74"
+    },
+    "data1_research/figures/C3_11_input_redundancy.png": {
+      "checksum": "b47e3670f167d0f76c54f5605fe09b3e"
+    },
+    "data1_research/figures/C3_12_collinearity.png": {
+      "checksum": "f4fd02680fe1a67d2dac0e161721d573"
+    },
+    "data1_research/figures/C3_13_in_sample_calibration.png": {
+      "checksum": "ade8b45857f45ec47038d84d3c04ff3f"
+    },
+    "data1_research/figures/C3_14_initial_spread_strata.png": {
+      "checksum": "00a166c473cb13df25e74f8739259840"
+    },
+    "data1_research/figures/C3_15_dependence_sensitivity.png": {
+      "checksum": "216c4490f2df86fbc92d81ee5238f370"
+    },
+    "data1_research/figures/CP1_01_missingness.png": {
+      "checksum": "9f2fa2691e3e53cd14e90b1f98d6470a"
+    },
+    "data1_research/figures/CP1_02_market_timeline.png": {
+      "checksum": "301627f27a03a6907bd33e9af2085f5a"
+    },
+    "data1_research/figures/CP1_03_chart_size_heatmap.png": {
+      "checksum": "2c7b9da6eaea46b93114ed0bbccfd51d"
+    },
+    "data1_research/figures/CP1_04_monthly_rows.png": {
+      "checksum": "a2da170f5aa9eb2e30dbf563cd17d599"
+    },
+    "data1_research/figures/CP1_05_date_flags.png": {
+      "checksum": "c67dc21b4b02ef8c3ce8c6d5efa0d430"
+    },
+    "data1_research/figures/CP1_06_preprocessing_comparison.png": {
+      "checksum": "ab99064e83e4f9300013f5f6fe97f458"
+    },
+    "data1_research/figures/D01_duration_definitions.png": {
+      "checksum": "29d24f9860fb9bd0d93b05ee06781193"
+    },
+    "data1_research/figures/D02_first_continuous_days.png": {
+      "checksum": "3f4631878f79d79bcb414b071f2dee81"
+    },
+    "data1_research/figures/D03_reentry_gap.png": {
+      "checksum": "68b2253450644d8136bc786b8c3fc304"
+    },
+    "data1_research/figures/D04_first_exit_survival.png": {
+      "checksum": "8a9281ba3c7ce7f9f29f798f08058395"
+    },
+    "data1_research/figures/D05_survival_by_rank.png": {
+      "checksum": "4d0f1d0f22d72d7c4f87f30e79edc177"
+    },
+    "data1_research/figures/D06_duration_thresholds.png": {
+      "checksum": "445116b4c08b83c1478a2ad71de45ddf"
+    },
+    "data1_research/figures/D07_cohort_observation.png": {
+      "checksum": "406c1a6287ba124d33915a3c63fa1d60"
+    },
+    "data1_research/figures/D08_cohort_duration_spread.png": {
+      "checksum": "01a14f172cf549f9422d30ad14ee7d2b"
+    },
+    "data1_research/figures/E01_numeric_histograms.png": {
+      "checksum": "1a71c8149282f55f77601d35deac6ae5"
+    },
+    "data1_research/figures/E02_numeric_ranges.png": {
+      "checksum": "0051008aff02fdfcc807753ee2122553"
+    },
+    "data1_research/figures/E03_numeric_density.png": {
+      "checksum": "8098bb8ede495d49d1f492c9f5cf3138"
+    },
+    "data1_research/figures/E04_numeric_cdf.png": {
+      "checksum": "e210b159f1139022b08bd9cd31b5b179"
+    },
+    "data1_research/figures/E05_categorical_frequency.png": {
+      "checksum": "ca9fe73bdcfab7cb04791055aa3b462d"
+    },
+    "data1_research/figures/E06_date_years.png": {
+      "checksum": "98941209cd17501b8d9b7d15eb4cdc54"
+    },
+    "data1_research/figures/E07_streams_raw_log.png": {
+      "checksum": "aa67109182b0196a99070d759f0d5a54"
+    },
+    "data1_research/figures/E08_row_correlation.png": {
+      "checksum": "725ef346f6166665e680b6aa6057507c"
+    },
+    "data1_research/figures/E09_track_market_correlation.png": {
+      "checksum": "81b2048034881ace6db6eb64d74fce31"
+    },
+    "data1_research/figures/E10_rank_streams.png": {
+      "checksum": "bf15b25b299bac8af217aacac519935b"
+    },
+    "data1_research/figures/E11_first_vs_peak.png": {
+      "checksum": "f3418e1e4b59e49b7015a0562020ef6a"
+    },
+    "data1_research/figures/M01_market_tracks.png": {
+      "checksum": "459e7cbaa5a1708359e9a170a633a5ae"
+    },
+    "data1_research/figures/M02_market_streams.png": {
+      "checksum": "b219b6ed735c9c303a725bbdc3af5fac"
+    },
+    "data1_research/figures/M03_rank_by_market.png": {
+      "checksum": "b6cd7fe8ba2e23a80add3e215a13db53"
+    },
+    "data1_research/figures/M04_turnover.png": {
+      "checksum": "b312927272923d2c6021f11555d47fb9"
+    },
+    "data1_research/figures/M05_similarity.png": {
+      "checksum": "695a092040215050a811e2b88a51dc95"
+    },
+    "data1_research/figures/M06_duration_market.png": {
+      "checksum": "9132c0fa61f24c736ebd0c5b3317c00e"
+    },
+    "data1_research/figures/M07_normalized_rank_share.png": {
+      "checksum": "a583510d707b24a64e7cd0c89bce88b7"
+    },
+    "data1_research/figures/M08_standardized_streams.png": {
+      "checksum": "9ac092a8a32dce13ab02f97b1a330e3e"
+    },
+    "data1_research/figures/P01_rank_trajectories.png": {
+      "checksum": "74358652ece0c724ee1e3bdee19a4ab4"
+    },
+    "data1_research/figures/P02_stream_trajectories.png": {
+      "checksum": "7863d58e86d2e9011ad4ac7b442880a3"
+    },
+    "data1_research/figures/P03_initial_rank.png": {
+      "checksum": "6ca699670f187c3ae246afbb19222b53"
+    },
+    "data1_research/figures/P04_initial_rank_duration.png": {
+      "checksum": "e2824887904368846929509fc5540543"
+    },
+    "data1_research/figures/P05_early_future_spread.png": {
+      "checksum": "c4f3cdb41cbe5668ef41c7e4c9210a88"
+    },
+    "data1_research/figures/P06_early_future_duration.png": {
+      "checksum": "12e6981173cfb3cbc3ffab1fd86796bb"
+    },
+    "data1_research/figures/P07_same_track_markets.png": {
+      "checksum": "e374e09ca623d5b5b2d7759c67f77b1e"
+    },
+    "data1_research/figures/P08_daily_rank_change.png": {
+      "checksum": "db3451dd46e598fb9c4fd8252b9c7239"
+    },
+    "data1_research/figures/P09_stream_growth.png": {
+      "checksum": "77e6768d33539e964332e86d747258b4"
+    },
+    "data1_research/figures/P10_time_to_peak.png": {
+      "checksum": "de2625eb167a272cabcfbb27642d1302"
+    },
+    "data1_research/figures/P11_trajectory_population.png": {
+      "checksum": "5417e73ac9df44f7d7b4e643f5832da5"
+    },
+    "data1_research/figures/P12_initial_stream_distribution.png": {
+      "checksum": "375affff2ee41fe8c2ce5dc3a72b7006"
+    },
+    "data1_research/figures/P13_rank_volatility.png": {
+      "checksum": "a79faafc887ef72204390cfe4dc01775"
+    },
+    "data1_research/figures/Q01_cumulative_mismatch.png": {
+      "checksum": "3e4455bb496868e8cee9f93bbf64f052"
+    },
+    "data1_research/figures/Q02_metadata_variation.png": {
+      "checksum": "d135033c722e4293dae9655ea046ad5e"
+    },
+    "data1_research/figures/R01_release_lag_duration.png": {
+      "checksum": "9ea8fd09a76bb7fa2f2f42175651f405"
+    },
+    "data1_research/figures/R02_initial_streams_future.png": {
+      "checksum": "45ac0e97cfab13c920a44fa1e6c8135c"
+    },
+    "data1_research/figures/S01_market_count.png": {
+      "checksum": "c0fa7580a5fd43d8dbb94fcab52152fa"
+    },
+    "data1_research/figures/S02_spread_curve.png": {
+      "checksum": "58a4c47aa43eb7d126847ddb376e1409"
+    },
+    "data1_research/figures/S03_origin_markets.png": {
+      "checksum": "a89cb86d9b7d8b6122eae9083fe51ebd"
+    },
+    "data1_research/figures/S04_entry_timeline.png": {
+      "checksum": "0bb1624698a05bd636c2d285dffa6476"
+    },
+    "data1_research/figures/S05_initial_markets_future.png": {
+      "checksum": "d351fb2541d2a5a3c62de66a94da412d"
+    },
+    "data1_research/figures/S06_horizon_candidates.png": {
+      "checksum": "5351a6d2409bccc1779a5e8e4ca4db58"
+    },
+    "data1_research/figures/S07_simultaneous.png": {
+      "checksum": "f16dc15dee6b64b6fd52b15db05a4ebc"
+    },
+    "data1_research/figures/S08_additional_delay.png": {
+      "checksum": "c59fcbe036df8bee6c2753b514980c29"
+    },
+    "data1_research/figures/S09_matched_market_support.png": {
+      "checksum": "1662d8363d9c4e0bae01c64fd63659f8"
+    },
+    "data1_research/figures/T01_monthly_streams.png": {
+      "checksum": "7a33fe74749b6311ca16db9a687f7773"
+    },
+    "data1_research/figures/T02_monthly_new.png": {
+      "checksum": "b17a28363355e8a3137e5f6ed132fa3d"
+    },
+    "data1_research/figures/T03_weekday.png": {
+      "checksum": "b20ede3666e053de9c193cc646011860"
+    },
+    "data1_research/figures/T04_country_month.png": {
+      "checksum": "63fe25298f1b59258f5b6c833bfe01eb"
+    },
+    "data1_research/figures/T05_arrival_reentry.png": {
+      "checksum": "fdae2f05c127eb04a1d41b5cceaca637"
+    },
+    "data1_research/figures/T06_year_comparison.png": {
+      "checksum": "593be3ecfc435017d56e9ab9cd9d5f20"
+    },
+    "data1_research/figures/T07_composition_stability.png": {
+      "checksum": "e73eb8d9e77188554020b082102a7e32"
+    },
+    "data1_research/firstweek.json": {
+      "checksum": "9f57cef7d57bc3441f47b82774ef8060"
+    },
+    "data1_research/horizons.csv.gz": {
+      "checksum": "591b09d41734444197b0f2278ef580af"
+    },
+    "data1_research/initial_markets.csv.gz": {
+      "checksum": "38b3ac46c6470cb322dda105104e8fe2"
+    },
+    "data1_research/longevity.csv.gz": {
+      "checksum": "4be9f3c2ab03e28fb22435890b5d5041"
+    },
+    "data1_research/markets.csv.gz": {
+      "checksum": "45259f908de5043f5748f655928bf167"
+    },
+    "data1_research/metadata.json": {
+      "checksum": "523cf4b39e8cfef439dd913c775a1d14"
+    },
+    "data1_research/normalization.csv.gz": {
+      "checksum": "6fecd97918d66793de5657b6f246c75d"
+    },
+    "data1_research/quality.csv.gz": {
+      "checksum": "9b7481d1ec69982db4de9ee9ec39d9d7"
+    },
+    "data1_research/rank_streams.csv.gz": {
+      "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "818a4371196c36f75496dd4741b9a03e"
+      "checksum": "336c0c5c6f024fefac02a277b68af15b"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"

@@ -642,7 +642,7 @@ data2_ui <- function() {
 }
 
 # Data 1 화면과 서버 코드는 data1_story.R에 따로 있다 (Data 2 도우미 함수를 함께 쓴다).
-source("data1_story.R", local = TRUE, encoding = "UTF-8")
+source("data1_research.R", local = TRUE, encoding = "UTF-8")
 
 # ---- 5. UI: 사용자가 보는 화면 ---------------------------------------------
 # UI에서 만든 id는 server의 input$id 또는 output$id와 연결된다.

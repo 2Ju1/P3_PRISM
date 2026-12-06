@@ -7,7 +7,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from PIL import Image
 
-from data1_story import render_data1  # Data 1 화면 (R Shiny의 data1_story.R과 같은 6장면)
+from data1_research import render_data1  # Data 1: 연구 개요·EDA·기존 RQ·연구 결과
 
 
 st.set_page_config(
