@@ -32,55 +32,60 @@ d1r_pair_ui<-function(){
   helpText('별표는 최초 시장, 색 점은 해당 경과일까지 처음 진입한 시장입니다. 국가 차트 진입 기록이며 실제 청취자의 이동을 뜻하지 않습니다. 신곡 RQ 표본과 별도인 전체 곡 사례입니다.'))
 }
 
+source('data1_journey.R',local=TRUE,encoding='UTF-8')
+
 data1_ui<-function(){
  c<-D1R_COPY;m<-D1R_META
  div(class='d1r-page',tags$style(HTML('
- .d1r-page{max-width:1080px;margin:0 auto;padding:32px 0 70px;color:#26312B}
- .d1r-page>.nav{margin:26px 0}.d1r-card{padding:26px 28px;margin:24px 0;border:1px solid #E5EAE7;border-radius:8px;background:#fff}
- .d1r-card h3{font-size:23px;margin-top:0}.d1r-card .help-block{margin:14px 0;color:#52685b}
- .d1r-route{padding:20px;background:#F4F8F5;border-radius:8px;min-height:170px}
- .d1r-value{color:#14633F;font-size:28px;font-weight:700}.d1r-page .nav-pills>li.active>a{background:#14633F}
- .d1r-page .nav-pills>li>a{color:#14633F}.d1r-page .nav-pills>li.active>a{color:white}
- .d1r-result-kpi{min-height:170px}.d1r-result-kpi .d1r-value{font-size:23px;overflow-wrap:anywhere}
- .d1r-cohort{padding:18px 22px;background:#F4F8F5;border-left:3px solid #A9CDB8;margin:20px 0}
- @media(max-width:700px){.d1r-page{padding:18px 12px}.d1r-card{padding:18px}.d1r-route{min-height:0;margin-bottom:12px}}
+ .d1r-page{max-width:1120px;margin:0 auto;padding:32px 0 70px;color:#26312B}
+ .d1r-page #d1r_page{margin:26px 0;display:flex;flex-wrap:wrap;gap:6px}.d1r-page #d1r_page>li{float:none;flex:1 1 175px}.d1r-page #d1r_page>li>a{height:100%;line-height:1.5}
+ .d1r-page .d1r-flow{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
+ .d1r-page .d1r-step{flex:1;min-width:145px;padding:16px 18px;background:#F0F7F2;border-left:3px solid #14633F;border-radius:4px}
+ .d1r-page .d1r-next{margin:22px 0;padding:18px 22px;background:#F4F8F5;color:#14633F}
+ .d1r-page .d1r-days{display:flex;flex-wrap:wrap;gap:8px}.d1r-page .d1r-day{padding:14px;border-radius:4px;background:#EDF0ED}.d1r-page .d1r-day.on{background:#14633F;color:white}
+ .d1r-page .d1r-stat{padding:18px 0}.d1r-page table{width:100%}
+ .d1r-page .d1r-card{padding:26px 0;margin:24px 0;border-top:1px solid #E5EAE7;background:#fff}
+ .d1r-page .d1r-card h3{font-size:23px;margin-top:0}.d1r-page .d1r-card .help-block{margin:14px 0;color:#52685b}
+ .d1r-page .d1r-value{color:#14633F;font-size:28px;font-weight:700}
+ .d1r-page .nav-pills>li>a{color:#14633F}.d1r-page .nav-pills>li.active>a{background:#14633F;color:white}
+ .d1r-page .d1r-result-kpi{min-height:170px}.d1r-page .d1r-result-kpi .d1r-value{font-size:23px;overflow-wrap:anywhere}
+ .d1r-page .d1r-cohort{padding:18px 22px;background:#F4F8F5;border-left:3px solid #A9CDB8;margin:20px 0}
+ @media(max-width:700px){.d1r-page{padding:18px 12px}.d1r-page .d1r-card{padding:18px 0}.d1r-page #d1r_page>li{flex-basis:45%}}
  ')),h3('Data 1 · 초기 차트 반응과 이후 확산'),
  tabsetPanel(id='d1r_page',type='pills',
- tabPanel('연구 개요',value='overview',h2(c$title),p(c$purpose),
-  fluidRow(lapply(c$route,function(z)column(4,div(class='d1r-route',h4(z$title),p(z$text))))),
-  fluidRow(lapply(list(c('원자료 기록',m$records),c('국가 차트 곡',m$tracks),c('90일 EDA 대상',m$eda_n),c('신곡 RQ 대상',m$firstweek_n)),function(z)column(3,d1r_block(z[1],div(class='d1r-value',fmt_int(as.numeric(z[2]))))))),
-  div(class='d1r-cohort',c$cohort_note),
-  tags$details(tags$summary('연구 배경과 비교 단위'),p('기존 요약 자료의 지속성·국가 수 비교를 출발점으로, 일별 자료에서 관측 조건과 초기 상태를 확인했습니다. 여기서는 현재 팀 앱의 첫 주 분석 RQ1~3을 유지합니다.'),p('한 행은 곡·시장·날짜의 차트 기록입니다. 같은 곡이 여러 시장에 있으면 행 수와 고유 곡 수가 달라집니다. Global은 국가 수에서 제외합니다.'))),
- tabPanel('EDA',value='eda',tabsetPanel(id='d1r_eda',
-  tabPanel('데이터 관측',d1r_block('시장별로 정말 같은 차트를 관측했을까?',p(c$quality_why),
+ tabPanel('연구의 발전 · Research Journey',value='overview',d1r_journey_ui()),
+ tabPanel('데이터 이해 · Understanding the Data',value='eda',tabsetPanel(id='d1r_eda',
+  tabPanel('데이터 관측',d1r_block('시장별로 정말 같은 차트를 관측했을까?',d1r_eda_intro(1),d1r_coverage_demo(),
    fluidRow(column(7,selectizeInput('d1r_countries','표시할 시장 · 최대 8개',d1r_choices,c('us','gb','jp','vn'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button')))),column(5,dateRangeInput('d1r_dates','관측 기간',start='2017-01-01',end='2018-12-31',min='2017-01-01',max='2018-12-31'))),
    actionButton('d1r_clear','전체 해제'),actionButton('d1r_reset','기본 4개 복원'),textOutput('d1r_calendar_meta'),uiOutput('d1r_calendar_ui'),
-   helpText('국가·날짜는 이 차트만 변경합니다. 파란선은 실제 기록 수, 회색은 미관측, 점선은 200개입니다. 미관측을 0으로 채우거나 선으로 연결하지 않습니다.'))),
-  tabPanel('시장 차이',d1r_block('같은 재생 수가 같은 인기일까?',p(c$market_why),
+   helpText('국가·날짜는 이 차트만 변경합니다. 파란선은 실제 기록 수, 회색은 미관측, 점선은 200개입니다. 미관측을 0으로 채우거나 선으로 연결하지 않습니다.'),d1r_eda_end(1))),
+  tabPanel('시장 차이',d1r_block('같은 재생 수가 같은 인기일까?',d1r_eda_intro(2),
    selectizeInput('d1r_market','비교 시장',d1r_choices,c('us','gb','br','jp'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button'))),
    radioButtons('d1r_metric','인기 지표',c('재생 수'='mean_streams','해당 차트 재생 점유율'='mean_share'),inline=TRUE),
-   plotlyOutput('d1r_market_plot',height='420px'),helpText('2017–2018 시장×원래 순위별 평균. 시장 선택은 이 비교만 변경합니다. 기간 필터는 제공하지 않습니다.'),tableOutput('d1r_market_table'))),
-  tabPanel('초기 인기',d1r_block('처음의 인기와 이후 성과는 어떻게 이어질까?',p(c$popularity_why),
+   plotlyOutput('d1r_market_plot',height='420px'),helpText('2017–2018 시장×원래 순위별 평균. 시장 선택은 이 비교만 변경합니다. 기간 필터는 제공하지 않습니다.'),tableOutput('d1r_market_table'),d1r_eda_end(2))),
+  tabPanel('초기 인기',d1r_block('처음의 인기와 이후 성과는 어떻게 이어질까?',d1r_eda_intro(3),d1r_timeline(),
    radioButtons('d1r_initial','초기 관측 기간',c('첫날'=1,'첫 7일'=7),inline=TRUE),
    fluidRow(column(6,plotlyOutput('d1r_pop_days',height='400px')),column(6,plotlyOutput('d1r_pop_markets',height='400px'))),textOutput('d1r_pop_meta'),
-   helpText('전체 곡의 기술통계입니다. 첫날은 2–90일, 첫 7일은 8–90일의 성과로 미래 구간이 다릅니다. 신곡 첫 주 체류일의 조정 결과는 RQ1~3에서 확인합니다.'))),
-  tabPanel('지속성과 확산',d1r_block('오래 남은 날과 새 나라 진입을 어떻게 셀까?',p(c$longevity_why),
-   fluidRow(column(6,wellPanel('누적 등장일: 1·2·4·5일에 있으면 4일',br(),'최장 연속 등장일: 같은 예에서 2일 (가상 사례)')),column(6,wellPanel('첫날 2개국 → 90일 총 5개국이면 이후 추가 진입은 3개국입니다. (가상 사례)'))),
+   helpText('전체 곡의 기술통계입니다. 첫날은 2–90일, 첫 7일은 8–90일의 성과로 미래 구간이 다릅니다. 신곡 첫 주 체류일의 조정 결과는 RQ1~3에서 확인합니다.'),d1r_eda_end(3))),
+  tabPanel('지속성과 확산',d1r_block('오래 남은 날과 새 나라 진입을 어떻게 셀까?',d1r_eda_intro(4),d1r_duration_demo(),
+   tableOutput('d1r_recon_table'),plotlyOutput('d1w_recon',height='350px'),helpText(D1R_J$eda[[4]]$finding),
    plotlyOutput('d1r_longevity',height='420px'),helpText('동일 90일 EDA 표본 34,008곡. 총 시장은 첫 진입부터 90일까지, 추가 시장은 첫 7일 뒤 처음 진입한 시장입니다. 기간·정의가 다르며 인과효과가 아닙니다.'),
-   tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.'))),d1r_pair_ui(),div(class='d1r-cohort',c$pair_transition)))),
- tabPanel('RQ1 · RQ2 · RQ3',value='analysis',div(class='d1r-cohort',c$cohort_note),data1_existing_ui()),
- tabPanel('연구 결과',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
+   tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.'))),d1r_pair_ui(),d1r_next(D1R_J$eda[[4]][["next"]]),div(class='d1r-cohort',c$pair_transition)))),
+ tabPanel('초기 지속성과 미래 확산 · Early Persistence & Future Spread',value='analysis',div(class='d1r-cohort',c$cohort_note),d1r_rq_ui()),
+ tabPanel('음향 특성 · Beyond Chart Behavior',value='audio',d1r_audio_ui()),
+ tabPanel('연구 결과 · Research Findings',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
   fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
   fluidRow(
    column(6,d1r_block(c$evidence_titles[[1]],plotlyOutput('d1r_result_models',height='350px'),helpText(c$evidence_notes[[1]]),p(c$findings[[1]]$text))),
    column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),helpText(c$evidence_notes[[2]]),p(c$findings[[2]]$text)))),
   d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),helpText(c$evidence_notes[[3]]),
    helpText(paste(sprintf('%s: 증가 %+.4f (95%% 구간 %+.4f~%+.4f)',c('첫날 조건','첫날+2–7일 확산'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
-  div(class='d1r-cohort',c$cohort_note),helpText(c$limits),p(c[["next"]]))))
+  div(class='d1r-cohort',c$cohort_note),helpText(c$limits),d1r_findings_end())))
 }
 
 data1_server<-function(input,output,session){
  data1_existing_server(input,output,session)
+ d1r_journey_server(input,output,session)
  output$d1r_result_models<-renderPlotly({
   z<-W$models;d1_range(c('보정 전','첫날 조건 고려','아티스트 이력 추가','레이블 추가'),z$est,z$lo,z$hi,'%+.3f','','하루당 추가 국가 수')%>%
    layout(margin=list(t=30,b=65,l=10,r=25),yaxis=list(automargin=TRUE),font=list(color='#26312B'))

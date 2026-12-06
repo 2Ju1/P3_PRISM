@@ -2207,7 +2207,7 @@
       "checksum": "72af7a6ac61e0077c5f7a5637f3e83ed"
     },
     "data1_audio_module.R": {
-      "checksum": "794bbb3bdf8b5fa1151344a6a779a8bc"
+      "checksum": "0f51bfdd5d7778e93abff5da12837635"
     },
     "data1_audio/artist_dist_v2.csv": {
       "checksum": "5f396d5b8afe923c9bd22bfabc5ba6c8"
@@ -2248,8 +2248,11 @@
     "data1_audio/variance.csv": {
       "checksum": "e6a0632207addf392492872bad758390"
     },
+    "data1_journey.R": {
+      "checksum": "d081612e520251e6324c8b2ab372c6c1"
+    },
     "data1_research.R": {
-      "checksum": "5f7e20047cb86cd8c7474baf30d1674d"
+      "checksum": "ccf9a1b1ce35db6f5d5627b989949086"
     },
     "data1_research/calendar.csv.gz": {
       "checksum": "479e339c65c821bdf869f31a70bca77d"
@@ -2545,6 +2548,9 @@
     "data1_research/initial_markets.csv.gz": {
       "checksum": "38b3ac46c6470cb322dda105104e8fe2"
     },
+    "data1_research/journey.json": {
+      "checksum": "60fefbedc5981ae967d860dea1a06f79"
+    },
     "data1_research/longevity.csv.gz": {
       "checksum": "4be9f3c2ab03e28fb22435890b5d5041"
     },
@@ -2564,7 +2570,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "336c0c5c6f024fefac02a277b68af15b"
+      "checksum": "306961a29a760d14c582f92097122175"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"

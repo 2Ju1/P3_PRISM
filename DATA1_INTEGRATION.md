@@ -1,5 +1,10 @@
 # Data 1 연구 흐름 통합
 
+> 최신 구성은 [DATA1_STORYLINE_UPDATE.md](DATA1_STORYLINE_UPDATE.md)를 기준으로 합니다. 아래 과거 변경 기록과 충돌할 경우 최신 다섯 탭 구성이 우선합니다.
+
+현재 Data1: Research Journey → Understanding the Data(네 EDA) → Early Persistence & Future Spread(RQ1~3) → Beyond Chart Behavior(기존 음향 그대로) → Research Findings. 원본 master의 최신 팀원 음향 변경도 병합해 보존했습니다. 원본 저장소에 이 PR을 직접 병합하지 않았습니다.
+
+
 기존 통합 앱의 **신곡 첫 주 분석 RQ1~3을 유지**하고, 그 앞뒤에 지원의 연구 개요·EDA·연구 결과를 추가합니다. 단독 Shiny 앱의 다른 RQ 추정치를 현재 신곡 RQ의 결과로 바꾸지 않습니다.
 
 ## 화면 구성
