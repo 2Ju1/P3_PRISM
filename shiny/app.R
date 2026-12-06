@@ -1509,14 +1509,14 @@ server <- function(input, output, session) {
       "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching, and category prediction.",
       "AI generated the code for the required PCA visualizations in Steps 1–6 and the additional cumulative explained variance graph.",
       "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching, category prediction, and team test accuracy visualization.",
-      "AI reorganised the saved Data 1 results around three research questions (first-week stay and later spread, adjusted and early-spread-excluded comparisons, prediction scores), added supporting views (an audio PCA map) and wrote the bundling scripts.",
+      "AI implemented code for data preprocessing, PCA, regression analysis, and predictive modelling, and reorganised the Data 1 results around three research questions. It also implemented visualisations, including audio feature PCA scatter plots, and wrote scripts to integrate the analysis results into the app.",
       "AI implemented the side-by-side people/song flow maps, the control-switch partial-regression plot whose regression line changes with the selected controls, the migration × official-language line chart, clickable people-vs-song heatmaps by region and language bloc, the stream-group comparison and the chart-similarity control ladder."
     ),
     `What we did` = c(
       "We unpacked the end-to-end PCA code using the concepts learned in class and verified each stage. To make the prediction process easier to understand, we added Top 5 images, category-vote and tie-break explanations, reorganized the results, and compared K values using our team photos before choosing K=42 as the default.",
       "We followed the instructor’s requirements for Steps 1–6. After discussing visualization options with our teammates, we chose to add a cumulative explained variance graph to help users understand how much variation is retained as K increases.",
       "We collected 12 real shoe photos and tested K values from 1 to 100. Although K=42 achieved the highest category classification accuracy (83.3%), we discovered that some Best Matches looked visually different from the input shoes. Through this observation, we identified a limitation of the model, as classification accuracy alone does not fully reflect visual similarity.",
-      "We chose the question of how songs appear across country charts and reviewed first-entry dates and simultaneous arrivals as the event definition.",
+      "I formulated research questions on songs’ entry into country charts, international diffusion, and audio features, selected datasets, defined diffusion events, and designed statistical analysis methods. I also analysed the audio dataset, selected appropriate visualisations, derived key insights, and refined the app’s UI design.",
       "We questioned the first result, checked whether the yearly rise was caused by markets without charts, added shared official language as a control, chose controlled figures, and interpreted QAP as an association, not a causal effect."
     ), check.names = FALSE
   ))
