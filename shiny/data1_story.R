@@ -191,7 +191,7 @@ data1_ui <- function() {
     div(class = "d1-audio-result-row",
       div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
       div(class = "d1-audio-result",
-        div(class = "d1-audio-result-label", "Global popularity · Onset rate"),
+        div(class = "d1-audio-result-label", "Global popularity", br(), "Onset rate"),
         div(class = "d1-audio-result-value d1-audio-result-positive", "+41%"),
         div(class = "d1-audio-result-unit", "90-day Global chart streams"),
         div(class = "d1-audio-result-detail", "Per 1 SD increase · FDR q=0.028"))),
