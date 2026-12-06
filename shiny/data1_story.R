@@ -131,7 +131,8 @@ data1_ui <- function() {
       plotlyOutput("d1w_models", height = "380px"),
       d1_key(sprintf("비슷한 곡끼리 비교해도 차이가 남음: 하루당 %+.3f곳 → %+.3f곳", W$models$est[1], m4$est))),
 
-    d1_block("RQ 2 · 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?",
+    d1_block("RQ 2 · 오래 머물러서가 아니라, 원래 다른 나라로 잘 퍼지는 곡이라서는 아닐까?",
+      p("첫 주에 이미 다른 나라 차트에 오른 곡을 빼고 다시 비교합니다."),
       fluidRow(column(5, plotlyOutput("d1w_early", height = "380px")), column(7, plotlyOutput("d1w_quiet", height = "380px"))),
       d1_key(sprintf("2–7일에 퍼지지 않은 곡만 보면 차이는 %+.3f곳에서 %+.3f곳으로", m4$est, q$est)),
       d1_note("줄어들지만 남음 · 상당 부분은 첫 주에 이미 시작된 확산과 겹침")),
