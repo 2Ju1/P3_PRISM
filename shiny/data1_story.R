@@ -247,12 +247,12 @@ data1_server <- function(input, output, session) {
   # RQ 3
   output$d1w_auc <- renderPlotly({
     d1_score_bars(d1w_auc_labels, W$auc$auc, c(D1_GRAY, D1_GRAY, D1_SPREAD, D1_GRAY, D1_SPREAD),
-                  sprintf("신곡: 퍼질 곡의 순위를 구분하는 ROC-AUC (n=%s곡)", fmt_int(W$n_auc)))
+                  sprintf("새 나라에 갈 곡을 얼마나 잘 골라낼까? (신곡 %s곡)", fmt_int(W$n_auc)))
   })
   output$d1w_gain <- renderPlotly({
     z <- W$gain
     d1_range(c("첫날 조건에 더할 때", "2–7일 확산까지 알 때"), 100 * z$diff, 100 * z$lo, 100 * z$hi, "%+.1f",
-             "첫 주 차트 체류일을 더해 오른 폭", "ROC-AUC 차이 (%p)")
+             "첫 주 차트 체류일을 더하면 점수가 얼마나 오를까?", "오른 점수 (%p)")
   })
 
   # 더 알아보기: 소리 지도
