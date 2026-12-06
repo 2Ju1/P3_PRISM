@@ -149,25 +149,7 @@ data1_ui <- function() {
         tags$path(d = "M2 22 H28 L37 16 L46 30 L57 6 L68 38 L79 18 L90 25 L101 11 L112 33 L123 19 L134 25 L145 4 L156 40 L167 16 L178 27 L188 22 H218",
                   fill = "none", stroke = "#4C9270", `stroke-width` = "2.5", `stroke-linecap` = "round", `stroke-linejoin` = "round"))),
 
-    d1_block("1. 확산된 곡은 음향 특성이 다를까?",
-    h3("① PCA 분석 및 해석", class = "d1-section"),
-    d1_key(sprintf("분석 %s곡 · 원본 음향 변수 %s개",
-      fmt_int(nrow(audio$songs)), fmt_int(D1$audio_counts$raw_features))),
-    div(class = "d1-chart", plotlyOutput("di_variance", height = "390px")),
-    selectInput("di_pc", "범주별 기여를 볼 주성분", choices = audio_pc, selected = "PC1"),
-    div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
-    d1_note("주파수 대역을 나눠 측정해 관련 변수가 많습니다. 진한 막대가 연한 막대보다 길면 해당 PC에서 변수 개수 대비 기여가 큽니다. 인기나 확산에 대한 영향은 아닙니다."),
-    h3("② 확산곡과 미확산곡 비교", class = "d1-section"),
-    fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
-             column(4, selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2")),
-             column(4, checkboxInput("d1_audio_single", "첫 주 1개국 출발 곡", FALSE))),
-    div(class = "d1-chart", plotlyOutput("d1_sound_map", height = "500px")),
-    d1_note(sprintf("기본 두 축은 소리 차이의 %.0f%%를 담습니다. '퍼진 곡'은 8–90일 사이 새 나라에 한 곳 이상 진입한 곡입니다.",
-                     100 * D1$variance$cumulative[2])),
-    d1_key("전체 음향 패턴에서는 확산곡의 뚜렷한 공통점을 발견하지 못했습니다."),
-    d1_note("이제 개별 음향 특성을 살펴봅니다.")),
-
-    d1_block("2. 어떤 음향 특성이 음악의 인기와 확산에 관련될까?",
+    d1_block("어떤 음향 특성이 음악의 인기와 확산에 관련될까?",
     h3("① 음향 특성과 글로벌 인기의 관계", class = "d1-section"),
     div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
     d1_note("대표 음향 변수 11개·95% 신뢰구간. 소리 시작 빈도가 1표준편차 높을 때 Global 90일 스트리밍은 약 41% 높은 방향이었습니다 (FDR q=0.028). 새 음이나 박자가 시작되는 빈도로 BPM과 다르며, 인과효과를 뜻하지 않습니다."),
@@ -203,8 +185,7 @@ data1_ui <- function() {
         tags$li("RQ 1·2 신곡 분석: 8–90일 신규 진입 국가 수를 첫 7일 중 최초 시장 차트 등장일 수에 회귀(OLS). 보정 log(첫날 스트리밍)+최초 시장 고정효과 → log(1+직전 90일 곡 수) → 레이블 고정효과. 95% 구간은 아티스트 군집."),
         tags$li("RQ 3 신곡 분석: 릿지 로지스틱, 아티스트 단위 5겹 교차검증 ROC-AUC. 구간은 아티스트 부트스트랩 1,000회."),
         tags$li("소리를 더한 예측: 아티스트 분리 5겹 교차검증 ROC-AUC. A=연도·최초 시장, B=A+첫 주 차트 반응, C=B+대표 음향 11개, D=B+학습 자료에서 계산한 전체 음향 PCA."),
-        tags$li("RQ 3 전체 곡: 릿지 로지스틱, 학습 2017-01-02~10-03, 시간 간격(purge) 뒤 검증 2018-01-01~04-02의 ROC-AUC. 테스트 집단은 쓰지 않음."),
-        tags$li("소리 지도: Essentia 음향 특징 830개 표준화 PCA. 두 축은 전체 주성분 중 선택한 PC 점수이며, 점 하나는 한 곡입니다."))))
+        tags$li("추가 예측 비교, 전체 곡: 릿지 로지스틱, 학습 2017-01-02~10-03, 시간 간격(purge) 뒤 검증 2018-01-01~04-02의 ROC-AUC. 테스트 집단은 쓰지 않음."))))
   )
 }
 

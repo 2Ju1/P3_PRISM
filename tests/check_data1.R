@@ -59,3 +59,6 @@ testServer(data1_server,{
  stopifnot(nchar(output$d1r_market_plot)>100,sum(early()$n)==34008L)
 })
 cat('PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values\n')
+
+stopifnot(!any(vapply(c("id=\"d1_sound_map\"", "id=\"di_variance\"", "id=\"di_loading_family\"", "id=\"d1_ax_x\""), function(x) grepl(x,html,fixed=TRUE), logical(1))))
+cat("PASS Removed auxiliary PCA UI; primary RQs and audio prediction retained\n")

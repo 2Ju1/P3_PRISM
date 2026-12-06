@@ -1,9 +1,9 @@
-2026-12-06 13:59:29.941 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 13:59:29.942 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 13:59:29.943 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 13:59:29.993 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 13:59:29.994 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-06 13:59:30.096 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 14:11:47.605 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 14:11:47.607 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 14:11:47.607 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 14:11:47.676 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 14:11:47.676 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 14:11:47.813 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
 PASS Full integrated app initialized with PCA, Data 1, Data 2, AI
 PASS EDA
 PASS Clear country filter
@@ -20,6 +20,7 @@ PASS RQ1 · 첫 주에 한 나라 차트에 오래 머문 곡은 다른 나라 �
 PASS RQ2 · 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?
 PASS RQ3 · 이 조건들을 알아도, 첫 주에 머문 날이 예측에 도움이 될까?
 PASS 연구 결과
-PASS 확장 탐색
+PASS 추가 예측 비교
+PASS Prediction comparison single-market subset
 PASS 연구 개요
 PASS Shared asset equality, calendar gap handling, all research sections and preserved explorer

@@ -28,3 +28,4 @@ PASS render d1r_result_models
 PASS render d1r_result_quiet 
 PASS render d1r_result_auc 
 PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values
+PASS Removed auxiliary PCA UI; primary RQs and audio prediction retained
