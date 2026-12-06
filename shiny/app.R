@@ -672,7 +672,7 @@ data2_ui <- function() {
     p("미국에서 시작한 스페인어 곡입니다. 부른 사람은 미국의 멕시코계 밴드 Eslabon Armado. 미국 공용어는 영어라서 '공용어'로만 보면 언어 길이 없는 곳이고, ④에서도 미국 → 멕시코는 예상의 절반쯤밖에 곡이 넘어가지 않는 길이었습니다."),
     uiOutput("journey_end_summary"),
     fluidRow(column(8, plotlyOutput("journey_end_map", height = "470px")), column(4, plotlyOutput("journey_end_steps", height = "470px"))),
-    takeaway("이주민은 다른 나라 안에 자기 언어를 옮겨 놓습니다. 그 언어로 만든 곡은 다음 날 멕시코로, 이어서 스페인어 나라들로 갔습니다. 이주민이 언어 길을 넓히는 방식입니다."),
+    takeaway("미국 공용어는 영어지만, 미국에 사는 멕시코계 이주민은 스페인어를 씁니다. 그 사람들이 만든 스페인어 곡은 다음 날 멕시코로, 이어서 스페인어 나라들로 갔습니다. 이주민이 공용어로는 보이지 않는 언어 길을 만든 셈입니다."),
 
     hr(),
     div(class = "alert alert-info", style = "font-size: 17px;",
