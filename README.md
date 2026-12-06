@@ -16,7 +16,7 @@ P3_PRISM/
 ├─ streamlit/             Streamlit 앱 (같은 4개 탭)
 │  ├─ app.py              앱 본체: PCA, Data 2, AI 탭 + Data 1 불러오기
 │  ├─ data1_research.py   Data 1 연구 개요·EDA·동일 신곡 RQ·결과
-│  ├─ data1_story.py      두 곡 비교·추가 예측 비교
+│  ├─ data1_story.py      기존 지도·곡 비교·확장 탐색 (보존)
 │  ├─ data1/              Data 1 결과 (CSV/JSON)
 │  ├─ analysis_data/      Data 2 결과 CSV (shiny/와 같은 파일)
 │  ├─ PRISM_Project2_deploy/   신발 사진 (app.py가 이 폴더 이름으로 찾음)
@@ -70,7 +70,7 @@ Rscript ../../P3_PRISM/build/build_team_data1.R   # shiny/data1 과 streamlit/da
 - RQ 1: 첫 주에 한 나라 차트에 오래 머문 곡은 다른 나라 차트에도 더 많이 갈까? (첫날 재생 수·나라·아티스트·레이블을 맞춘 비교 포함)
 - RQ 2: 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?
 - RQ 3: 이 조건들을 알아도, 첫 주에 머문 날이 예측에 도움이 될까?
-- 음향 특성과 인기·확산의 관련성 및 추가 예측 비교 (data1_audio_module.R, data1_audio/). 보조 음향 PCA 탐색 화면은 제외했습니다.
+- 4. 확산된 곡은 음향 특성이 다를까? / 5. 어떤 음향 특성이 인기와 확산에 관련될까? (data1_audio_module.R, data1_audio/)
 - 분석 대상
 
 `data1_firstweek.rds`는 기존 신곡 분석 폴더(spotify_merged)에서 만듭니다.

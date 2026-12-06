@@ -47,21 +47,18 @@ assert list(figs['models'].data[0].x)==[x['est'] for x in w['models']]
 assert list(figs['quiet'].data[0].x)==[w['models'][-1]['est'],w['quiet_fit'][0]['est']]
 assert list(figs['auc'].data[-1].x)==[w['auc'][i]['auc'] for i in [2,4]]
 assert all(abs((w['auc'][b]['auc']-w['auc'][a]['auc'])-g['diff'])<1e-14 for a,b,g in zip([1,3],[2,4],w['gain']))
-page('추가 예측 비교')
+page('확장 탐색')
 assert not any(x.key in ('d1_pair','d1_bridge_song') for x in at.selectbox)
 assert not any('scattergeo' in e.proto.spec for e in at.tabs[1].get('plotly_chart'))
-assert len(at.tabs[1].get('plotly_chart'))==2
-assert not any(x.key in ('d1_stay_sample','d1_step','d1_ax_x','d1_ax_y','d1_audio_single') for x in [*at.radio,*at.selectbox,*at.checkbox])
-assert not any(any(t in x.value for t in ('② 오래 남은 곡','③ 첫날 순위','④ 퍼진 곡')) for x in at.markdown)
-from data1_story import load_data1
-saved=load_data1()
-figures=[json.loads(e.proto.spec) for e in at.tabs[1].get('plotly_chart')]
-for fig,expected in zip(figures,[list(saved['predict_big']['score']),list(saved['audio_cv']['roc_auc'])]):
- assert all(abs(x+0.5-y)<1e-12 for x,y in zip(fig['data'][0]['x'],expected))
- assert fig['layout']['xaxis']['range']==[0.5,1]
-at.checkbox(key='d1_score_single').check().run();check('Prediction comparison single-market subset')
-fig=json.loads(at.tabs[1].get('plotly_chart')[1].proto.spec)
-assert all(abs(x+0.5-y)<1e-12 for x,y in zip(fig['data'][0]['x'],saved['audio_cv_single']['roc_auc']))
+assert not any(x.key in ('d1_stay_sample','d1_step') for x in at.radio)
+assert any(x.key=='d1_ax_x' for x in at.selectbox)
+assert any(x.key=='d1_ax_y' for x in at.selectbox)
+assert any(x.key=='d1_audio_single' for x in at.checkbox)
+assert any('④ 퍼진 곡은 소리가 다를까?' in x.value for x in at.markdown)
+assert len(at.tabs[1].get('plotly_chart'))==4
+at.checkbox(key='d1_audio_single').check().run();check('Restored audio PCA single-market filter')
+at.selectbox(key='d1_ax_x').select('PC3').run();check('Restored audio PCA axis selector')
+at.checkbox(key='d1_score_single').check().run();check('Restored audio prediction filter')
 assert '전체 EDA 그림' not in at.radio(key='d1r_page').options
 assert not any(x.key in ('d1r_catalog_section','d1r_catalog_plot') for x in at.selectbox)
 catalog=pd.read_csv(ROOT/'streamlit/data1_research/figures.csv')

@@ -123,11 +123,11 @@ def ladder(d, rq, current, unit, title):
 
 
 def score_bars(labels, scores, colors, title):
-    fig = go.Figure(go.Bar(y=labels, x=[s - 0.5 for s in scores], base=0.5, orientation="h", marker_color=colors,
-                           text=[f"{s:.3f}" for s in scores], textposition="outside", cliponaxis=False,
-                           hovertext=[f"{l}<br>ROC-AUC {s:.3f}" for l, s in zip(labels, scores)], hoverinfo="text"))
+    fig = go.Figure(go.Bar(y=labels, x=[100 * s - 50 for s in scores], base=50, orientation="h", marker_color=colors,
+                           text=[f"{100 * s:.0f}%" for s in scores], textposition="outside", cliponaxis=False,
+                           hovertext=[f"{l}<br>맞히는 비율 {100 * s:.1f}%" for l, s in zip(labels, scores)], hoverinfo="text"))
     fig.update_layout(title=title, height=320, margin=dict(t=60, l=10), yaxis=dict(autorange="reversed", automargin=True),
-                      xaxis=dict(title="ROC-AUC (0.5 = 무작위 순위)", range=[0.5, 1]))
+                      xaxis=dict(title="퍼질 곡을 맞히는 비율 (50% = 동전 던지기)", range=[50, 100]))
     return fig
 
 
@@ -175,11 +175,59 @@ def render_data1(lang, ko):
         st.warning("Data 1 결과 폴더(data1/)를 찾을 수 없습니다.")
         return
     d = load_data1()
-    ac = d["meta"]["audio_counts"]
+    songs, meta, iso = d["songs"], d["meta"], lang["iso"]
     pb = d["predict_big"]["score"]
-    st.markdown("### 추가 예측 비교")
-    st.caption("첫 주 정보와 음향 정보를 더했을 때, 8–90일 사이 새 나라에 진입할 곡을 얼마나 잘 구분하는지 비교합니다. 신곡 RQ1~3과는 별도의 분석 집단입니다.")
-    st.info("두 그림은 표본과 검증 방법이 달라 점수를 직접 비교하지 않습니다. 각 그림 안에서 입력 정보를 추가했을 때의 변화를 확인하세요.")
+
+    # ④ 소리 지도
+    st.divider()
+    st.markdown("#### ④ 퍼진 곡은 소리가 다를까?")
+    ac = meta["audio_counts"]
+    st.caption(f"음향 분석 자료가 있는 {ac['n']:,}곡만 봅니다 (2017–2018 차트 곡 {ac['chart_tracks']:,}곡 중 음향 자료가 붙은 {ac['matched']:,}곡에서, 90일을 지켜볼 수 있는 곡). "
+               f"곡마다 소리 특징 {ac['raw_features']:,}개를 재서, 비슷한 소리끼리 가깝게 놓이도록 몇 개의 축으로 줄였습니다.")
+    cum = d["variance"]["cumulative"].to_numpy()
+    shares = np.diff(np.r_[0, cum[:5]])
+    pc_name = {f"PC{i + 1}": f"소리 축 {i + 1} (소리 차이의 {100 * shares[i]:.0f}%)" for i in range(5)}
+    a, b, c = st.columns(3)
+    ax_x = a.selectbox("가로축", list(pc_name), 0, format_func=pc_name.get, key="d1_ax_x")
+    ax_y = b.selectbox("세로축", list(pc_name), 1, format_func=pc_name.get, key="d1_ax_y")
+    single = c.checkbox("첫 주에 한 나라 차트에만 있던 곡만 보기", key="d1_audio_single")
+    au = d["audio"].loc[d["audio"]["one_country"]] if single else d["audio"]
+    span = lambda v: (lambda q: [q[0] - 0.08 * (q[1] - q[0]), q[1] + 0.08 * (q[1] - q[0])])(np.quantile(v, [0.005, 0.995]))
+    rx, ry = span(au[ax_x]), span(au[ax_y])
+    hidden = int((~au[ax_x].between(*rx) | ~au[ax_y].between(*ry)).sum())
+    fig = go.Figure()
+    for flag, name, color, op in [(0, "퍼지지 않은 곡", GRAY, 0.45), (1, "퍼진 곡", SPREAD, 0.9)]:
+        g = au.loc[au["expanded"].eq(flag)]
+        fig.add_trace(go.Scatter(x=g[ax_x].tolist(), y=g[ax_y].tolist(), mode="markers", name=f"{name} ({len(g):,}곡)",
+                                 marker=dict(size=7, color=color, opacity=op, line=dict(color="white", width=0.5)),
+                                 text=[f"{t} · {ar}<br>8–90일 새 나라 {n}곳" for t, ar, n in zip(g["title"], g["artist"], g["new_after"])], hoverinfo="text"))
+    fig.add_annotation(x=1, y=1, xref="paper", yref="paper", xanchor="right", showarrow=False, text=f"소리가 아주 특이한 {hidden}곡은 그림 밖", font=dict(color="#666", size=11))
+    fig.update_layout(title=f"소리 지도: 가까운 점일수록 소리가 비슷함 (n={len(au):,}곡)", height=460, margin=dict(t=50, b=100),
+                      xaxis=dict(title=pc_name[ax_x], zeroline=False, range=rx), yaxis=dict(title=pc_name[ax_y], zeroline=False, range=ry),
+                      legend=dict(orientation="h", y=-0.2, x=0))
+    zone = pd.qcut(au[ax_x].rank(method="first"), 5, labels=["가장 왼쪽", "왼쪽", "가운데", "오른쪽", "가장 오른쪽"])
+    grp = au.groupby(zone, observed=False)["expanded"].agg(["mean", "size"])
+    p = chisq_p_df4(pd.crosstab(zone, au["expanded"]))
+    overall = au["expanded"].mean()
+    bars = go.Figure(go.Bar(x=list(grp.index), y=(100 * grp["mean"]).tolist(), marker_color=SPREAD, text=[f"{100 * v:.0f}%" for v in grp["mean"]],
+                            textposition="outside", cliponaxis=False,
+                            hovertext=[f"{z} 구역 {n:,}곡 중 {100 * v:.0f}%가 퍼짐" for z, v, n in zip(grp.index, grp["mean"], grp["size"])], hoverinfo="text"))
+    bars.add_hline(y=100 * overall, line_dash="dot", line_color="#888", annotation_text=f"전체 평균 {100 * overall:.0f}%", annotation_position="top right")
+    bars.update_layout(title=f"가로축을 다섯 구역으로 나눴을 때<br>퍼진 곡 비율 (n={len(au):,}곡)", height=460, margin=dict(t=70),
+                       xaxis=dict(title="소리 지도의 가로 위치"), yaxis=dict(title="퍼진 곡 비율 (%)", range=[0, 45]))
+    a, b = st.columns([7, 5])
+    a.plotly_chart(fig, width="stretch")
+    b.plotly_chart(bars, width="stretch")
+    st.caption(f"두 축이 담는 것은 소리 차이의 {100 * cum[1]:.0f}%뿐입니다. 소리는 한두 가지로 요약되지 않아, 축을 바꿔 가며 확인할 수 있게 했습니다. "
+               "여기서 '퍼진 곡'은 8–90일 사이에 새 나라에 한 곳이라도 들어간 곡입니다.")
+    st.markdown(f"지금 고른 가로축에서 구역별 퍼진 곡 비율은 {100 * grp['mean'].min():.0f}%–{100 * grp['mean'].max():.0f}%입니다. "
+                f"구역마다 곡이 약 {grp['size'].mean():.0f}곡이라 이 정도 차이는 **{plain_chance(p)}**입니다. 다른 축으로 바꿔 봐도 마찬가지입니다.")
+    bridge("어느 축으로 봐도 퍼진 곡이 따로 모여 있지 않습니다. 그렇다면 무엇을 알면 퍼질 곡을 맞힐 수 있을까요?")
+
+    # ⑤ 맞히기
+    st.divider()
+    st.markdown("#### ⑤ 무엇을 알면 퍼질 곡을 맞힐까?")
+    st.caption("정보를 하나씩 더해 가며 '8–90일 사이에 새 나라에 들어갈지'를 맞혀 봤습니다. 두 그림은 곡 묶음과 확인 방법이 달라, 서로의 숫자를 직접 비교하지 않습니다.")
     a, b = st.columns(2)
     with a:
         st.plotly_chart(score_bars(["첫날에 알 수 있는 정보", "+ 첫 주에 차트에 있던 날 수", "+ 첫 주에 새로 들어간 나라 수", "+ 첫 주 정보 둘 다"],
@@ -191,11 +239,19 @@ def render_data1(lang, ko):
         st.plotly_chart(score_bars(["기본 정보 (연도·첫 나라)", "+ 첫 주 차트 반응", "+ 대표 소리 특징 11개", "+ 소리 특징 전체"],
                                    list(cv["roc_auc"]), [GRAY, SPREAD, SOUND, SOUND], f"음향 자료가 있는 곡 (n={int(cv['n'].iloc[0]):,}곡)"), width="stretch")
         st.caption("같은 아티스트의 곡이 배우는 쪽과 확인하는 쪽에 함께 들어가지 않도록 나눠 다섯 번 확인한 평균입니다.")
-    st.caption("ROC-AUC는 실제 진입곡에 더 높은 예측 점수를 주는 순위 구분 능력입니다. 0.5는 무작위 순위 수준이며 정답률을 뜻하지 않습니다.")
-    st.markdown("첫 주 차트 반응을 추가한 모형의 AUC가 기본 모형보다 높았습니다. 음향 변수 추가의 결과는 선택한 집단의 막대에서 확인할 수 있습니다. 이 차이가 발생한 원인을 이 비교만으로 단정할 수는 없습니다.")
-    with st.expander("자료와 검증 방법"):
+    st.markdown("- **첫 주 반응**을 더하면 두 그림 모두 맞히는 비율이 올라갑니다.\n"
+                "- **소리**를 더하면 오르지 않고, 소리 특징을 모두 넣으면 오히려 떨어집니다. 쓸모없는 정보가 많아 헷갈리기 때문입니다.")
+    bridge("퍼질 곡을 알려준 것은 소리가 아니라, 첫 주에 실제로 어느 나라에서 들렸는지였습니다. 국가 사이의 이주·언어와 확산 경로는 Data 2에서 이어서 살펴봅니다.")
+
+    st.divider()
+    with st.expander("자료와 한계"):
         st.markdown(
-            "- 왼쪽: 2017–2018 Spotify 국가별 일간 차트에서 최초 진입 후 90일을 관측할 수 있는 곡. 릿지 로지스틱 모형을 2017-01-02~10-03 진입곡으로 학습하고, 시간 간격(purge)을 둔 2018-01-01~04-02 진입곡에서 검증한 ROC-AUC입니다. 테스트 집단은 사용하지 않았습니다.\n"
-            "- 오른쪽: 음향 자료가 연결된 곡에서 아티스트 분리 5겹 교차검증 ROC-AUC를 비교합니다. 같은 아티스트의 곡이 학습과 평가에 함께 들어가지 않도록 나눕니다. 전체 음향 PCA는 학습 자료에서 계산합니다.\n"
-            f"- 음향 자료 연결률은 원본 차트 곡의 {100 * ac['matched'] / ac['chart_tracks']:.0f}%입니다. 이 매칭 집단의 결과를 전체 곡으로 일반화하지 않습니다.\n"
-            "- 국가·기간 EDA 필터로 이 저장된 모형을 다시 적합하지 않습니다. 오른쪽 체크박스는 별도로 계산된 첫 주 1개국 집단의 결과를 표시합니다.")
+            "- 2017–2018년 Spotify 나라별 일간 차트(59개 나라, Global 차트는 나라 수에서 뺌). 곡은 Spotify 곡 번호로 구분했고, 처음 차트에 오른 날부터 90일을 모두 볼 수 있는 곡만 썼습니다.\n"
+            "- 나라마다 차트를 기록하기 시작한 날이 달라, 기록이 없는 날을 '차트에 없었던 날'로 세지 않았습니다.\n"
+            "- 같은 곡이 리믹스·재발매로 다른 곡 번호를 가진 경우는 따로 셉니다.\n"
+            f"- ④·⑤의 음향 분석은 음향 자료가 붙은 곡(차트 곡의 {100 * ac['matched'] / ac['chart_tracks']:.0f}%)만 봅니다. 유명한 곡에 음향 자료가 더 많이 있을 수 있어 전체 곡으로 넓혀 말할 수 없습니다.")
+    with st.expander("통계를 아는 사람용: 자세한 숫자와 방법"):
+        st.markdown(
+            "- ⑤ 왼쪽: 릿지 로지스틱, 학습 2017-01-02~10-03, 시간 간격(purge) 뒤 검증 2018-01-01~04-02의 ROC-AUC. 테스트 집단은 쓰지 않음.\n"
+            "- ⑤ 오른쪽: 아티스트 분리 5겹 교차검증 ROC-AUC. A=연도·최초 시장, B=A+첫 주 차트 반응, C=B+대표 음향 11개, D=B+학습 자료에서 계산한 전체 음향 PCA.\n"
+            "- ④: Essentia 음향 특징 830개 표준화 PCA. 막대는 선택한 가로축 점수의 5분위별 8–90일 신규 국가 진입 비율, 차이는 카이제곱 검정(자유도 4).")

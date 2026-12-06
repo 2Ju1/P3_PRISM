@@ -12,7 +12,7 @@ from data1_story import render_data1 as render_existing_explorer, render_pair_co
 
 ROOT = Path(__file__).resolve().parent / 'data1_research'
 GREEN, GOLD, LIGHT = '#14633F', '#E3A21A', '#A9CDB8'
-PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','추가 예측 비교']
+PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','확장 탐색']
 
 @st.cache_data
 def load_research():
@@ -218,5 +218,5 @@ def render_data1(lang,ko):
     elif page==PAGES[2]:render_firstweek(c,w)
     elif page==PAGES[3]:render_results(c,w)
     elif page==PAGES[4]:
-        st.caption('두 곡 비교는 EDA의 지속성과 확산에서 확인합니다. 이 페이지는 전체 곡과 음향 매칭 집단의 추가 예측 비교입니다.')
+        st.caption('두 곡 비교는 EDA의 지속성과 확산에서 확인합니다. 아래는 전체 곡·음향 보조 분석이며 질문과 표본은 신곡 RQ1~3과 구분합니다.')
         render_existing_explorer(lang,ko)
