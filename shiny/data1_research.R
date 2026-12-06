@@ -10,8 +10,6 @@ d1r_read <- function(name) {
 D1R <- lapply(setNames(c('calendar','markets','rank_streams','early_bins','definitions','horizons','quality','normalization','longevity','initial_markets'),c('calendar','markets','rank_streams','early_bins','definitions','horizons','quality','normalization','longevity','initial_markets')),d1r_read)
 D1R_META<-jsonlite::fromJSON(file.path(.d1r_root,'metadata.json'))
 D1R_COPY<-jsonlite::fromJSON(file.path(.d1r_root,'content.json'),simplifyVector=FALSE)
-D1R_FIGURES<-read.csv(file.path(.d1r_root,'figures.csv'),stringsAsFactors=FALSE)
-addResourcePath('data1-reference',file.path(.d1r_root,'figures'))
 d1r_ko<-function(x)ko(toupper(x))
 d1r_choices<-setNames(sort(unique(D1R$calendar$country)),d1r_ko(sort(unique(D1R$calendar$country))))
 d1r_calendar_subset<-function(countries,dates){
@@ -78,10 +76,7 @@ data1_ui<-function(){
    column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),helpText(c$evidence_notes[[2]]),p(c$findings[[2]]$text)))),
   d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),helpText(c$evidence_notes[[3]]),
    helpText(paste(sprintf('%s: 증가 %+.4f (95%% 구간 %+.4f~%+.4f)',c('첫날 조건','첫날+2–7일 확산'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
-  div(class='d1r-cohort',c$cohort_note),helpText(c$limits),p(c[["next"]])),
- tabPanel('전체 EDA 그림',value='figures',selectInput('d1r_fig_section','분석 묶음',unique(D1R_FIGURES$section)),
-  selectInput('d1r_figure','그림 선택',choices=NULL),imageOutput('d1r_saved_figure',height='auto'),textOutput('d1r_figure_note'),
-  helpText('원래 분석 그림 90개를 보존한 참고 자료입니다. EDA 필터는 저장 그림을 변경하지 않습니다.'))))
+  div(class='d1r-cohort',c$cohort_note),helpText(c$limits),p(c[["next"]]))))
 }
 
 data1_server<-function(input,output,session){
@@ -133,7 +128,7 @@ data1_server<-function(input,output,session){
  early<-reactive({req(input$d1r_initial);x<-D1R$early_bins;x<-x[x$observation_days==as.integer(input$d1r_initial),];x[order(x$popularity_bin),]})
  for(key in c('days','markets'))local({k<-key;output[[paste0('d1r_pop_',k)]]<-renderPlotly({x<-early();col<-if(k=='days')'mean_future_days' else 'mean_future_markets';label<-if(k=='days')'이후 고유 등장일' else '이후 추가 시장 수';p<-plot_ly(x=x$popularity_bin,y=x[[col]],type='scatter',mode='lines+markers',line=list(color='#14633F'),text=paste('곡 수',x$n),hoverinfo='x+y+text');d1r_layout(p,label,label)%>%layout(xaxis=list(title='상대 순위 구간 · 0에 가까울수록 상위'))})})
  output$d1r_pop_meta<-renderText({x<-early();paste('동일 90일 EDA 표본',fmt_int(sum(x$n)),'곡 · 곡별 초기 상대 순위 구간의 평균')})
- output$d1r_longevity<-renderPlotly({z<-D1R$longevity;d1r_layout(plot_ly(x=z$group,y=z$mean_total_markets,type='bar',name='90일 총 진입 시장',marker=list(color='#A9CDB8'))%>%add_bars(y=z$mean_new8_90,name='8–90일 추가 시장',marker=list(color='#14633F'))%>%layout(barmode='group'),'같은 90일에서 활동일별 서로 다른 성과','평균 시장 수')})
+ output$d1r_longevity<-renderPlotly({z<-D1R$longevity;d1r_layout(plot_ly(x=z$group,y=z$mean_total_markets,type='bar',name='90일 총 진입 시장',marker=list(color='#A9CDB8'))%>%add_bars(y=z$mean_new8_90,name='8–90일 추가 시장',marker=list(color='#14633F'))%>%layout(barmode='group',xaxis=list(categoryorder='array',categoryarray=z$group)),'같은 90일에서 활동일별 서로 다른 성과','평균 시장 수')})
  pair<-reactive({req(input$d1r_pair);i<-as.integer(input$d1r_pair);req(i%in%seq_len(nrow(D1$pairs)));D1$pairs[i,]})
  for(kind in c('spread','stay'))local({k<-kind;output[[paste0('d1r_map_',k)]]<-renderPlotly({
   pr<-pair();req(input$d1r_map_day);song<-D1$songs[D1$songs$id==pr[[k]],];e<-D1$entries[D1$entries$song_id==song$id & D1$entries$lag_day<=input$d1r_map_day,]
@@ -147,8 +142,4 @@ data1_server<-function(input,output,session){
   d1r_layout(p,'두 곡의 누적 진입 시장 수','시장 수')%>%layout(xaxis=list(title='첫 진입 후 경과일 · 첫날 = 0'),shapes=list(list(type='line',x0=input$d1r_map_day,x1=input$d1r_map_day,yref='paper',y0=0,y1=1,line=list(dash='dot',color='#888'))))
  })
  output$d1r_definitions<-renderTable(D1R$definitions)
- observeEvent(input$d1r_fig_section,{z<-D1R_FIGURES[D1R_FIGURES$section==input$d1r_fig_section,];updateSelectInput(session,'d1r_figure',choices=setNames(z$id,z$title),selected=z$id[1])})
- figure<-reactive({req(input$d1r_figure);z<-D1R_FIGURES[D1R_FIGURES$id==input$d1r_figure,];req(nrow(z)==1);z})
- output$d1r_saved_figure<-renderImage({z<-figure();list(src=file.path(.d1r_root,'figures',paste0(z$id,'.png')),contentType='image/png',alt=z$title,width='100%')},deleteFile=FALSE)
- output$d1r_figure_note<-renderText({z<-figure();paste(z$title,z$note,sep=' · ')})
 }

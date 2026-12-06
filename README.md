@@ -49,7 +49,7 @@ R 패키지: shiny, magick, ggplot2, dplyr, plotly, irlba, scales
 | Data 2 | `shiny/app.R` (`data2_ui()`, Data 2 서버 부분) | `streamlit/app.py` (`with tab2:`) |
 | AI 탭 | `shiny/app.R` (`output$ai_table`, `output$ai_reflection`) | `streamlit/app.py` (`with tab_ai:`) |
 
-- Data 1은 연구 개요 → EDA → 기존 신곡 RQ1–3 → 연구 결과로 구성했습니다. 두 앱이 같은 신곡 결과와 결과 요약 그림 3개를 사용합니다. 두 곡 비교는 EDA의 지속성과 확산 마지막에 배치합니다. Data1의 국가 지도는 이 두 곡 비교에만 남기며, 다른 경로 지도는 Data2에서 다룹니다. [통합 설명·필터·검증](DATA1_INTEGRATION.md)을 참고하세요.
+- Data 1은 연구 개요 → EDA → 기존 신곡 RQ1–3 → 연구 결과로 구성했습니다. 두 앱이 같은 신곡 결과와 결과 요약 그림 3개를 사용합니다. EDA에는 주제별 핵심 그래프를 배치하며 전체 그림 목록 탭은 제공하지 않습니다. 두 곡 비교는 EDA의 지속성과 확산 마지막에 배치합니다. Data1의 국가 지도는 이 두 곡 비교에만 남기며, 다른 경로 지도는 Data2에서 다룹니다. [통합 설명·필터·검증](DATA1_INTEGRATION.md)을 참고하세요.
 - 두 앱은 같은 내용을 보여줘야 합니다. 한쪽 문구·숫자를 고치면 다른 쪽도 같이 고치세요.
 - 화면 문구는 통계 용어 없이 씁니다. 전문 수치는 맨 아래 "통계를 아는 사람용" 접기에만 둡니다.
 - Data 2 결과 CSV를 바꾸면 `shiny/analysis_data`와 `streamlit/analysis_data` 두 곳에 똑같이 넣으세요.

@@ -27,6 +27,8 @@ stopifnot(!grepl('data-value="maps"',html,fixed=TRUE),
  position('id="d1r_pair"')<position('data-value="analysis"'),grepl(D1R_COPY$pair_transition,html,fixed=TRUE))
 ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
 stopifnot(!anyDuplicated(ids))
+D1R_FIGURES<-read.csv('data1_research/figures.csv')
+stopifnot(!grepl('전체 EDA 그림',html,fixed=TRUE),!grepl('d1r_saved_figure',html,fixed=TRUE))
 stopifnot(nrow(D1R_FIGURES)==90L,all(file.exists(file.path('data1_research/figures',paste0(D1R_FIGURES$id,'.png')))))
 # Original coefficient/AUC results remain the current team values.
 stopifnot(abs(W$models$est[4]-.05410640618026149)<1e-14,
@@ -46,13 +48,14 @@ testServer(data1_server,{
  added<-Filter(function(x)identical(x$name,'체류일 추가'),result$x$data)
  stopifnot(length(added)==1,all(abs(unlist(added[[1]]$x)-W$auc$auc[c(3,5)])<1e-14))
  stopifnot(all(abs(W$gain$diff-(W$auc$auc[c(3,5)]-W$auc$auc[c(2,4)]))<1e-14))
+ longevity<-jsonlite::fromJSON(output$d1r_longevity,simplifyVector=FALSE)
+ stopifnot(identical(unlist(longevity$x$layout$xaxis$categoryarray),c('1–7일','8–30일','31–60일','61–90일')))
  widget<-jsonlite::fromJSON(output$d1r_calendar,simplifyVector=FALSE)
  stopifnot(identical(widget$x$layout$xaxis$type,'date'))
  session$setInputs(d1r_countries=character())
  stopifnot(nrow(calendar())==0L,grepl('표시 시장 0',output$d1r_calendar_meta))
  e<-tryCatch({output$d1r_calendar;FALSE},error=function(e)inherits(e,'shiny.silent.error'));stopifnot(e)
- session$setInputs(d1r_metric='mean_share',d1r_initial='7',d1r_figure=D1R_FIGURES$id[1])
+ session$setInputs(d1r_metric='mean_share',d1r_initial='7')
  stopifnot(nchar(output$d1r_market_plot)>100,sum(early()$n)==34008L)
- stopifnot(grepl(D1R_FIGURES$title[1],output$d1r_figure_note,fixed=TRUE))
 })
 cat('PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values\n')

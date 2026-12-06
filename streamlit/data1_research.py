@@ -12,7 +12,7 @@ from data1_story import render_data1 as render_existing_explorer, render_pair_co
 
 ROOT = Path(__file__).resolve().parent / 'data1_research'
 GREEN, GOLD, LIGHT = '#14633F', '#E3A21A', '#A9CDB8'
-PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','확장 탐색','전체 EDA 그림']
+PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','확장 탐색']
 
 @st.cache_data
 def load_research():
@@ -220,10 +220,3 @@ def render_data1(lang,ko):
     elif page==PAGES[4]:
         st.caption('두 곡 비교는 EDA의 지속성과 확산에서 확인합니다. 아래는 전체 곡·음향 보조 분석이며 질문과 표본은 신곡 RQ1~3과 구분합니다.')
         render_existing_explorer(lang,ko)
-    else:
-        cat=pd.read_csv(ROOT/'figures.csv');section=st.selectbox('분석 묶음',cat.section.unique(),key='d1r_catalog_section')
-        sub=cat.loc[cat.section.eq(section)].reset_index(drop=True)
-        row=sub.iloc[st.selectbox('그림 선택',range(len(sub)),format_func=lambda i:sub.iloc[i]['title'],key='d1r_catalog_plot')]
-        st.image(str(ROOT/'figures'/f'{row.id}.png'),caption=row.title,width='stretch')
-        st.caption('원래 분석 그림 90개를 보존한 참고 자료입니다. 위 EDA 필터는 이 저장 그림을 변경하지 않습니다.')
-        st.write(row.note)

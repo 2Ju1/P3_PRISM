@@ -50,7 +50,8 @@ assert all(abs((w['auc'][b]['auc']-w['auc'][a]['auc'])-g['diff'])<1e-14 for a,b,
 page('확장 탐색')
 assert not any(x.key in ('d1_pair','d1_bridge_song') for x in at.selectbox)
 assert not any('scattergeo' in e.proto.spec for e in at.tabs[1].get('plotly_chart'))
-page('전체 EDA 그림')
+assert '전체 EDA 그림' not in at.radio(key='d1r_page').options
+assert not any(x.key in ('d1r_catalog_section','d1r_catalog_plot') for x in at.selectbox)
 catalog=pd.read_csv(ROOT/'streamlit/data1_research/figures.csv')
 assert len(catalog)==90 and all((ROOT/'streamlit/data1_research/figures'/f'{i}.png').exists() for i in catalog.id)
 page('연구 개요')
