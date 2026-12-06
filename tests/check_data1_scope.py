@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,subprocess
 ROOT=Path(__file__).resolve().parents[1]
-BASE='7a5aa6b5d16d6d16e7a8fc9a9a4842a657d1f627'
+BASE='35f7ea7dfe6dd74d4b804bd21765e241ae070298'
 def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT)
 # Audio's latest team edits must survive byte for byte.
 for name in ['shiny/data1_story.R','shiny/data1_audio_module.R']:
@@ -18,7 +18,7 @@ for name,before,after in [('shiny/app.R','source("data1_story.R",','source("data
   current=current.replace(hook,'')
  assert current.splitlines()==old.replace(before,after).splitlines(),name
 # Every existing tracked asset other than narrative content in data1_research stays unchanged.
-paths=['shiny/data1','shiny/data1_audio','shiny/analysis_data','streamlit/data1','streamlit/analysis_data','shiny/data1_research','streamlit/data1_research','shiny/shoes','streamlit/shoes']
+paths=['shiny/data1','shiny/data1_audio','shiny/data2','shiny/analysis_data','streamlit/data1','streamlit/analysis_data','shiny/data1_research','streamlit/data1_research','shiny/shoes','streamlit/shoes']
 checked=0
 for line in git('ls-tree','-r',BASE,'--',*paths).decode().splitlines():
  meta,name=line.split('\t');blob=meta.split()[2]

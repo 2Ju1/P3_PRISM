@@ -105,7 +105,7 @@ data1_ui <- function() {
   div(class = "d1-page",
     tags$style(HTML(D1_CSS)),
 
-    d1_block("첫 주에 오래 머문 곡은 더 멀리 퍼질까?", first = TRUE,
+    d1_block("오래 남아서 퍼지는 걸까, 처음부터 반응이 컸던 곡이라 둘 다 일어난 걸까?", first = TRUE,
       fluidRow(
         d1_stat("분석한 곡", fmt_int(W$n)),
         d1_stat("새 나라 진입: 첫 주 1–3일", sprintf("%.1f%%", 100 * g$any_new[1])),
@@ -141,6 +141,13 @@ data1_ui <- function() {
       d1_key(sprintf("ROC-AUC %.3f → %.3f, 2–7일 확산까지 알면 %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5])),
       d1_note("ROC-AUC는 정답률이 아니라 퍼진 곡을 위에 놓는 능력 (0.5 = 무작위 순위)")),
 
+    d1_block("정리: 오래 남는 것은 영향을 덜 주고, 대부분은 처음부터 반응이 컸던 곡에서 나온 결과입니다",
+      tags$ul(
+        tags$li(sprintf("첫날 재생 수·시작 나라·아티스트·음반사가 비슷한 곡끼리 비교해도, 첫 주에 하루 더 머문 곡은 새 나라에 %.3f곳 더 갔습니다.", m4$est)),
+        tags$li(sprintf("그런데 첫 주(2–7일)에 이미 다른 나라로 퍼진 곡을 빼면 그 차이는 %.3f곳으로, 약 %s로 줄어듭니다.", q$est, d1_pct(q$est / m4$est))),
+        tags$li(sprintf("퍼질 곡을 가려내는 힘(ROC-AUC)은 첫날 조건만으로 %.3f이고, 첫 주에 머문 날을 더하면 %+.3f 늘어납니다.", au$auc[2], W$gain$diff[1]))),
+      d1_note("처음부터 반응이 컸던 곡: 첫날 재생 수가 많거나 아티스트·음반사의 뒷받침이 있던 곡. 우리가 맞춘 조건은 이 범위까지입니다.")),
+
     div(class = "d1-transition",
       div(h2("음악 자체의 특성에 주목하다"),
           p("앞서 차트 성과를 통해 음악의 인기와 확산 패턴을 살펴보았습니다.", br(),
@@ -156,7 +163,9 @@ data1_ui <- function() {
     div(class = "d1-chart", plotlyOutput("di_variance", height = "390px")),
     selectInput("di_pc", "범주별 기여를 볼 주성분", choices = audio_pc, selected = "PC1"),
     div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
-    d1_note("주파수의 대역을 나눠 측정해 주파수 관련 변수가 많습니다. 진한 막대가 연한 막대보다 상대적으로 길면 해당 PC에서 변수 개수 대비 기여가 큰 것으로 해석할 수 있습니다.", br(), "인기나 확산에 대한 영향은 아닙니다."),
+    d1_note("주파수의 대역을 나눠 측정해 주파수 관련 변수가 많습니다.", br(),
+            "진한 막대가 연한 막대보다 상대적으로 길면 해당 PC에서 변수 개수 대비 기여가 큰 것으로 해석할 수 있습니다.", br(),
+            "인기나 확산에 대한 영향은 아닙니다."),
     h3("② 확산곡과 미확산곡 비교", class = "d1-section"),
     fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
              column(4, selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2")),
@@ -186,24 +195,6 @@ data1_ui <- function() {
     d1_note("아티스트 분리 5-fold 교차검증입니다. ROC-AUC는 순위 구분 능력, PR-AUC는 드문 진입곡의 탐지 성능을 보여줍니다."),
     bridge("➜ 퍼질 곡을 알려준 것은 소리가 아니라 첫 주에 실제로 일어난 일이었습니다.")),
 
-    d1_block("분석 대상",
-      p(sprintf("신곡 첫 차트 진입일 %s ~ %s", W$period[1], W$period[2])),
-      d1_note("관측된 연관성이며 인과효과가 아닙니다."),
-    tags$details(tags$summary(strong("자료와 한계")), tags$ul(
-      tags$li(sprintf("신곡 분석: 발매 1일 전–30일 후에 한 나라 차트에 처음 오른 2017–2018년 발매곡. 처음 오른 날은 %s ~ %s입니다.", W$period[1], W$period[2])),
-      tags$li("2017–2018년 Spotify 나라별 일간 차트(59개 나라, Global 차트는 나라 수에서 뺌). 곡은 Spotify 곡 번호로 구분했고, 처음 차트에 오른 날부터 90일을 모두 볼 수 있는 곡만 썼습니다."),
-      tags$li("나라마다 차트를 기록하기 시작한 날이 달라, 기록이 없는 날을 '차트에 없었던 날'로 세지 않았습니다."),
-      tags$li("같은 곡이 리믹스·재발매로 다른 곡 번호를 가진 경우는 따로 셉니다."),
-      tags$li("RQ 1–3의 결과는 함께 나타나는 경향이며, 원인과 결과를 증명하지 않습니다."),
-      tags$li(sprintf("음향 분석은 음향 자료가 붙은 곡(차트 곡의 %.0f%%)만 봅니다. 유명한 곡에 음향 자료가 더 많이 있을 수 있어 전체 곡으로 넓혀 말할 수 없습니다.",
-                      100 * D1$audio_counts$matched / D1$audio_counts$chart_tracks)))),
-    tags$details(tags$summary(strong("통계를 아는 사람용: 자세한 숫자와 방법")),
-      tags$ul(
-        tags$li("RQ 1·2 신곡 분석: 8–90일 신규 진입 국가 수를 첫 7일 중 최초 시장 차트 등장일 수에 회귀(OLS). 보정 log(첫날 스트리밍)+최초 시장 고정효과 → log(1+직전 90일 곡 수) → 레이블 고정효과. 95% 구간은 아티스트 군집."),
-        tags$li("RQ 3 신곡 분석: 릿지 로지스틱, 아티스트 단위 5겹 교차검증 ROC-AUC. 구간은 아티스트 부트스트랩 1,000회."),
-        tags$li("소리를 더한 예측: 아티스트 분리 5겹 교차검증 ROC-AUC."),
-        tags$li("RQ 3 전체 곡: 릿지 로지스틱, 학습 2017-01-02~10-03, 시간 간격(purge) 뒤 검증 2018-01-01~04-02의 ROC-AUC. 테스트 집단은 쓰지 않음."),
-        tags$li("소리 지도: Essentia 음향 특징 830개 표준화 PCA. 두 축은 전체 주성분 중 선택한 PC 점수이며, 점 하나는 한 곡입니다."))))
   )
 }
 
