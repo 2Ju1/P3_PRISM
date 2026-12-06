@@ -24,6 +24,16 @@ d1r_layout<-function(p,title='',y='')plotly::layout(p,title=list(text=title),pap
 d1r_bar<-function(x,y,title,axis) d1r_layout(plot_ly(x=x,y=y,type='bar',marker=list(color='#14633F')),title,axis)
 d1r_block<-function(title,...){div(class='d1r-card',h3(title),...)}
 
+d1r_pair_ui<-function(){
+ d1r_block('비슷하게 시작한 두 곡의 국가 진입 경로',
+  p('기존 전체 곡 분석에서 고른 사례입니다. 두 곡 모두 첫날 미국 한 시장의 160위 아래에서 시작했지만 이후 경로는 달랐습니다. 대표 표본이나 전파의 인과 증거가 아닙니다.'),
+  selectInput('d1r_pair','두 곡 고르기',setNames(seq_len(nrow(D1$pairs)),D1$pairs$label)),
+  sliderInput('d1r_map_day','첫 진입 후 경과일 · 첫날 = 0',min=0,max=89,value=89,step=1),
+  fluidRow(column(6,plotlyOutput('d1r_map_spread',height='380px')),column(6,plotlyOutput('d1r_map_stay',height='380px'))),
+  plotlyOutput('d1r_pair_curve',height='350px'),
+  helpText('별표는 최초 시장, 색 점은 해당 경과일까지 처음 진입한 시장입니다. 국가 차트 진입 기록이며 실제 청취자의 이동을 뜻하지 않습니다. 신곡 RQ 표본과 별도인 전체 곡 사례입니다.'))
+}
+
 data1_ui<-function(){
  c<-D1R_COPY;m<-D1R_META
  div(class='d1r-page',tags$style(HTML('
@@ -59,7 +69,7 @@ data1_ui<-function(){
   tabPanel('지속성과 확산',d1r_block('오래 남은 날과 새 나라 진입을 어떻게 셀까?',p(c$longevity_why),
    fluidRow(column(6,wellPanel('누적 등장일: 1·2·4·5일에 있으면 4일',br(),'최장 연속 등장일: 같은 예에서 2일 (가상 사례)')),column(6,wellPanel('첫날 2개국 → 90일 총 5개국이면 이후 추가 진입은 3개국입니다. (가상 사례)'))),
    plotlyOutput('d1r_longevity',height='420px'),helpText('동일 90일 EDA 표본 34,008곡. 총 시장은 첫 진입부터 90일까지, 추가 시장은 첫 7일 뒤 처음 진입한 시장입니다. 기간·정의가 다르며 인과효과가 아닙니다.'),
-   tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.')))))),
+   tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.'))),d1r_pair_ui(),div(class='d1r-cohort',c$pair_transition)))),
  tabPanel('RQ1 · RQ2 · RQ3',value='analysis',div(class='d1r-cohort',c$cohort_note),data1_existing_ui()),
  tabPanel('연구 결과',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
   fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
@@ -69,13 +79,6 @@ data1_ui<-function(){
   d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),helpText(c$evidence_notes[[3]]),
    helpText(paste(sprintf('%s: 증가 %+.4f (95%% 구간 %+.4f~%+.4f)',c('첫날 조건','첫날+2–7일 확산'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
   div(class='d1r-cohort',c$cohort_note),helpText(c$limits),p(c[["next"]])),
- tabPanel('비슷한 두 곡 비교',value='maps',d1r_block('비슷하게 시작한 두 곡의 국가 진입 경로',
-  p('기존 전체 곡 분석에서 고른 사례입니다. 두 곡 모두 첫날 미국 한 시장의 160위 아래에서 시작했지만 이후 경로는 달랐습니다. 대표 표본이나 전파의 인과 증거가 아닙니다.'),
-  selectInput('d1r_pair','두 곡 고르기',setNames(seq_len(nrow(D1$pairs)),D1$pairs$label)),
-  sliderInput('d1r_map_day','첫 진입 후 경과일 · 첫날 = 0',min=0,max=89,value=89,step=1),
-  fluidRow(column(6,plotlyOutput('d1r_map_spread',height='380px')),column(6,plotlyOutput('d1r_map_stay',height='380px'))),
-  plotlyOutput('d1r_pair_curve',height='350px'),
-  helpText('별표는 최초 시장, 색 점은 해당 경과일까지 처음 진입한 시장입니다. 국가 차트 진입 기록이며 실제 청취자의 이동을 뜻하지 않습니다. 신곡 RQ 표본과 별도인 전체 곡 사례입니다.'))),
  tabPanel('전체 EDA 그림',value='figures',selectInput('d1r_fig_section','분석 묶음',unique(D1R_FIGURES$section)),
   selectInput('d1r_figure','그림 선택',choices=NULL),imageOutput('d1r_saved_figure',height='auto'),textOutput('d1r_figure_note'),
   helpText('원래 분석 그림 90개를 보존한 참고 자료입니다. EDA 필터는 저장 그림을 변경하지 않습니다.'))))

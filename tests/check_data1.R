@@ -19,7 +19,12 @@ stopifnot(nrow(x)==1460L,setequal(x$country,c('us','gb')))
 x<-d1r_calendar_subset('vn',as.Date(c('2017-01-01','2017-01-10')))
 stopifnot(nrow(x)==10L,!any(x$chart_observed))
 html<-htmltools::renderTags(data1_ui())$html
-for(s in c('연구 개요','EDA','RQ1','연구 결과','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days','d1r_result_models','d1r_result_quiet','d1r_result_auc','비슷한 두 곡 비교'))stopifnot(grepl(s,html,fixed=TRUE))
+for(s in c('연구 개요','EDA','RQ1','연구 결과','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days','d1r_result_models','d1r_result_quiet','d1r_result_auc'))stopifnot(grepl(s,html,fixed=TRUE))
+# Pair inputs are inside the longevity EDA pane, with no standalone map tab.
+position<-function(marker)max(gregexpr(marker,html,fixed=TRUE)[[1]])
+stopifnot(!grepl('data-value="maps"',html,fixed=TRUE),
+ position('id="d1r_pair"')>position('data-value="지속성과 확산"'),
+ position('id="d1r_pair"')<position('data-value="analysis"'),grepl(D1R_COPY$pair_transition,html,fixed=TRUE))
 ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
 stopifnot(!anyDuplicated(ids))
 stopifnot(nrow(D1R_FIGURES)==90L,all(file.exists(file.path('data1_research/figures',paste0(D1R_FIGURES$id,'.png')))))

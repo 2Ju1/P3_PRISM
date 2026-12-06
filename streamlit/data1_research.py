@@ -8,11 +8,11 @@ import pandas as pd
 import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 import streamlit as st
-from data1_story import render_data1 as render_existing_explorer
+from data1_story import render_data1 as render_existing_explorer, render_pair_comparison
 
 ROOT = Path(__file__).resolve().parent / 'data1_research'
 GREEN, GOLD, LIGHT = '#14633F', '#E3A21A', '#A9CDB8'
-PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','비슷한 두 곡·확장 탐색','전체 EDA 그림']
+PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','확장 탐색','전체 EDA 그림']
 
 @st.cache_data
 def load_research():
@@ -81,7 +81,7 @@ def render_overview(c,m):
         st.write('기존 요약 자료의 지속성·국가 수 비교를 출발점으로, 일별 자료에서 관측 조건과 초기 상태를 확인했습니다. 여기서는 현재 팀 앱의 첫 주 분석 RQ1~3을 유지합니다.')
         st.write('한 행은 곡·시장·날짜의 차트 기록입니다. 같은 곡이 여러 시장에 있으면 행 수와 고유 곡 수가 달라집니다. Global은 국가 수에서 제외합니다.')
 
-def render_eda(c,ko):
+def render_eda(c,ko,lang):
     d=load_research(); section=st.radio('탐색 주제',['데이터 관측','시장 차이','초기 인기','지속성과 확산'],horizontal=True,key='d1r_eda')
     if section=='데이터 관측':
         st.subheader('시장별로 정말 같은 차트를 관측했을까?');st.write(c['quality_why'])
@@ -136,6 +136,8 @@ def render_eda(c,ko):
         with st.expander('원자료 전체의 지속 기간 정의별 분포'):
             st.dataframe(d['definitions'],hide_index=True)
             st.caption('이 표는 전체 관측 기간의 고유 곡·곡×시장 단위별 정의를 비교합니다. 같은 90일 집단의 표가 아닙니다.')
+        render_pair_comparison(lang,ko)
+        st.info(c['pair_transition'])
 
 def render_firstweek(c,w):
     st.subheader('첫 주와 그 이후를 나눈 세 연구 질문')
@@ -212,11 +214,11 @@ def render_data1(lang,ko):
     st.markdown('### Data 1 · 초기 차트 반응과 이후 확산')
     page=st.radio('Data 1 분석 흐름',PAGES,horizontal=True,key='d1r_page')
     if page==PAGES[0]:render_overview(c,m)
-    elif page==PAGES[1]:render_eda(c,lambda country:ko(str(country).upper()))
+    elif page==PAGES[1]:render_eda(c,lambda country:ko(str(country).upper()),lang)
     elif page==PAGES[2]:render_firstweek(c,w)
     elif page==PAGES[3]:render_results(c,w)
     elif page==PAGES[4]:
-        st.caption('비슷한 두 곡의 국가 지도만 남겼습니다. 국가 간 경로·이주·언어 지도는 Data 2에서 확인합니다. 아래 전체 곡·음향 보조 분석의 질문과 표본은 신곡 RQ1~3과 구분합니다.')
+        st.caption('두 곡 비교는 EDA의 지속성과 확산에서 확인합니다. 아래는 전체 곡·음향 보조 분석이며 질문과 표본은 신곡 RQ1~3과 구분합니다.')
         render_existing_explorer(lang,ko)
     else:
         cat=pd.read_csv(ROOT/'figures.csv');section=st.selectbox('분석 묶음',cat.section.unique(),key='d1r_catalog_section')

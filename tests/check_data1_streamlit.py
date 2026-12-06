@@ -26,6 +26,16 @@ at.multiselect(key='d1r_market').set_value([]).run();check('Empty market compari
 at.radio(key='d1r_eda').set_value('초기 인기').run();check('First-day popularity')
 at.radio(key='d1r_initial').set_value(7).run();check('First-week popularity')
 at.radio(key='d1r_eda').set_value('지속성과 확산').run();check('Longevity definitions and 90-day summaries')
+assert not any(x.key=='d1_bridge_song' for x in at.selectbox)
+geo_figs=[json.loads(e.proto.spec) for e in at.tabs[1].get('plotly_chart') if 'scattergeo' in e.proto.spec]
+assert len(geo_figs)==2
+assert not any(t.get('mode')=='lines' for f in geo_figs for t in f['data'] if t.get('type')=='scattergeo')
+assert any(x.key=='d1_pair' for x in at.selectbox)
+assert any('비슷하게 시작한 두 곡, 90일 뒤엔?' in x.value for x in at.markdown)
+at.slider(key='d1_day').set_value(0).run();check('Pair map slider at first day in EDA')
+at.slider(key='d1_day').set_value(89).run();check('Pair map slider restored in EDA')
+assert '비슷한 두 곡·확장 탐색' not in at.radio(key='d1r_page').options
+
 page('RQ1 · RQ2 · RQ3')
 for label in at.radio(key='d1r_rq').options:
  at.radio(key='d1r_rq').set_value(label).run();check(label)
@@ -37,11 +47,9 @@ assert list(figs['models'].data[0].x)==[x['est'] for x in w['models']]
 assert list(figs['quiet'].data[0].x)==[w['models'][-1]['est'],w['quiet_fit'][0]['est']]
 assert list(figs['auc'].data[-1].x)==[w['auc'][i]['auc'] for i in [2,4]]
 assert all(abs((w['auc'][b]['auc']-w['auc'][a]['auc'])-g['diff'])<1e-14 for a,b,g in zip([1,3],[2,4],w['gain']))
-page('비슷한 두 곡·확장 탐색')
-assert not any(x.key=='d1_bridge_song' for x in at.selectbox)
-geo_figs=[json.loads(e.proto.spec) for e in at.tabs[1].get('plotly_chart') if 'scattergeo' in e.proto.spec]
-assert len(geo_figs)==2
-assert not any(t.get('mode')=='lines' for f in geo_figs for t in f['data'] if t.get('type')=='scattergeo')
+page('확장 탐색')
+assert not any(x.key in ('d1_pair','d1_bridge_song') for x in at.selectbox)
+assert not any('scattergeo' in e.proto.spec for e in at.tabs[1].get('plotly_chart'))
 page('전체 EDA 그림')
 catalog=pd.read_csv(ROOT/'streamlit/data1_research/figures.csv')
 assert len(catalog)==90 and all((ROOT/'streamlit/data1_research/figures'/f'{i}.png').exists() for i in catalog.id)

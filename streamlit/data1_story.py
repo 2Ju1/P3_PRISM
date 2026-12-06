@@ -145,6 +145,30 @@ def bridge(text):
 
 
 # ---- 화면 ------------------------------------------------------------------------------
+def render_pair_comparison(lang, ko):
+    """Descriptive pair example, rendered only at the end of longevity EDA."""
+    d=load_data1()
+    by_id=d['songs'].set_index('id')
+    song=lambda i: {**by_id.loc[i].to_dict(),'id':i}
+    iso=lang['iso']
+    st.markdown('#### 비슷하게 시작한 두 곡, 90일 뒤엔?')
+    st.caption("두 곡 모두 첫날 미국 차트 한 곳에서, 160위 아래로 시작했습니다. 그리고 둘 다 90일 거의 내내 차트에 남았습니다. 슬라이더를 움직이면 날짜가 흐릅니다.")
+    a, b = st.columns(2)
+    pair_i = a.selectbox("두 곡 고르기", range(len(d["pairs"])), format_func=lambda i: d["pairs"]["label"].iloc[i], key="d1_pair")
+    upto = b.slider("처음 차트에 오른 뒤 며칠째까지 볼까요?", 0, 89, 89, key="d1_day")
+    pr = d["pairs"].iloc[pair_i]
+    s_spread, s_stay = song(int(pr["spread"])), song(int(pr["stay"]))
+    a, b = st.columns(2)
+    song_card(a, s_spread, SPREAD, "멀리 퍼진 곡", ko)
+    song_card(b, s_stay, STAY, "오래 남았지만 퍼지지 않은 곡", ko)
+    a, b = st.columns(2)
+    a.plotly_chart(song_map(d, s_spread, upto, SPREAD, iso, ko), width="stretch")
+    b.plotly_chart(song_map(d, s_stay, upto, STAY, iso, ko), width="stretch")
+    st.plotly_chart(cumulative(d, [s_spread, s_stay], [SPREAD, STAY], upto), width="stretch")
+
+    st.caption("두 곡은 전체 곡 자료에서 선택한 사례입니다. 대표 표본이나 원인의 증거가 아니며, 다음 신곡 RQ 분석과 표본이 다릅니다.")
+
+
 def render_data1(lang, ko):
     """lang = app.py의 load_language_data() 결과 (pairs, iso 사용), ko = 나라 코드 → 한글 이름 함수."""
     if not data1_ready():
@@ -173,24 +197,6 @@ def render_data1(lang, ko):
             "- **첫날 순위:** 처음 오른 날 차트에서의 위치입니다. 나라마다 차트 길이가 달라 '위에서 몇 %'로 바꿔 비교했고, 200위 차트 기준으로 몇 위쯤인지 함께 적었습니다.\n"
             "- **조건을 맞춘다:** 첫날 재생 수나 아티스트의 유명세처럼 결과에 함께 영향을 줄 만한 것이 같은 곡끼리 비교한 것처럼 계산하는 것입니다.\n"
             "- **맞히는 비율:** 퍼진 곡 하나와 퍼지지 않은 곡 하나를 무작위로 뽑아 보여줬을 때, 어느 쪽이 퍼질지 맞히는 비율입니다. 50%는 동전 던지기와 같습니다.")
-
-    # ① 두 곡
-    st.divider()
-    st.markdown("#### ① 비슷하게 시작한 두 곡, 90일 뒤엔?")
-    st.caption("두 곡 모두 첫날 미국 차트 한 곳에서, 160위 아래로 시작했습니다. 그리고 둘 다 90일 거의 내내 차트에 남았습니다. 슬라이더를 움직이면 날짜가 흐릅니다.")
-    a, b = st.columns(2)
-    pair_i = a.selectbox("두 곡 고르기", range(len(d["pairs"])), format_func=lambda i: d["pairs"]["label"].iloc[i], key="d1_pair")
-    upto = b.slider("처음 차트에 오른 뒤 며칠째까지 볼까요?", 0, 89, 89, key="d1_day")
-    pr = d["pairs"].iloc[pair_i]
-    s_spread, s_stay = song(int(pr["spread"])), song(int(pr["stay"]))
-    a, b = st.columns(2)
-    song_card(a, s_spread, SPREAD, "멀리 퍼진 곡", ko)
-    song_card(b, s_stay, STAY, "오래 남았지만 퍼지지 않은 곡", ko)
-    a, b = st.columns(2)
-    a.plotly_chart(song_map(d, s_spread, upto, SPREAD, iso, ko), width="stretch")
-    b.plotly_chart(song_map(d, s_stay, upto, STAY, iso, ko), width="stretch")
-    st.plotly_chart(cumulative(d, [s_spread, s_stay], [SPREAD, STAY], upto), width="stretch")
-    bridge("두 곡 모두 오래 남았지만 한 곡만 퍼졌습니다. 두 곡만의 이야기일까요? ②에서 전체 곡을 봅니다.")
 
     # ② 남은 날 × 새 나라
     st.divider()
