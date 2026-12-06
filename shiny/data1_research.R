@@ -106,8 +106,8 @@ data1_server<-function(input,output,session){
   hover<-sprintf('%s<br>증가 %+.4f<br>증가분 95%% 구간 %+.4f ~ %+.4f',labels,W$gain$diff,W$gain$lo,W$gain$hi)
   p<-plot_ly()
   for(i in 1:2)p<-add_segments(p,x=before[i],xend=after[i],y=y[i],yend=y[i],line=list(color='#A9CDB8',width=5),showlegend=FALSE,hoverinfo='skip')
-  p<-p%>%add_trace(x=before,y=y,type='scatter',mode='markers+text',name='체류일 추가 전',marker=list(color='#697A70',symbol='circle',size=12),text=sprintf('%.3f',before),textposition='bottom center',hovertext=hover,hoverinfo='text+x')%>%
-   add_trace(x=after,y=y,type='scatter',mode='markers+text',name='체류일 추가',marker=list(color='#14633F',symbol='diamond',size=13),text=sprintf('%.3f',after),textposition='top center',hovertext=hover,hoverinfo='text+x')
+  p<-p%>%add_trace(x=before,y=y,type='scatter',mode='markers+text',name='첫날 조건만',marker=list(color='#697A70',symbol='circle',size=12),text=sprintf('%.3f',before),textposition='bottom center',hovertext=hover,hoverinfo='text+x')%>%
+   add_trace(x=after,y=y,type='scatter',mode='markers+text',name='+ 첫 주 차트 체류일',marker=list(color='#14633F',symbol='diamond',size=13),text=sprintf('%.3f',after),textposition='top center',hovertext=hover,hoverinfo='text+x')
   d1r_layout(p)%>%layout(margin=list(t=25,b=85,l=10,r=35),xaxis=list(title='ROC-AUC · 높을수록 순위 구분 능력이 좋음',range=c(min(before)-.02,max(after)+.025)),yaxis=list(automargin=TRUE))
  })
  calendar<-reactive(d1r_calendar_subset(input$d1r_countries,input$d1r_dates))

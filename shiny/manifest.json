@@ -2250,13 +2250,13 @@
       "checksum": "2a1561ff43f1077f42e33b1a1dc0ce85"
     },
     "data1_research.R": {
-      "checksum": "483fcb14834135798ea1f22a1f1bf24d"
+      "checksum": "09b3bc3f1413a1c708788ed252bf4037"
     },
     "data1_research/calendar.csv.gz": {
       "checksum": "479e339c65c821bdf869f31a70bca77d"
     },
     "data1_research/content.json": {
-      "checksum": "42ab767012ef6e037e1ad18be6384eb5"
+      "checksum": "043a5cf01dc64be853a0b23d108209de"
     },
     "data1_research/definitions.csv.gz": {
       "checksum": "d85eae6c4a5786c63ae67a66a2d9ec2b"
@@ -2568,7 +2568,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "dbfa1f89aefc99e5a13326c0f0225ff7"
+      "checksum": "69fcc745304cacebc0e4590155dfa46d"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
