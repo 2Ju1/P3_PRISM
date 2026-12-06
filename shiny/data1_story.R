@@ -206,14 +206,7 @@ data1_ui <- function() {
       tags$li("같은 곡이 리믹스·재발매로 다른 곡 번호를 가진 경우는 따로 셉니다."),
       tags$li("RQ 1–3의 결과는 함께 나타나는 경향이며, 원인과 결과를 증명하지 않습니다."),
       tags$li(sprintf("음향 분석은 음향 자료가 붙은 곡(차트 곡의 %.0f%%)만 봅니다. 유명한 곡에 음향 자료가 더 많이 있을 수 있어 전체 곡으로 넓혀 말할 수 없습니다.",
-                      100 * D1$audio_counts$matched / D1$audio_counts$chart_tracks)))),
-    tags$details(tags$summary(strong("통계를 아는 사람용: 자세한 숫자와 방법")),
-      tags$ul(
-        tags$li("RQ 1·2 신곡 분석: 8–90일 신규 진입 국가 수를 첫 7일 중 최초 시장 차트 등장일 수에 회귀(OLS). 보정 log(첫날 스트리밍)+최초 시장 고정효과 → log(1+직전 90일 곡 수) → 레이블 고정효과. 95% 구간은 아티스트 군집."),
-        tags$li("RQ 3 신곡 분석: 릿지 로지스틱, 아티스트 단위 5겹 교차검증 ROC-AUC. 구간은 아티스트 부트스트랩 1,000회."),
-        tags$li("소리를 더한 예측: 아티스트 분리 5겹 교차검증 ROC-AUC."),
-        tags$li("RQ 3 전체 곡: 릿지 로지스틱, 학습 2017-01-02~10-03, 시간 간격(purge) 뒤 검증 2018-01-01~04-02의 ROC-AUC. 테스트 집단은 쓰지 않음."),
-        tags$li("소리 지도: Essentia 음향 특징 830개 표준화 PCA. 두 축은 전체 주성분 중 선택한 PC 점수이며, 점 하나는 한 곡입니다."))))
+                      100 * D1$audio_counts$matched / D1$audio_counts$chart_tracks)))))
   )
 }
 
