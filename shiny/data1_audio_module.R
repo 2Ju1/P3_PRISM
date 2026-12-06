@@ -356,6 +356,23 @@ insight_server <- function(input, output) {
     audio_note(sprintf("Strongest association under these settings: %s · ratio %.2f (95%% CI %.2f–%.2f, q=%.3f).",
       lookup[[sig$feature]], sig$or, sig$low, sig$high, sig$q))
   })
+  output$di_expansion_metric <- shiny::renderUI({
+    shiny::req(input$di_stage)
+    x <- expansion_forest()
+    x <- x[x$stage == input$di_stage & x$feature == "z_lowlevel_spectral_centroid_mean", ]
+    if (!nrow(x) || !is.finite(x$or[1])) return(NULL)
+    ratio <- x$or[1]
+    count <- identical(input$di_outcome, "진입곡의 추가 국가 수")
+    significant <- is.finite(x$q[1]) && x$q[1] < .05
+    shiny::div(class = "d1-audio-result",
+      shiny::div(class = "d1-audio-result-label", "International diffusion · Spectral centroid"),
+      shiny::div(class = paste("d1-audio-result-value", if (!significant) "d1-audio-result-neutral" else if (ratio < 1) "d1-audio-result-negative" else "d1-audio-result-positive"),
+        sprintf("%+.0f%%", 100 * (ratio - 1))),
+      shiny::div(class = "d1-audio-result-unit", if (count) "Additional countries among entrants" else "Odds of entering a new country"),
+      shiny::div(class = "d1-audio-result-detail",
+        if (significant) sprintf("Per 1 SD increase · FDR q=%.3f", x$q[1])
+        else "Not statistically significant after FDR correction"))
+  })
   output$di_cv <- plotly::renderPlotly({
     cv_sample <- if (!is.null(input$di_cv_sample)) input$di_cv_sample else input$di_sample
     x <- if (identical(cv_sample, "첫 주 1개국 차트 곡")) audio$cv_single else audio$cv

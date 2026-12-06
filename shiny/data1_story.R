@@ -76,6 +76,16 @@ D1_CSS <- "
 .d1-block h3.d1-section { margin: 48px 0 22px; font-weight: 700; }
 .d1-block h3.d1-section:first-of-type { margin-top: 0; }
 .d1-block .d1-chart { margin: 20px 0 32px; min-width: 0; }
+.d1-audio-result-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 20px; align-items: center; }
+.d1-audio-result { padding: 12px 0; }
+.d1-audio-result-label { color: #666; font-size: 14px; line-height: 1.45; }
+.d1-audio-result-value { font-size: 34px; font-weight: 700; line-height: 1.2; margin: 16px 0; }
+.d1-audio-result-unit { color: #666; font-size: 14px; line-height: 1.45; }
+.d1-audio-result-detail { color: #687B70; font-size: 12px; line-height: 1.45; margin-top: 12px; }
+.d1-audio-result-positive { color: #B68C20; }
+.d1-audio-result-negative { color: #C47878; }
+.d1-audio-result-neutral { color: #166345; }
+@media (max-width: 900px) { .d1-audio-result-row { grid-template-columns: 1fr; gap: 0; } .d1-audio-result { padding: 0 0 24px; } }
 .d1-block .form-group { margin-bottom: 22px; }
 .d1-block .plotly.html-widget { max-width: 100%; }
 .d1-page p.d1-key { font-size: 19px; margin-top: 32px; color: #0A3D2A; }
@@ -178,12 +188,20 @@ data1_ui <- function() {
 
     d1_block("2. Which audio features are associated with popularity and international diffusion?",
     h3("① Audio Features and Global Popularity", class = "d1-section"),
-    div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
+    div(class = "d1-audio-result-row",
+      div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
+      div(class = "d1-audio-result",
+        div(class = "d1-audio-result-label", "Global popularity · Onset rate"),
+        div(class = "d1-audio-result-value d1-audio-result-positive", "+41%"),
+        div(class = "d1-audio-result-unit", "90-day Global chart streams"),
+        div(class = "d1-audio-result-detail", "Per 1 SD increase · FDR q=0.028"))),
     d1_note("Eleven representative audio features with 95% confidence intervals. A one-standard-deviation higher Onset rate was associated with approximately 41% higher 90-day Global chart streams (FDR q=0.028).", br(), "Onset rate measures how often new notes or rhythmic events begin."),
     div(class = "d1-chart", plotlyOutput("di_global_onset", height = "390px")),
     h3("② Audio Features and International Diffusion", class = "d1-section"),
     fluidRow(column(4, selectInput("di_sample", "Analysis sample", c("All songs" = "전체 곡", "Songs charting in only one country during the first week" = "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "Outcome", c("Number of additional countries among entrants" = "진입곡의 추가 국가 수", "Entry into a new country" = "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "Covariate adjustment", c("Background factors" = "배경 보정", "Including first-week chart behaviour" = "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
-    div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
+    div(class = "d1-audio-result-row",
+      div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")),
+      uiOutput("di_expansion_metric")), uiOutput("di_expansion_result"),
     d1_note("After adjusting for first-week chart behaviour, spectral brightness was negatively associated with the number of additional countries among songs that entered a new country chart.", br(), "No audio feature was significant for entry into a new country after FDR correction."),
     h3("③ What Helps Predict International Diffusion?", class = "d1-section"),
     selectInput("di_cv_sample", "Prediction sample", c("All songs" = "전체 곡", "Songs charting in only one country during the first week" = "첫 주 1개국 차트 곡"), selected = "전체 곡"),
