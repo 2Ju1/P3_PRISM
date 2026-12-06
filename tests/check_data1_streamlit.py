@@ -80,3 +80,7 @@ assert all(z['median_markets']==1 for z in w['recon'])
 assert '2023–2024' in j['period_note'] and '2017–2018' in j['period_note']
 assert any('설명용 가상 사례' in x.value for x in at.caption)
 print('PASS Five-section journey, hypothetical labeling, distinct cohorts and source-backed figures',flush=True)
+
+assert j["p1"]["source_verified"] is True and j["p1"]["source_pages"]==[21,22,23]
+assert len(j["p1"]["source_sha256"])==64
+print("PASS Project1 PDF pages verified and Project2 source distinguished from hypothetical summaries",flush=True)

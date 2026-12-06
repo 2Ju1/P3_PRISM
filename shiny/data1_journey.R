@@ -39,11 +39,11 @@ d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$a
 d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
  tagList(h2(j$main_question),p(j$main_ko),d1r_flow('Project 1 · Discovery','Project 2 · Exploration','Project 3 · Data Understanding','RQ → 관련성 → 예측','음향 특성 확장 → 연구 결과'),
  d1r_block('Research Background · 성공과 국가 간 확산',p('How is musical success made on Spotify?'),p('How does music spread across borders?'),p('두 질문을 연결하는 차트 지속성과 국가 간 확산의 관계에서 출발했습니다.')),
- d1r_block('Project 1 · What We Found',helpText('2023–2024 · 최초 진입 후 90일 · 사용자 제공 발표 자료의 요약'),
+ d1r_block('Project 1 · What We Found',helpText('2023–2024 · 최초 진입 후 90일 · Project 1 PDF 21–23쪽 · 원문 대조 완료'),
  fluidRow(column(3,div(class='d1r-stat',strong('분석 곡'),div(class='d1r-value',fmt_int(p1$n)))),column(3,div(class='d1r-stat',strong('활동일 중앙값'),div(class='d1r-value','8일'))),column(3,div(class='d1r-stat',strong('국가 수 중앙값'),div(class='d1r-value','1개국'))),column(3,div(class='d1r-stat',strong('Spearman ρ'),div(class='d1r-value','0.25')))),
  fluidRow(column(6,plotlyOutput('d1r_p1_distribution',height='340px')),column(6,plotlyOutput('d1r_p1_relation',height='340px'))),
  p('대부분은 오래 남거나 여러 국가에 진입하지 못했지만, 활동 기간이 길수록 많은 국가에 진입하는 경향을 관측했습니다.'),tags$details(tags$summary('자료 출처와 확인 범위'),p(p1$source))),
- d1r_block('Project 2 · What Was Missing',p('곡 단위 요약으로 발견한 관계를,초기 반응과 이후 확산의 시간 순서까지 살펴보는 질문으로 발전시켰습니다.'),tags$details(tags$summary('Project 2 공개 화면 확인 범위'),p(j$project2_source_note)),
+ d1r_block('Project 2 · What Was Missing',p('Project 2에서는 국가별 최초 진입과 다음 진입 경로를 탐색했습니다. 이제 초기 차트 반응이 이후 확산을 얼마나 설명하고 예측하는지 묻습니다.'),tags$details(tags$summary('Project 2 공개 화면 확인 범위'),p(j$project2_source_note)),
  tableOutput('d1r_example_table'),plotlyOutput('d1r_example_steps',height='320px'),
  helpText('설명용 가상 사례입니다. 두 곡 모두 90일 활동·총 5개국이지만, A는 첫날 5개국, B는 1개국에서 순차 진입합니다.'),
  p('같은 90일의 활동일과 국가 수만 비교하면 어느 현상이 먼저였는지 알기 어렵습니다.'),

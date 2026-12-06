@@ -1,9 +1,9 @@
-2026-12-06 18:57:42.951 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 18:57:42.956 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 18:57:42.957 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 18:57:43.027 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
-2026-12-06 18:57:43.028 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
-2026-12-06 18:57:43.151 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 19:05:30.796 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.807 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.810 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.934 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.936 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 19:05:31.322 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
 PASS Full integrated app initialized with PCA, Data 1, Data 2, AI
 PASS 데이터 이해 · Understanding the Data
 PASS Clear country filter
@@ -27,3 +27,4 @@ PASS Restored audio prediction filter
 PASS 연구의 발전 · Research Journey
 PASS Shared asset equality, calendar gap handling, all research sections and preserved explorer
 PASS Five-section journey, hypothetical labeling, distinct cohorts and source-backed figures
+PASS Project1 PDF pages verified and Project2 source distinguished from hypothetical summaries
