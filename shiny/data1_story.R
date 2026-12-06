@@ -275,7 +275,7 @@ data1_server <- function(input, output, session) {
     span <- function(v) { q <- stats::quantile(v, c(0.005, 0.995)); q + c(-1, 1) * 0.08 * diff(q) }
     rx <- span(a[[input$d1_ax_x]]); ry <- span(a[[input$d1_ax_y]])
     hidden <- sum(a[[input$d1_ax_x]] < rx[1] | a[[input$d1_ax_x]] > rx[2] | a[[input$d1_ax_y]] < ry[1] | a[[input$d1_ax_y]] > ry[2])
-    fig %>% layout(title = sprintf("소리 지도: 가까운 점일수록 소리가 비슷함 (n=%s곡)", fmt_int(nrow(a))), margin = list(t = 50, b = 100),
+    fig %>% layout(title = "소리 지도: 가까운 점일수록 소리가 비슷함", margin = list(t = 50, b = 100),
                    xaxis = list(title = input$d1_ax_x, zeroline = FALSE, range = rx),
                    yaxis = list(title = input$d1_ax_y, zeroline = FALSE, range = ry),
                    legend = list(orientation = "h", y = -0.2, x = 0),
