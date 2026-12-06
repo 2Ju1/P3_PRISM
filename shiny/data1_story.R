@@ -84,7 +84,7 @@ D1_CSS <- "
 .d1-page .well h2 { margin: 8px 0 0; }
 .d1-page .well h3 { margin: 8px 0; }
 .d1-page .gtitle { fill: #0A3D2A !important; font-weight: 700 !important; }
-.d1-page.d1-audio-page .gtitle { fill: #000 !important; }
+.d1-page.d1-audio-page .gtitle { fill: #000 !important; font-family: Arial, sans-serif !important; font-size: 17px !important; }
 .d1-page details { margin: 16px 0; }
 .d1-transition { display: flex; align-items: center; gap: 30px; margin: 68px 0 0; padding: 32px 38px; background: #F0F7F2; border-left: 4px solid #4C9270; border-radius: 8px; }
 .d1-transition h2 { margin: 0 0 10px; color: #0A3D2A; font-size: 26px; font-weight: 700; }
