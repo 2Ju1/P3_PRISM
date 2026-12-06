@@ -80,6 +80,10 @@ data1_ui<-function(){
    column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),helpText(c$evidence_notes[[2]]),p(c$findings[[2]]$text)))),
   d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),helpText(c$evidence_notes[[3]]),
    helpText(paste(sprintf('%s: 증가 %+.4f (95%% 구간 %+.4f~%+.4f)',c('첫날 조건','첫날+2–7일 확산'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
+  d1r_block('그래서 무엇을 알 수 있나?',
+   p(strong('차트에 오래 머문 것만으로는 멀리 퍼지는 곡이 되지 않았습니다.')),
+   p('처음 비교에서는 오래 머문 곡이 더 많은 나라로 갔지만, 첫날 재생 수·시작 나라·아티스트·음반사 같은 조건을 함께 고려하자 차이가 줄었고, 첫 주에 이미 퍼진 곡을 빼자 더 줄었습니다.'),
+   p('오래 머문 것은 여러 요인 중 하나일 뿐이고, 멀리 퍼지려면 다른 조건들이 함께 더해져야 했습니다.')),
   div(class='d1r-cohort',c$cohort_note),helpText(c$limits),d1r_findings_end())))
 }
 
