@@ -33,6 +33,7 @@ data1_ui<-function(){
  .d1r-route{padding:20px;background:#F4F8F5;border-radius:8px;min-height:170px}
  .d1r-value{color:#14633F;font-size:28px;font-weight:700}.d1r-page .nav-pills>li.active>a{background:#14633F}
  .d1r-page .nav-pills>li>a{color:#14633F}.d1r-page .nav-pills>li.active>a{color:white}
+ .d1r-result-kpi{min-height:170px}.d1r-result-kpi .d1r-value{font-size:23px;overflow-wrap:anywhere}
  .d1r-cohort{padding:18px 22px;background:#F4F8F5;border-left:3px solid #A9CDB8;margin:20px 0}
  @media(max-width:700px){.d1r-page{padding:18px 12px}.d1r-card{padding:18px}.d1r-route{min-height:0;margin-bottom:12px}}
  ')),h3('Data 1 · 초기 차트 반응과 이후 확산'),
@@ -61,9 +62,14 @@ data1_ui<-function(){
    tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.')))))),
  tabPanel('RQ1 · RQ2 · RQ3',value='analysis',div(class='d1r-cohort',c$cohort_note),data1_existing_ui()),
  tabPanel('연구 결과',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
-  lapply(c$findings,function(z)d1r_block(z$title,div(class='d1r-value',z$value),p(z$text))),
+  fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
+  fluidRow(
+   column(6,d1r_block(c$evidence_titles[[1]],plotlyOutput('d1r_result_models',height='350px'),helpText(c$evidence_notes[[1]]),p(c$findings[[1]]$text))),
+   column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),helpText(c$evidence_notes[[2]]),p(c$findings[[2]]$text)))),
+  d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),helpText(c$evidence_notes[[3]]),
+   helpText(paste(sprintf('%s: 증가 %+.4f (95%% 구간 %+.4f~%+.4f)',c('첫날 조건','첫날+2–7일 확산'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
   div(class='d1r-cohort',c$cohort_note),helpText(c$limits),p(c[["next"]])),
- tabPanel('지도·곡 비교',value='maps',d1r_block('비슷하게 시작한 두 곡의 국가 진입 경로',
+ tabPanel('비슷한 두 곡 비교',value='maps',d1r_block('비슷하게 시작한 두 곡의 국가 진입 경로',
   p('기존 전체 곡 분석에서 고른 사례입니다. 두 곡 모두 첫날 미국 한 시장의 160위 아래에서 시작했지만 이후 경로는 달랐습니다. 대표 표본이나 전파의 인과 증거가 아닙니다.'),
   selectInput('d1r_pair','두 곡 고르기',setNames(seq_len(nrow(D1$pairs)),D1$pairs$label)),
   sliderInput('d1r_map_day','첫 진입 후 경과일 · 첫날 = 0',min=0,max=89,value=89,step=1),
@@ -77,6 +83,26 @@ data1_ui<-function(){
 
 data1_server<-function(input,output,session){
  data1_existing_server(input,output,session)
+ output$d1r_result_models<-renderPlotly({
+  z<-W$models;d1_range(c('보정 전','첫날 조건 고려','아티스트 이력 추가','레이블 추가'),z$est,z$lo,z$hi,'%+.3f','','하루당 추가 국가 수')%>%
+   layout(margin=list(t=30,b=65,l=10,r=25),yaxis=list(automargin=TRUE),font=list(color='#26312B'))
+ })
+ output$d1r_result_quiet<-renderPlotly({
+  z<-rbind(W$models[4,c('est','lo','hi')],W$quiet_fit)
+  labels<-sprintf('%s<br>%s곡',c('전체','첫 주 확산 없음'),fmt_int(c(W$n_same,W$n_quiet)))
+  d1_range(labels,z$est,z$lo,z$hi,'%+.3f','','하루당 추가 국가 수')%>%
+   layout(margin=list(t=30,b=65,l=10,r=25),yaxis=list(automargin=TRUE),font=list(color='#26312B'))
+ })
+ output$d1r_result_auc<-renderPlotly({
+  labels<-c('첫날 조건','첫날 조건 + 2–7일 확산');y<-factor(labels,levels=rev(labels))
+  before<-W$auc$auc[c(2,4)];after<-W$auc$auc[c(3,5)]
+  hover<-sprintf('%s<br>증가 %+.4f<br>증가분 95%% 구간 %+.4f ~ %+.4f',labels,W$gain$diff,W$gain$lo,W$gain$hi)
+  p<-plot_ly()
+  for(i in 1:2)p<-add_segments(p,x=before[i],xend=after[i],y=y[i],yend=y[i],line=list(color='#A9CDB8',width=5),showlegend=FALSE,hoverinfo='skip')
+  p<-p%>%add_trace(x=before,y=y,type='scatter',mode='markers+text',name='체류일 추가 전',marker=list(color='#697A70',symbol='circle',size=12),text=sprintf('%.3f',before),textposition='bottom center',hovertext=hover,hoverinfo='text+x')%>%
+   add_trace(x=after,y=y,type='scatter',mode='markers+text',name='체류일 추가',marker=list(color='#14633F',symbol='diamond',size=13),text=sprintf('%.3f',after),textposition='top center',hovertext=hover,hoverinfo='text+x')
+  d1r_layout(p)%>%layout(margin=list(t=25,b=85,l=10,r=35),xaxis=list(title='ROC-AUC · 높을수록 순위 구분 능력이 좋음',range=c(min(before)-.02,max(after)+.025)),yaxis=list(automargin=TRUE))
+ })
  calendar<-reactive(d1r_calendar_subset(input$d1r_countries,input$d1r_dates))
  observeEvent(input$d1r_clear,updateSelectizeInput(session,'d1r_countries',selected=character()))
  observeEvent(input$d1r_reset,updateSelectizeInput(session,'d1r_countries',selected=c('us','gb','jp','vn')))

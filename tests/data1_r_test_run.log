@@ -24,4 +24,7 @@ PASS render d1w_auc
 PASS render d1r_map_spread 
 PASS render d1r_map_stay 
 PASS render d1r_pair_curve 
+PASS render d1r_result_models 
+PASS render d1r_result_quiet 
+PASS render d1r_result_auc 
 PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values

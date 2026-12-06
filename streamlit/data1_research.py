@@ -1,5 +1,6 @@
 """Research context around the team's existing first-week RQs. No model fitting."""
 import json
+from html import escape
 from pathlib import Path
 from datetime import date
 import numpy as np
@@ -11,16 +12,22 @@ from data1_story import render_data1 as render_existing_explorer
 
 ROOT = Path(__file__).resolve().parent / 'data1_research'
 GREEN, GOLD, LIGHT = '#14633F', '#E3A21A', '#A9CDB8'
-PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','지도·곡 비교·확장 탐색','전체 EDA 그림']
+PAGES = ['연구 개요','EDA','RQ1 · RQ2 · RQ3','연구 결과','비슷한 두 곡·확장 탐색','전체 EDA 그림']
 
 @st.cache_data
 def load_research():
     return {name: pd.read_csv(ROOT/f'{name}.csv.gz') for name in
             ['calendar','markets','rank_streams','early_bins','definitions','horizons','quality','normalization','longevity','initial_markets']}
 
-@st.cache_data
+@st.cache_data(max_entries=2)
+def _load_copy(fingerprints):
+    return tuple(json.loads((ROOT/name).read_text()) for name,_ in fingerprints)
+
+
 def load_copy():
-    return tuple(json.loads((ROOT/name).read_text()) for name in ['content.json','metadata.json','firstweek.json'])
+    # Asset edits must invalidate cached copy in an already running app.
+    names=['content.json','metadata.json','firstweek.json']
+    return _load_copy(tuple((name,(ROOT/name).stat().st_mtime_ns) for name in names))
 
 def finish(fig, title='', y=''):
     fig.update_layout(title=title, height=420, paper_bgcolor='white', plot_bgcolor='white',
@@ -136,7 +143,7 @@ def render_firstweek(c,w):
     choice=st.radio('연구 질문',c['rq_labels'],key='d1r_rq')
     if choice==c['rq_labels'][0]:
         g=pd.DataFrame(w['groups']);st.plotly_chart(columns(g.group,g['mean'],'8–90일 새 국가 수','평균 국가 수'),width='stretch')
-        z=pd.DataFrame(w['models']);labels=['보정 전','+ 첫날 재생 수·시작 나라','+ 아티스트 직전 곡 수','+ 레이블']
+        z=pd.DataFrame(w['models']);labels=['보정 전','첫날 조건 고려','아티스트 이력 추가','레이블 추가']
         st.plotly_chart(ranges(labels,z.est.to_numpy(),z.lo.to_numpy(),z.hi.to_numpy(),'하루 더 머물 때의 차이','추가 국가 수 차이'),width='stretch')
         st.caption(f"그룹 비교 {w['n']:,}곡 · 모형의 동일 조정 표본 {w['n_same']:,}곡. 점은 관계 추정치, 선은 95% 구간.")
     elif choice==c['rq_labels'][1]:
@@ -151,6 +158,55 @@ def render_firstweek(c,w):
         st.caption(f"신곡 {w['n_auc']:,}곡 · 아티스트 분리 5겹 교차검증 · 구간은 아티스트 부트스트랩 1,000회. ROC-AUC는 정답률이 아닌 순위 구분 능력입니다. 시간순 검증 결과와 직접 비교하지 않습니다.")
     st.success(c['findings'][c['rq_labels'].index(choice)]['text'])
 
+def results_figures(w):
+    """Same saved estimates in both apps; no fit and no synthetic interval."""
+    z=pd.DataFrame(w['models'])
+    models=ranges(['보정 전','첫날 조건 고려','아티스트 이력 추가','레이블 추가'],
+                  z.est.to_numpy(),z.lo.to_numpy(),z.hi.to_numpy(),'','하루당 추가 국가 수')
+    q=pd.DataFrame([w['models'][-1],w['quiet_fit'][0]])
+    quiet=ranges([f"전체<br>{w['n_same']:,}곡",f"첫 주 확산 없음<br>{w['n_quiet']:,}곡"],
+                 q.est.to_numpy(),q.lo.to_numpy(),q.hi.to_numpy(),'','하루당 추가 국가 수')
+    for fig,data in [(models,z),(quiet,q)]:
+        fig.update_traces(mode='markers+text',text=[f'{v:+.3f}' for v in data.est],textposition='top center',showlegend=False)
+        fig.update_xaxes(range=[min(0,float(data.lo.min()))-.008,float(data.hi.max())+.008])
+        fig.update_layout(height=350,margin=dict(t=30,b=65,l=10,r=25))
+        fig.update_yaxes(automargin=True)
+    labels=['첫날 조건','첫날 조건 + 2–7일 확산']
+    before=[w['auc'][i]['auc'] for i in [1,3]]
+    after=[w['auc'][i]['auc'] for i in [2,4]]
+    auc=go.Figure()
+    for label,a,b in zip(labels,before,after):
+        auc.add_trace(go.Scatter(x=[a,b],y=[label,label],mode='lines',line=dict(color=LIGHT,width=5),showlegend=False,hoverinfo='skip'))
+    hover=[f"{label}<br>증가 {g['diff']:+.4f}<br>증가분 95% 구간 {g['lo']:+.4f} ~ {g['hi']:+.4f}" for label,g in zip(labels,w['gain'])]
+    auc.add_trace(go.Scatter(x=before,y=labels,mode='markers+text',name='체류일 추가 전',marker=dict(color='#697A70',symbol='circle',size=12),
+                            text=[f'{v:.3f}' for v in before],textposition='bottom center',hovertext=hover,hoverinfo='text+x'))
+    auc.add_trace(go.Scatter(x=after,y=labels,mode='markers+text',name='체류일 추가',marker=dict(color=GREEN,symbol='diamond',size=13),
+                            text=[f'{v:.3f}' for v in after],textposition='top center',hovertext=hover,hoverinfo='text+x'))
+    finish(auc,'');auc.update_layout(height=310,margin=dict(t=25,b=85,l=10,r=35))
+    auc.update_xaxes(title='ROC-AUC · 높을수록 순위 구분 능력이 좋음',range=[min(before)-.02,max(after)+.025])
+    auc.update_yaxes(autorange='reversed',automargin=True)
+    return {'models':models,'quiet':quiet,'auc':auc}
+
+
+def render_results(c,w):
+    st.subheader('데이터를 살펴본 뒤 무엇을 확인했을까?')
+    for col,item in zip(st.columns(3),c['findings']):
+        with col.container(border=True):
+            st.markdown('**'+item['title']+'**');st.markdown(f"<p style='font-size:18px;font-weight:700;line-height:1.5'>{escape(item['value'])}</p>",unsafe_allow_html=True)
+    figs=results_figures(w)
+    left,right=st.columns(2)
+    for col,i,key in [(left,0,'models'),(right,1,'quiet')]:
+        with col.container(border=True):
+            st.markdown('#### '+c['evidence_titles'][i]);st.plotly_chart(figs[key],width='stretch',key='d1r_result_'+key)
+            st.caption(c['evidence_notes'][i]);st.write(c['findings'][i]['text'])
+    with st.container(border=True):
+        st.markdown('#### '+c['evidence_titles'][2]);st.plotly_chart(figs['auc'],width='stretch',key='d1r_result_auc')
+        st.caption(c['evidence_notes'][2])
+        st.caption(' / '.join(f"{label}: 증가 {g['diff']:+.4f} (95% 구간 {g['lo']:+.4f}~{g['hi']:+.4f})" for label,g in zip(['첫날 조건','첫날+2–7일 확산'],w['gain'])))
+        st.write(c['findings'][2]['text'])
+    st.caption(c['cohort_note']);st.warning(c['limits']);st.info(c['next'])
+
+
 def render_data1(lang,ko):
     c,m,w=load_copy()
     st.markdown('### Data 1 · 초기 차트 반응과 이후 확산')
@@ -158,13 +214,9 @@ def render_data1(lang,ko):
     if page==PAGES[0]:render_overview(c,m)
     elif page==PAGES[1]:render_eda(c,lambda country:ko(str(country).upper()))
     elif page==PAGES[2]:render_firstweek(c,w)
-    elif page==PAGES[3]:
-        st.subheader('데이터를 살펴본 뒤 무엇을 확인했을까?')
-        for item in c['findings']:
-            with st.container(border=True):st.markdown('#### '+item['title']);st.markdown('### '+item['value']);st.write(item['text'])
-        st.caption(c['cohort_note']);st.warning(c['limits']);st.info(c['next'])
+    elif page==PAGES[3]:render_results(c,w)
     elif page==PAGES[4]:
-        st.caption('기존 Streamlit의 곡 비교·지도·전체 곡 관계·음향 탐색을 보존한 영역입니다. 여기의 전체 곡 RQ2·RQ3은 위 신곡 첫 주 분석 RQ2·RQ3과 다른 질문입니다.')
+        st.caption('비슷한 두 곡의 국가 지도만 남겼습니다. 국가 간 경로·이주·언어 지도는 Data 2에서 확인합니다. 아래 전체 곡·음향 보조 분석의 질문과 표본은 신곡 RQ1~3과 구분합니다.')
         render_existing_explorer(lang,ko)
     else:
         cat=pd.read_csv(ROOT/'figures.csv');section=st.selectbox('분석 묶음',cat.section.unique(),key='d1r_catalog_section')

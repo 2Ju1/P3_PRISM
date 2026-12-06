@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'streamlit'))
 import pandas as pd
 from streamlit.testing.v1 import AppTest
-from data1_research import calendar_subset, load_research, calendar_figure
+from data1_research import calendar_subset, load_research, calendar_figure, results_figures, load_copy
 from datetime import date
 for p in (ROOT/'shiny/data1_research').rglob('*'):
  if p.is_file():assert p.read_bytes()==(ROOT/'streamlit/data1_research'/p.relative_to(ROOT/'shiny/data1_research')).read_bytes(),p.name
@@ -31,7 +31,17 @@ for label in at.radio(key='d1r_rq').options:
  at.radio(key='d1r_rq').set_value(label).run();check(label)
 page('연구 결과')
 assert any('+0.054' in x.value for x in at.markdown)
-page('지도·곡 비교·확장 탐색')
+assert len(at.tabs[1].get('plotly_chart'))==3
+_,_,w=load_copy();figs=results_figures(w)
+assert list(figs['models'].data[0].x)==[x['est'] for x in w['models']]
+assert list(figs['quiet'].data[0].x)==[w['models'][-1]['est'],w['quiet_fit'][0]['est']]
+assert list(figs['auc'].data[-1].x)==[w['auc'][i]['auc'] for i in [2,4]]
+assert all(abs((w['auc'][b]['auc']-w['auc'][a]['auc'])-g['diff'])<1e-14 for a,b,g in zip([1,3],[2,4],w['gain']))
+page('비슷한 두 곡·확장 탐색')
+assert not any(x.key=='d1_bridge_song' for x in at.selectbox)
+geo_figs=[json.loads(e.proto.spec) for e in at.tabs[1].get('plotly_chart') if 'scattergeo' in e.proto.spec]
+assert len(geo_figs)==2
+assert not any(t.get('mode')=='lines' for f in geo_figs for t in f['data'] if t.get('type')=='scattergeo')
 page('전체 EDA 그림')
 catalog=pd.read_csv(ROOT/'streamlit/data1_research/figures.csv')
 assert len(catalog)==90 and all((ROOT/'streamlit/data1_research/figures'/f'{i}.png').exists() for i in catalog.id)

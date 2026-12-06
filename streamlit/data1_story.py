@@ -301,44 +301,7 @@ def render_data1(lang, ko):
         st.caption("같은 아티스트의 곡이 배우는 쪽과 확인하는 쪽에 함께 들어가지 않도록 나눠 다섯 번 확인한 평균입니다.")
     st.markdown("- **첫 주 반응**을 더하면 두 그림 모두 맞히는 비율이 올라갑니다.\n"
                 "- **소리**를 더하면 오르지 않고, 소리 특징을 모두 넣으면 오히려 떨어집니다. 쓸모없는 정보가 많아 헷갈리기 때문입니다.")
-    bridge("퍼질 곡을 알려준 것은 소리가 아니라, 첫 주에 실제로 어느 나라에서 들렸는지였습니다. 그럼 곡은 어느 나라로 건너갈까요?")
-
-    # ⑥ Data 2로
-    st.divider()
-    st.markdown("#### ⑥ 곡은 어느 나라로 건너갔을까? → Data 2로")
-    st.caption("한 나라에서 시작해 몇 주에 걸쳐 퍼진 곡을 고르면, 출발 나라에서 새로 들어간 나라로 선을 긋습니다. 선 색은 Data 2와 같습니다: 주황 = 출발 나라와 같은 말, 파랑 = 다른 말.")
-    ids = meta["bridge_ids"]
-    a, b = st.columns([2, 1])
-    sid = a.selectbox("곡 고르기", ids, key="d1_bridge_song",
-                      format_func=lambda i: f"{by_id.loc[i, 'title']} · {by_id.loc[i, 'artist']} ({ko(by_id.loc[i, 'first_country'])}에서 시작)")
-    e = d["entries"].loc[d["entries"]["song_id"].eq(sid)]
-    origin = e.loc[e["lag_day"].eq(0), "country"].iloc[0]
-    later = e.loc[e["lag_day"].gt(0)].sort_values("lag_day").copy()
-    pr2 = lang["pairs"].loc[lang["pairs"]["source_market"].eq(origin)].set_index("target_market")
-    later["shared"] = later["country"].map(pr2["shared_official_language"]).fillna(0).astype(int)
-    later["migration"] = later["country"].map(pr2["migration_flow_estimate"])
-    others = [m for m in meta["markets59"] if m != origin]
-    base = pr2["shared_official_language"].reindex(others).mean()
-    b.metric(f"새로 들어간 {len(later)}곳 중 같은 말을 쓰는 나라 (출발: {ko(origin)})",
-             f"{int(later['shared'].sum())}곳 ({pct(later['shared'].mean())})", help=f"비교: 59개 나라 전체에서 같은 말을 쓰는 나라는 {pct(base)}")
-    b.caption(f"비교: 59개 나라 전체에서 같은 말을 쓰는 나라는 {pct(base)}")
-    fig = go.Figure()
-    shown = set()
-    for row in later.itertuples():
-        mig = "자료 없음" if pd.isna(row.migration) else f"{row.migration:,.0f}명"
-        fig.add_trace(go.Scattergeo(locations=[iso.get(origin), iso.get(row.country)], locationmode="ISO-3", mode="lines",
-                                    line=dict(width=1.8, color=LANG_COLORS[row.shared]), opacity=0.7, name=LANG_NAMES[row.shared],
-                                    showlegend=row.shared not in shown,
-                                    hovertemplate=f"{ko(origin)} → {ko(row.country)}<br>{row.lag_day}일째에 처음 오름<br>{LANG_NAMES[row.shared]}"
-                                                  f"<br>두 나라 사이 이주한 사람(추정, 연평균): {mig}<extra></extra>"))
-        shown.add(row.shared)
-    fig.add_trace(go.Scattergeo(locations=[iso.get(origin)], locationmode="ISO-3", mode="markers", marker=dict(size=15, color="#222", symbol="star"),
-                                text=[f"{ko(origin)} · 첫날"], hoverinfo="text", showlegend=False))
-    fig.update_layout(title=f"{by_id.loc[sid, 'title']} · {by_id.loc[sid, 'artist']}: {ko(origin)}에서 출발해 90일 안에 새로 들어간 나라 {len(later)}곳 (n=1곡)",
-                      height=460, margin=dict(l=0, r=0, t=45, b=0), geo=GEO_LAYOUT, legend=dict(orientation="h", y=-0.02, x=0))
-    st.plotly_chart(fig, width="stretch")
-    st.caption("선은 단순하게 출발 나라에서 그었습니다. 실제로는 중간에 들른 나라를 거쳐 건너갔을 수도 있습니다. 전 세계 동시 발매곡은 시차 때문에 한 나라에서 먼저 시작한 것처럼 보여 목록에서 뺐습니다.")
-    st.success("➜ **Data 2:** 곡 하나로는 우연일 수 있습니다. 모든 곡과 모든 나라쌍으로 넓혀, 노래가 사람이 많이 오가는 길과 같은 말을 쓰는 길로 더 많이 건너갔는지 Data 2 탭에서 따져 봅니다.")
+    bridge("퍼질 곡을 알려준 것은 소리가 아니라, 첫 주에 실제로 어느 나라에서 들렸는지였습니다. 국가 사이의 이주·언어와 확산 경로는 Data 2에서 이어서 살펴봅니다.")
 
     st.divider()
     with st.expander("자료와 한계"):

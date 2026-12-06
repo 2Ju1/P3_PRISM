@@ -19,7 +19,7 @@ stopifnot(nrow(x)==1460L,setequal(x$country,c('us','gb')))
 x<-d1r_calendar_subset('vn',as.Date(c('2017-01-01','2017-01-10')))
 stopifnot(nrow(x)==10L,!any(x$chart_observed))
 html<-htmltools::renderTags(data1_ui())$html
-for(s in c('연구 개요','EDA','RQ1','연구 결과','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days'))stopifnot(grepl(s,html,fixed=TRUE))
+for(s in c('연구 개요','EDA','RQ1','연구 결과','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days','d1r_result_models','d1r_result_quiet','d1r_result_auc','비슷한 두 곡 비교'))stopifnot(grepl(s,html,fixed=TRUE))
 ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
 stopifnot(!anyDuplicated(ids))
 stopifnot(nrow(D1R_FIGURES)==90L,all(file.exists(file.path('data1_research/figures',paste0(D1R_FIGURES$id,'.png')))))
@@ -30,9 +30,17 @@ testServer(data1_server,{
  session$setInputs(d1r_countries=c('us','gb'),d1r_dates=as.Date(c('2017-01-01','2018-12-31')),
   d1r_market=c('us','jp'),d1r_metric='mean_streams',d1r_initial='1',d1r_pair='1',d1r_map_day=89)
  stopifnot(nrow(calendar())==1460L,nrow(early())>0)
- for(id in c('d1r_calendar','d1r_market_plot','d1r_pop_days','d1r_pop_markets','d1r_longevity','d1w_models','d1w_auc','d1r_map_spread','d1r_map_stay','d1r_pair_curve')){
+ for(id in c('d1r_calendar','d1r_market_plot','d1r_pop_days','d1r_pop_markets','d1r_longevity','d1w_models','d1w_auc','d1r_map_spread','d1r_map_stay','d1r_pair_curve','d1r_result_models','d1r_result_quiet','d1r_result_auc')){
    z<-output[[id]];stopifnot(nchar(z)>100);cat('PASS render',id,'\n')
  }
+ result<-jsonlite::fromJSON(output$d1r_result_models,simplifyVector=FALSE)
+ stopifnot(all(abs(unlist(result$x$data[[1]]$x)-W$models$est)<1e-14))
+ result<-jsonlite::fromJSON(output$d1r_result_quiet,simplifyVector=FALSE)
+ stopifnot(all(abs(unlist(result$x$data[[1]]$x)-c(W$models$est[4],W$quiet_fit$est))<1e-14))
+ result<-jsonlite::fromJSON(output$d1r_result_auc,simplifyVector=FALSE)
+ added<-Filter(function(x)identical(x$name,'체류일 추가'),result$x$data)
+ stopifnot(length(added)==1,all(abs(unlist(added[[1]]$x)-W$auc$auc[c(3,5)])<1e-14))
+ stopifnot(all(abs(W$gain$diff-(W$auc$auc[c(3,5)]-W$auc$auc[c(2,4)]))<1e-14))
  widget<-jsonlite::fromJSON(output$d1r_calendar,simplifyVector=FALSE)
  stopifnot(identical(widget$x$layout$xaxis$type,'date'))
  session$setInputs(d1r_countries=character())
