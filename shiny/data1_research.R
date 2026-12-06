@@ -37,24 +37,24 @@ source('data1_journey.R',local=TRUE,encoding='UTF-8')
 data1_ui<-function(){
  c<-D1R_COPY;m<-D1R_META
  div(class='d1r-page',tags$style(HTML('
- .d1r-page{max-width:1120px;margin:0 auto;padding:32px 0 70px;color:#26312B}
- .d1r-page #d1r_page{margin:26px 0;display:flex;flex-wrap:wrap;gap:6px}.d1r-page #d1r_page>li{float:none;flex:1 1 175px}.d1r-page #d1r_page>li>a{height:100%;line-height:1.5}
+ .d1r-page{max-width:1080px;margin:0 auto;padding:32px 0 70px;color:#26312B}
+ .d1r-page #d1r_page{margin:26px 0}.d1r-page #d1r_page>li>a{padding:10px 15px}
  .d1r-page .d1r-flow{display:flex;flex-wrap:wrap;gap:12px;margin:22px 0}
- .d1r-page .d1r-step{flex:1;min-width:145px;padding:16px 18px;background:#F0F7F2;border-left:3px solid #14633F;border-radius:4px}
+ .d1r-page .d1r-step{flex:1;min-width:145px;padding:16px 18px;background:#F4F8F5;border-radius:8px}
  .d1r-page .d1r-next{margin:22px 0;padding:18px 22px;background:#F4F8F5;color:#14633F}
  .d1r-page .d1r-days{display:flex;flex-wrap:wrap;gap:8px}.d1r-page .d1r-day{padding:14px;border-radius:4px;background:#EDF0ED}.d1r-page .d1r-day.on{background:#14633F;color:white}
- .d1r-page .d1r-stat{padding:18px 0}.d1r-page table{width:100%}
- .d1r-page .d1r-card{padding:26px 0;margin:24px 0;border-top:1px solid #E5EAE7;background:#fff}
+ .d1r-page .d1r-stat{padding:22px 18px;margin:18px 0;border:1px solid #E5EAE7;border-radius:8px;background:#fff}.d1r-page table{width:100%}
+ .d1r-page .d1r-card{padding:26px 28px;margin:24px 0;border:1px solid #E5EAE7;border-radius:8px;background:#fff}
  .d1r-page .d1r-card h3{font-size:23px;margin-top:0}.d1r-page .d1r-card .help-block{margin:14px 0;color:#52685b}
  .d1r-page .d1r-value{color:#14633F;font-size:28px;font-weight:700}
  .d1r-page .nav-pills>li>a{color:#14633F}.d1r-page .nav-pills>li.active>a{background:#14633F;color:white}
  .d1r-page .d1r-result-kpi{min-height:170px}.d1r-page .d1r-result-kpi .d1r-value{font-size:23px;overflow-wrap:anywhere}
  .d1r-page .d1r-cohort{padding:18px 22px;background:#F4F8F5;border-left:3px solid #A9CDB8;margin:20px 0}
- @media(max-width:700px){.d1r-page{padding:18px 12px}.d1r-page .d1r-card{padding:18px 0}.d1r-page #d1r_page>li{flex-basis:45%}}
+ @media(max-width:700px){.d1r-page{padding:18px 12px}.d1r-page .d1r-card{padding:18px}.d1r-page .d1r-stat{margin:8px 0}}
  ')),h3('Data 1 · 초기 차트 반응과 이후 확산'),
  tabsetPanel(id='d1r_page',type='pills',
- tabPanel('연구의 발전 · Research Journey',value='overview',d1r_journey_ui()),
- tabPanel('데이터 이해 · Understanding the Data',value='eda',tabsetPanel(id='d1r_eda',
+ tabPanel('연구 개요',value='overview',d1r_journey_ui()),
+ tabPanel('EDA',value='eda',tabsetPanel(id='d1r_eda',
   tabPanel('데이터 관측',d1r_block('시장별로 정말 같은 차트를 관측했을까?',d1r_eda_intro(1),d1r_coverage_demo(),
    fluidRow(column(7,selectizeInput('d1r_countries','표시할 시장 · 최대 8개',d1r_choices,c('us','gb','jp','vn'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button')))),column(5,dateRangeInput('d1r_dates','관측 기간',start='2017-01-01',end='2018-12-31',min='2017-01-01',max='2018-12-31'))),
    actionButton('d1r_clear','전체 해제'),actionButton('d1r_reset','기본 4개 복원'),textOutput('d1r_calendar_meta'),uiOutput('d1r_calendar_ui'),
@@ -71,9 +71,9 @@ data1_ui<-function(){
    tableOutput('d1r_recon_table'),plotlyOutput('d1w_recon',height='350px'),helpText(D1R_J$eda[[4]]$finding),
    plotlyOutput('d1r_longevity',height='420px'),helpText('동일 90일 EDA 표본 34,008곡. 총 시장은 첫 진입부터 90일까지, 추가 시장은 첫 7일 뒤 처음 진입한 시장입니다. 기간·정의가 다르며 인과효과가 아닙니다.'),
    tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.'))),d1r_pair_ui(),d1r_next(D1R_J$eda[[4]][["next"]]),div(class='d1r-cohort',c$pair_transition)))),
- tabPanel('초기 지속성과 미래 확산 · Early Persistence & Future Spread',value='analysis',div(class='d1r-cohort',c$cohort_note),d1r_rq_ui()),
- tabPanel('음향 특성 · Beyond Chart Behavior',value='audio',d1r_audio_ui()),
- tabPanel('연구 결과 · Research Findings',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
+ tabPanel('RQ1 · RQ2 · RQ3',value='analysis',div(class='d1r-cohort',c$cohort_note),d1r_rq_ui()),
+ tabPanel('음향 특성',value='audio',d1r_audio_ui()),
+ tabPanel('연구 결과',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
   fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
   fluidRow(
    column(6,d1r_block(c$evidence_titles[[1]],plotlyOutput('d1r_result_models',height='350px'),helpText(c$evidence_notes[[1]]),p(c$findings[[1]]$text))),
