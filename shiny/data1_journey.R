@@ -57,9 +57,15 @@ d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
 }
 d1r_audio_finding_ui<-function(){x<-audio$cv
  d1r_block('Finding 4 · Beyond Chart Behavior',
- p(sprintf('음향 매칭 %s곡 · 첫 주 반응 모형 AUC %.3f → 대표 음향 추가 %.3f → 전체 음향 PCA 추가 %.3f',fmt_int(nrow(audio$songs)),x$roc_auc[2],x$roc_auc[3],x$roc_auc[4])),
- p('이 매칭 집단에서는 음향 정보를 더했을 때 ROC-AUC 개선이 관측되지 않았습니다. 개별 특성과의 관련성이 예측 성능 향상을 뜻하지는 않습니다.'),
- helpText('기존 음향 분석 저장 결과의 요약입니다. 신곡 RQ와 별도 표본이며 점수를 직접 비교하지 않습니다. 기존 음향 그래프·필터는 Beyond Chart Behavior에서 확인합니다.'))
+ p(strong(sprintf('음향 매칭 %s곡 · PCA 입력 변수 830개 → 주성분 108개(분산 90%% 보존)',fmt_int(nrow(audio$songs))))),
+ p('PCA 공간에서 확산곡과 미확산곡은 뚜렷하게 구분되지 않았습니다.'),
+ p(strong('소리 시작 빈도 · Global 스트리밍 약 41% 증가')),
+ p('소리 시작 빈도가 1표준편차 높을 때 글로벌 스트리밍 성과가 높았으며, 다중검정 보정 이후에도 유의미한 양의 관계를 보였습니다(FDR q=0.028).'),
+ p(strong('소리의 밝기 · 추가 진입 국가 수 약 28% 감소')),
+ p('첫 주 차트 반응을 보정한 결과, 새로운 국가에 진입한 곡 중 소리의 밝기가 높을수록 추가 진입 국가 수가 적었습니다.'),
+ p(strong(sprintf('예측 성능(ROC-AUC) · 첫 주 반응 %.3f → 대표 음향 추가 %.3f → 전체 음향 PCA 추가 %.3f',x$roc_auc[2],x$roc_auc[3],x$roc_auc[4]))),
+ p('일부 음향 특성에서 유의미한 관계가 나타났지만, 음향 정보를 추가하더라도 새로운 국가 진입에 대한 예측 성능은 개선되지 않았습니다.'),
+ p('음악을 구성하는 핵심 요소가 반드시 음악의 인기와 국가 간 확산을 설명하는 핵심 요소는 아니었습니다.'))
 }
 d1r_findings_end<-function()tagList(
  tags$details(tags$summary('분석 요약 자세히 보기'),d1r_legacy_parts()$summary,helpText('위 수치는 서로 다른 집단의 조건부 관련성을 비교한 것입니다. 원인이나 인과적 매개 비율로 해석하지 않습니다.')),
