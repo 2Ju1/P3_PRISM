@@ -1534,8 +1534,9 @@ server <- function(input, output, session) {
       ifelse(
         team_members == "Moona Cho",
         paste(
-          "In Data 1, AI helped me move quickly, and its first results looked convincing on the day. We asked whether the underdogs, songs in the bottom 25% of streams, were more likely to reach other countries, and the first result showed a 2.4 times higher chance. I was ready to use it, but after studying the dataset more closely, the number did not make sense. When I looked into it, I found that AI had not controlled for confounding variables, so the comparison was not fair.",
+          "In Data 1, AI helped me move quickly, and its first results looked convincing on the day. We asked whether the underdogs, songs in the bottom 25% of streams, were more likely to reach other countries, and the first result showed a 2.4 times higher share. I was ready to use it, but something felt wrong: songs with few streams were reaching other countries 2.4 times more often. I first suspected that the group was simply small, and then realised that AI had not controlled for confounding variables, so the comparison was not fair. That made me decide that we needed to control for them.",
           "This showed me that leaving the analysis to AI and accepting what looks good at the time is risky. AI is not always right, so an impressive result needs to be checked against the data and what we learned in class. In the final Data 1, we compared songs after controlling for first-day streams, first market, artist history, and label, and we reported the result as a limited association.",
+          "I also noticed that AI often used vague expressions, such as songs that were \"already big\", and I asked what they meant. I learned that turning such expressions into plain wording that other people can understand is an important part of the work.",
           sep = "\n\n"
         ),
         ifelse(
