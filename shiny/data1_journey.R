@@ -20,8 +20,7 @@ d1r_legacy_parts<-function(){
 }
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
  h2('Beyond Popularity: Does the Music Itself Matter?'),p('차트 반응뿐 아니라 음악 자체의 특성도 국가 간 확산에 관한 정보를 제공할까요?'),
- div(class='d1r-cohort',sprintf('음향 매칭 %s곡의 별도 분석입니다. 신곡 RQ %s곡과 표본·검증 방식이 달라 점수를 직접 비교하지 않습니다. 기존 음향 분석·필터·시각화를 그대로 표시합니다.',fmt_int(nrow(audio$songs)),fmt_int(W$n_same))),
- div(class='d1-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
+ div(class='d1-page d1-audio-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
 d1r_design_ui<-function()d1r_block('Research Design · 초기 반응과 이후 성과의 분리',
  d1r_flow('Day 1–7 · 초기 정보','X · 최초 시장에서 등장한 일수 (1–7일)','Day 8–90 · 이후 성과','Y1 · 처음 진입한 신규 국가 수 / Y2 · 신규 진입 여부'),
  p(D1R_J$cohort_definition),helpText('첫 주 체류일은 전체 국가 활동일도, 최장 연속 활동일도 아닙니다. 최초 시장의 첫 7일 중 실제 등장한 날짜 수입니다.'),

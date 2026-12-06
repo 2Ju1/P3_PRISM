@@ -84,6 +84,7 @@ D1_CSS <- "
 .d1-page .well h2 { margin: 8px 0 0; }
 .d1-page .well h3 { margin: 8px 0; }
 .d1-page .gtitle { fill: #0A3D2A !important; font-weight: 700 !important; }
+.d1-page.d1-audio-page .gtitle { fill: #000 !important; }
 .d1-page details { margin: 16px 0; }
 .d1-transition { display: flex; align-items: center; gap: 30px; margin: 68px 0 0; padding: 32px 38px; background: #F0F7F2; border-left: 4px solid #4C9270; border-radius: 8px; }
 .d1-transition h2 { margin: 0 0 10px; color: #0A3D2A; font-size: 26px; font-weight: 700; }
@@ -164,15 +165,13 @@ data1_ui <- function() {
     selectInput("di_pc", "범주별 기여를 볼 주성분", choices = audio_pc, selected = "PC1"),
     div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
     d1_note("주파수의 대역을 나눠 측정해 주파수 관련 변수가 많습니다.", br(),
-            "진한 막대가 연한 막대보다 상대적으로 길면 해당 PC에서 변수 개수 대비 기여가 큰 것으로 해석할 수 있습니다.", br(),
-            "인기나 확산에 대한 영향은 아닙니다."),
+            "진한 막대가 연한 막대보다 상대적으로 길면 해당 PC에서 변수 개수 대비 기여가 큰 것으로 해석할 수 있습니다."),
     h3("② 확산곡과 미확산곡 비교", class = "d1-section"),
     fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
              column(4, selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2")),
              column(4, checkboxInput("d1_audio_single", "첫 주 1개국 출발 곡", FALSE))),
     div(class = "d1-chart", plotlyOutput("d1_sound_map", height = "500px")),
-    d1_note(sprintf("기본 두 축은 소리 차이의 %.0f%%를 담습니다. '퍼진 곡'은 8–90일 사이 새 나라에 한 곳 이상 진입한 곡입니다.",
-                     100 * D1$variance$cumulative[2])),
+    d1_note("'퍼진 곡'은 8–90일 사이 새 나라에 한 곳 이상 진입한 곡입니다."),
     d1_key("전체 음향 패턴에서는 확산곡의 뚜렷한 공통점을 발견하지 못했습니다."),
     d1_note("이제 개별 음향 특성을 살펴봅니다.")),
 
@@ -183,13 +182,10 @@ data1_ui <- function() {
     div(class = "d1-chart", plotlyOutput("di_global_onset", height = "390px")),
     h3("② 음향 특성과 국가 간 확산의 관계", class = "d1-section"),
     fluidRow(column(4, selectInput("di_sample", "분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "결과", c("진입곡의 추가 국가 수", "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "보정 수준", c("배경 보정", "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
-    uiOutput("di_expansion_n"), div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
+    div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
     d1_note("전체 곡에서 첫 주 반응을 고려하면 소리의 밝기(고음 성분의 상대적 강도)는 진입곡의 추가 국가 수와 음의 관계를 보였습니다.", br(), "새 국가 진입 여부에서는 FDR 보정 후 유의한 음향 변수가 없었습니다."),
     h3("③ 무엇을 알면 확산될 곡을 예측할 수 있을까?", class = "d1-section"),
-    h5("전체 차트 데이터"),
     div(class = "d1-chart", plotlyOutput("d1_score_big", height = "350px")),
-    d1_muted(sprintf("2017년 1–10월 곡 %s곡으로 학습하고, 2018년 1–3월 곡 %s곡으로 ROC-AUC를 확인했습니다.",
-                     fmt_int(D1$split$n[D1$split$role == "train"]), fmt_int(D1$split$n[D1$split$role == "validation"]))),
     selectInput("di_cv_sample", "예측 분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"), selected = "전체 곡"),
     div(class = "d1-chart", plotlyOutput("di_cv", height = "460px")),
     d1_note("아티스트 분리 5-fold 교차검증입니다. ROC-AUC는 순위 구분 능력, PR-AUC는 드문 진입곡의 탐지 성능을 보여줍니다."),

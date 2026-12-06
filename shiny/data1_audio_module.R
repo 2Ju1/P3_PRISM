@@ -150,20 +150,19 @@ insight_ui <- function() shiny::tagList(
       plotly::plotlyOutput("di_global_onset", height = "340px"),
       audio_note("가로축은 새로운 음이나 박자가 시작되는 빈도로 BPM과 다릅니다. 0은 표본 평균입니다. 선은 연도·최초 시장을 고려한 상대적 관련성, 옅은 영역은 95% 신뢰구간입니다. 관측 범위의 가운데 90%만 표시했습니다."),
       shiny::tags$details(shiny::tags$summary("분석 기준"),
-        audio_note("Global 차트에서 관측된 90일 누적 스트리밍으로 인기 순위를 매겼습니다. 미진입곡은 하위 25%와 구분합니다. 관계는 인과효과가 아닙니다."))),
+        audio_note("Global 차트에서 관측된 90일 누적 스트리밍으로 인기 순위를 매겼습니다. 미진입곡은 하위 25%와 구분합니다."))),
     shiny::tabPanel("3. 새 국가로의 확산",
       shiny::h3("음향 정보가 새 국가 진입을 설명할까?"),
       shiny::selectInput("di_sample", "분석 표본", c("전체 곡", "첫 주 1개국 차트 곡")),
       shiny::radioButtons("di_outcome", "결과", c("새 국가 진입 여부", "진입곡의 추가 국가 수"), inline = TRUE),
       shiny::radioButtons("di_stage", "보정 수준", c("배경 보정", "첫 주 반응 추가"), inline = TRUE),
-      shiny::uiOutput("di_expansion_n"),
       plotly::plotlyOutput("di_expansion_forest", height = "480px"),
       shiny::uiOutput("di_expansion_result"),
       shiny::h4("새 국가 진입 여부 예측 성능"),
       plotly::plotlyOutput("di_cv", height = "350px"),
       shiny::uiOutput("di_cv_result"),
       shiny::tags$details(shiny::tags$summary("모형과 한계"),
-        audio_note("A=연도·최초 시장, B=A+첫 주 차트 반응, C=B+대표 음향 11개, D=B+학습 자료에서 계산한 전체 음향 PCA. 예측 성능은 진입 여부만 평가했습니다. 회귀 신뢰구간은 아티스트 군집을 보정하지 않았습니다. 관계는 인과효과가 아닙니다.")))
+        audio_note("A=연도·최초 시장, B=A+첫 주 차트 반응, C=B+대표 음향 11개, D=B+학습 자료에서 계산한 전체 음향 PCA. 예측 성능은 진입 여부만 평가했습니다. 회귀 신뢰구간은 아티스트 군집을 보정하지 않았습니다.")))
   ),
   audio_note("차트·음향 자료에 모두 매칭되고 90일 관측 조건을 만족한 곡만 포함합니다. 결과를 전체 차트 곡이나 최근 음악 전체에 일반화할 수 없습니다.")
 )
@@ -325,20 +324,11 @@ insight_server <- function(input, output) {
       yaxis = list(title = "평균 대비 스트리밍 차이 (%)",
         zeroline = TRUE, zerolinecolor = "#999")), 340)
   })
-  expansion_subset <- shiny::reactive({
-    if (identical(input$di_sample, "첫 주 1개국 차트 곡"))
-      songs[songs$countries_first_7d == 1, ] else songs
-  })
   expansion_forest <- shiny::reactive({
     limited <- identical(input$di_sample, "첫 주 1개국 차트 곡")
     count <- identical(input$di_outcome, "진입곡의 추가 국가 수")
     if (count) { if (limited) audio$count_single else audio$count
     } else { if (limited) audio$forest_single else audio$forest }
-  })
-  output$di_expansion_n <- shiny::renderUI({
-    x <- expansion_subset(); positive <- x$new_countries_8_90[x$new_countries_8_90 > 0]
-    audio_note(sprintf("8–90일 새 국가 진입 %s / %s곡 · 진입곡의 추가 국가 수 중앙값 %.0f개 · Global은 국가 수에서 제외",
-      length(positive), nrow(x), stats::median(positive)))
   })
   output$di_expansion_forest <- plotly::renderPlotly({
     shiny::req(input$di_stage)
@@ -362,7 +352,7 @@ insight_server <- function(input, output) {
     if (!nrow(sig)) return(audio_note("이 조건에서 대표 음향 변수 11개 중 FDR 보정 q<0.05인 변수는 없습니다."))
     lookup <- stats::setNames(unname(audio_features), paste0("z_", gsub("\\.", "_", names(audio_features))))
     sig <- sig[which.min(sig$q), ]
-    audio_note(sprintf("이 조건에서 가장 뚜렷한 관련성: %s · 배율 %.2f (95%% 구간 %.2f–%.2f, q=%.3f). 인과효과는 아닙니다.",
+    audio_note(sprintf("이 조건에서 가장 뚜렷한 관련성: %s · 배율 %.2f (95%% 구간 %.2f–%.2f, q=%.3f).",
       lookup[[sig$feature]], sig$or, sig$low, sig$high, sig$q))
   })
   output$di_cv <- plotly::renderPlotly({
