@@ -163,14 +163,51 @@ build_model <- function() {
     # scores는 사진별 PC 점수이고 sdev는 PC 점수의 표준편차이다.
     scores = fit$x, sdev = fit$sdev,
     # 각 PC의 분산을 전체 픽셀 분산으로 나누어 설명 분산 비율을 구한다.
-    explained = fit$sdev^2 / total_var, metadata = metadata
+    explained = fit$sdev^2 / total_var, metadata = metadata,
+    # 전처리한 카탈로그 픽셀(0~255)을 raw로 보관한다: 2,000 x 4,096 바이트 = 8MB.
+    # Top 5 사진을 그릴 때 PNG 파일을 다시 읽지 않기 위해 쓴다.
+    pixels = matrix(as.raw(X), nrow = nrow(X))
   )
   # 계산한 결과 목록을 함수의 반환값으로 돌려준다.
   ans
 }
 
-# 앱을 시작할 때마다 전체 카탈로그로 PCA 모델을 새로 계산한다.
-catalog <- build_model()
+# ---- 2-1. PCA 모델 캐시 (속도 개선) -------------------------------------------
+# 2,000장을 읽고 PCA를 계산하는 데 약 15초가 걸린다. 한 번 만든 모델을 cache/에 저장하고
+# 다음 실행부터는 읽기만 한다. 카탈로그 사진, metadata, 설정이 바뀌면 지문(fingerprint)이
+# 달라지므로 자동으로 다시 만든다. 결과(PC, 점수, Top 5)는 매번 새로 계산한 것과 같다.
+# read_shoe()나 모델 내용을 바꾸면 ENGINE_VERSION을 올려 기존 캐시를 무효로 만든다.
+ENGINE_VERSION <- "pca-engine-1"
+model_cache_path <- file.path("cache", "pca_model.rds")
+loo_cache_path <- file.path("cache", "catalog_loo_accuracy.rds")
+
+# 파일 날짜는 git clone/배포 때 바뀌므로 내용(MD5)으로 비교한다.
+catalog_fingerprint <- function() {
+  list(engine = ENGINE_VERSION, image_size = image_size, max_pcs = max_pcs, seed = 39209L,
+       metadata_md5 = unname(tools::md5sum(metadata_path)), image_md5 = unname(tools::md5sum(catalog_paths)))
+}
+
+load_or_build_model <- function() {
+  fp <- catalog_fingerprint()
+  if (file.exists(model_cache_path)) {
+    cached <- tryCatch(readRDS(model_cache_path), error = function(e) NULL)
+    if (!is.null(cached) && identical(cached$fingerprint, fp)) return(cached)
+    message("PCA cache is outdated: rebuilding it.")
+  }
+  model <- build_model()
+  model$fingerprint <- fp
+  # 쓰기 권한이 없는 서버에서도 앱이 멈추지 않도록 저장 실패는 경고만 남긴다.
+  tryCatch({
+    dir.create(dirname(model_cache_path), showWarnings = FALSE, recursive = TRUE)
+    saveRDS(model, model_cache_path)
+  }, error = function(e) warning("Could not save the PCA cache: ", conditionMessage(e), call. = FALSE))
+  model
+}
+
+catalog <- load_or_build_model()
+
+# 카탈로그 사진 row번의 전처리 픽셀(길이 4,096). 파일을 다시 읽지 않는다.
+catalogue_pixels <- function(row) as.numeric(as.integer(catalog$pixels[row, ]))
 
 # ---- 3. PCA 좌표, 복원, 최근접 검색 ----------------------------------------
 # 새 사진 x를 PCA 공간의 첫 k개 좌표로 변환한다.
@@ -190,43 +227,51 @@ reconstruct <- function(x, k) {
   drop(catalog$mean + catalog$rotation[, seq_len(k), drop = FALSE] %*% z)
 }
 
-# 선택 사진과 가장 가까운 카탈로그 신발 5개를 찾고 카테고리를 예측한다.
-# exclude_id: 카탈로그 사진으로 검색할 때 자기 자신을 결과에서 제외할 id
-# true_label: 정답을 아는 경우 예측이 맞았는지 확인하기 위한 실제 카테고리
-find_matches <- function(x, k, exclude_id = NA_integer_, true_label = NA_character_) {
-  # 선택 사진을 길이 k의 PCA 좌표로 바꾼다.
-  z <- query_scores(x, k)
-  # 카탈로그 사진마다 첫 k개 PCA 점수를 한 행씩 가져온다.
-  catalogue_scores <- catalog$scores[, seq_len(k), drop = FALSE]
-  # 각 사진과 선택 사진의 점수 차이에 유클리드 거리 공식을 적용한다.
-  # apply(..., 1, ...)에서 1은 행 단위로 함수를 실행한다는 뜻이다.
-  distance <- apply(catalogue_scores, 1, function(one_shoe) {
-    sqrt(sum((one_shoe - z)^2))
-  })
-  if (!is.na(exclude_id)) {
-    # 자기 자신과의 거리는 항상 0이므로 Inf로 바꿔 Top 5에 들어가지 않게 한다.
-    own_row <- match(exclude_id, catalog$metadata$id)
-    if (!is.na(own_row)) distance[own_row] <- Inf
-  }
-  # 거리가 작은 순서대로 앞의 5개 행을 선택한다.
-  rows <- order(distance)[1:5]
-  top <- catalog$metadata[rows, c("id", "category"), drop = FALSE]
-  # 검색 순서에 맞는 거리를 Top 5 표에 추가한다.
-  top$distance <- distance[rows]
-  # Top 5 사진을 그릴 때 사용할 실제 파일 경로를 추가한다.
-  top$path <- catalog_paths[rows]
+# ---- 3-1. 모든 K의 거리를 한 번에 계산 (속도 개선) --------------------------
+# 사진 하나의 100개 PCA 점수를 한 번만 구한 뒤, 2,000장과의 제곱 거리를 K=1~100 전부에 대해
+# 누적합으로 만든다: d2_K(i) = d2_(K-1)(i) + (s_iK - z_K)^2
+# 그러면 K 슬라이더를 움직일 때는 계산 없이 이 표의 K번째 열만 꺼내 쓰면 된다.
+# 제곱근은 순서를 바꾸지 않으므로 순위는 제곱 거리로 정하고, 화면에 보일 5개만 제곱근을 구한다.
+photo_cum <- function(x, exclude_row = NA_integer_) {
+  z <- query_scores(x, max_pcs)
+  S <- catalog$scores
+  # rep(z, each = 행 수)로 z를 각 열에 맞춰 늘려 한 번의 행렬 연산으로 뺀다.
+  diff2 <- (S - rep(z, each = nrow(S)))^2
+  # 열 방향 누적합: K번째 열 = 1~K번째 PC 제곱 차이의 합
+  for (j in 2:ncol(diff2)) diff2[, j] <- diff2[, j - 1L] + diff2[, j]
+  # 카탈로그 사진은 자기 자신과의 거리가 0이므로 결과에서 뺀다.
+  if (!is.na(exclude_row)) diff2[exclude_row, ] <- Inf
+  list(z = z, cum = diff2)
+}
 
-  # Top 5에 가장 많이 등장한 카테고리를 최종 예측으로 사용한다.
-  # factor(..., levels=categories)를 사용하면 0표인 카테고리도 표에 남는다.
-  counts <- table(factor(top$category, levels = categories))
-  # 가장 많은 표를 받은 카테고리를 모두 찾는다. 동률이면 여러 개가 남는다.
+# Top 5에서 가장 많이 나온 카테고리. 2-2-1 동률이면 동률 중 가장 가까운 사진의 카테고리.
+vote_top5 <- function(top_categories) {
+  counts <- table(factor(top_categories, levels = categories))
   tied <- names(counts)[counts == max(counts)]
-  # 2-2-1 동률이면 top이 이미 거리순이므로 동률 카테고리 중 가장 가까운 것을 고른다.
-  prediction <- top$category[which(top$category %in% tied)[1]]
-  # 정답을 모르면 NA, 알면 TRUE/FALSE를 반환한다.
-  correct <- if (is.na(true_label) || !nzchar(true_label)) NA else identical(prediction, true_label)
-  # 화면 여러 곳에서 재사용할 값들을 하나의 list로 묶는다.
-  list(top = top, votes = counts, prediction = prediction, correct = correct, score = z)
+  list(votes = counts, prediction = top_categories[which(top_categories %in% tied)[1]])
+}
+
+# photo_cum() 결과에서 K번째 열만 써서 Top 5, 득표, 예측, 정답 여부를 만든다.
+match_at_k <- function(pc, k, true_label = NA_character_) {
+  d2 <- pc$cum[, k]
+  rows <- order(d2)[1:5]
+  top <- catalog$metadata[rows, c("id", "category"), drop = FALSE]
+  top$distance <- sqrt(d2[rows])
+  top$path <- catalog_paths[rows]
+  top$row <- rows
+  vote <- vote_top5(top$category)
+  correct <- if (length(true_label) == 0 || is.na(true_label) || !nzchar(true_label)) NA else identical(vote$prediction, true_label)
+  list(top = top, votes = vote$votes, prediction = vote$prediction, correct = correct, score = pc$z[seq_len(k)])
+}
+
+# 예전 함수와 같은 결과를 돌려주는 호환용 함수 (사진 하나, K 하나)
+find_matches <- function(x, k, exclude_id = NA_integer_, true_label = NA_character_) {
+  match_at_k(photo_cum(x, match(exclude_id, catalog$metadata$id)), k, true_label)
+}
+
+# K=1~100 전부의 예측을 한 번에 만든다 (팀 사진처럼 고정된 사진용).
+predict_all_k <- function(pc) {
+  vapply(seq_len(max_pcs), function(k) vote_top5(catalog$metadata$category[order(pc$cum[, k])[1:5]])$prediction, "")
 }
 
 # ---- 4. Self-check, 팀 사진, Project 1 데이터 준비 --------------------------
@@ -254,6 +299,30 @@ our_paths <- if (dir.exists(our_shoes_dir)) {
 our_info <- if (length(our_paths)) do.call(rbind, lapply(our_paths, parse_our_shoe)) else {
   data.frame(path = character(), file = character(), member = character(), category = character())
 }
+
+# ---- 4-1. 팀 사진 미리 계산 (속도 개선) -------------------------------------
+# 예전에는 Our Shoes 탭에서 K를 바꿀 때마다 팀 사진을 모두 다시 읽고 검색했다.
+# 이제 앱이 시작될 때 사진마다 한 번만 읽고, 모든 K의 거리와 예측을 저장해 둔다.
+team_set <- lapply(seq_len(nrow(our_info)), function(i) {
+  x <- read_shoe(our_info$path[i])
+  pc <- photo_cum(x)
+  list(x = x, pc = pc, prediction = predict_all_k(pc))
+})
+names(team_set) <- our_info$file
+# 라벨이 있는 팀 사진의 K별 정확도도 모든 세션에서 같으므로 한 번만 계산한다.
+team_labelled <- which(!is.na(our_info$category))
+team_accuracy_df <- if (length(team_labelled)) {
+  correct <- vapply(team_labelled, function(i) team_set[[i]]$prediction == our_info$category[i], logical(max_pcs))
+  correct_n <- rowSums(matrix(correct, nrow = max_pcs))
+  data.frame(K = seq_len(max_pcs), Correct = as.integer(correct_n), Total = length(team_labelled), Accuracy = correct_n / length(team_labelled))
+} else NULL
+
+# 카탈로그 2,000장으로 본 K별 정확도 (한 장씩 빼고 나머지 1,999장으로 맞히기).
+# 계산이 오래 걸려 build/build_pca_cache.R로 미리 만들어 두고, 앱은 읽기만 한다.
+catalog_loo <- if (file.exists(loo_cache_path)) {
+  cached <- tryCatch(readRDS(loo_cache_path), error = function(e) NULL)
+  if (!is.null(cached) && identical(cached$fingerprint, catalog$fingerprint)) cached$accuracy else NULL
+} else NULL
 
 # Spotify chart diffusion and international mobility files are derived in advance.
 # The 10 GB source chart is never loaded by the app.
@@ -828,7 +897,7 @@ ui <- navbarPage(
     h3("Top 5"),
     tableOutput("our_top5"),
     h3("Team photo classification accuracy by K"),
-    p(sprintf("Each point shows the percentage of our 12 labelled shoe photos classified correctly at that K. The dashed line marks the default K = %d.", DEFAULT_K)),
+    p(sprintf("Each point shows the percentage of our 12 labelled shoe photos classified correctly at that K. The grey line repeats the check on the 2,000 catalogue photos: each one is searched against the other 1,999. The dashed line marks the default K = %d.", DEFAULT_K)),
     textOutput("our_k_accuracy_summary"),
     plotOutput("our_k_accuracy_plot", height = 360),
     # 전체 팀 사진 결과는 선택 사진의 상세 결과 아래, 탭 맨 밑에 표시한다.
@@ -909,6 +978,9 @@ server <- function(input, output, session) {
     }
   })
 
+  # 슬라이더를 끄는 동안 오는 중간 값은 건너뛰고, 멈춘 뒤 0.25초 후 한 번만 계산한다 (속도 개선).
+  K <- debounce(reactive({ req(input$K); as.integer(input$K) }), 250)
+
   # 사용자가 고른 사진의 경로, 실제 라벨, 제외할 id, 표시 이름을 통일된 list로 만든다.
   # reactive() 안에서 읽은 input이 바뀌면 이 코드가 자동으로 다시 실행된다.
   selected <- reactive({
@@ -918,7 +990,7 @@ server <- function(input, output, session) {
       # need()의 조건을 만족하지 않으면 해당 출력 계산을 멈추고 안내를 표시한다.
       validate(need(!is.na(id) && id >= 1 && id <= 2000, "Choose id 1-2000."))
       row <- match(id, metadata$id)
-      list(path = catalog_paths[row], label = metadata$category[row], exclude = id,
+      list(path = catalog_paths[row], row = row, label = metadata$category[row], exclude = id,
            name = sprintf("Catalogue %04d", id))
     } else if (input$src == "selfcheck") {
       # labels.csv에서 선택한 self-check 사진의 정답 카테고리를 찾는다.
@@ -944,14 +1016,22 @@ server <- function(input, output, session) {
   selected_x <- reactive({
     info <- selected()
     req(!is.null(info))
-    read_shoe(info$path)
+    # 카탈로그 사진은 캐시에 저장한 픽셀을 그대로 쓰고 파일을 다시 읽지 않는다.
+    if (!is.null(info$row)) catalogue_pixels(info$row) else read_shoe(info$path)
+  })
+
+  # 사진이 바뀔 때만 모든 K의 거리를 한 번 계산한다. K를 바꾸면 여기는 다시 실행되지 않는다.
+  selected_pc <- reactive({
+    info <- selected()
+    req(!is.null(info))
+    photo_cum(selected_x(), if (is.null(info$row)) NA_integer_ else info$row)
   })
 
   # 현재 K로 Top 5, 예측, 정답 여부를 한 번 계산해 여러 output에서 공유한다.
   result <- reactive({
     info <- selected()
     req(!is.null(info))
-    find_matches(selected_x(), input$K, info$exclude, info$label)
+    match_at_k(selected_pc(), K(), info$label)
   })
 
   # textOutput("prediction_card") 자리에 사진 이름, 예측, 정답 여부를 한 줄로 표시한다.
@@ -981,8 +1061,8 @@ server <- function(input, output, session) {
     on.exit(par(old))
     plot_shoe(x, "Selected photo")
     plot_shoe(catalog$mean, "Average shoe")
-    plot_shoe(reconstruct(x, input$K), sprintf("Rebuilt (K=%d)", input$K))
-    plot_shoe(read_shoe(r$top$path[1]), sprintf("Best: %04d (%s)", r$top$id[1], r$top$category[1]))
+    plot_shoe(reconstruct(x, K()), sprintf("Rebuilt (K=%d)", K()))
+    plot_shoe(catalogue_pixels(r$top$row[1]), sprintf("Best: %04d (%s)", r$top$id[1], r$top$category[1]))
   }, res = 110)
 
   # 가장 가까운 신발 5개를 순서대로 보여준다.
@@ -998,7 +1078,7 @@ server <- function(input, output, session) {
         "Rank %d: %04d\n%s\nDistance: %.3f",
         i, top$id[i], top$category[i], top$distance[i]
       )
-      plot_shoe(read_shoe(top$path[i]), image_title)
+      plot_shoe(catalogue_pixels(top$row[i]), image_title)
     }
   }, res = 110)
 
@@ -1046,7 +1126,7 @@ server <- function(input, output, session) {
     # 이 출력 계산이 끝나면 이전 그래픽 설정을 복구해 다른 그림에 영향을 주지 않는다.
     on.exit(par(old))
     plot_shoe(catalog$mean, "Mean of 2,000 images")
-  }, res = 110)
+  }, res = 110) %>% bindCache("mean_shoe")
   output$difference_plot <- renderPlot({
     # 선택 사진 - 평균 신발: 선택 사진이 평균에서 어느 방향으로 다른지 보여준다.
     old <- par(mar = c(1, 1, 3, 1))
@@ -1084,14 +1164,14 @@ server <- function(input, output, session) {
         TRUE
       )
     }
-  }, res = 110)
+  }, res = 110) %>% bindCache(input$n_eigenshoes)
 
   # 선택 사진의 첫 K개 PCA 점수를 막대그래프로 표시한다.
   # 이 K개 숫자가 실제 거리 계산에 사용된다.
   output$score_bars <- renderPlot({
     # 업로드 사진이 아직 없으면 PCA 점수를 계산하지 않는다.
     req(!is.null(selected()))
-    z <- query_scores(selected_x(), input$K)
+    z <- query_scores(selected_x(), K())
     d <- data.frame(PC = seq_along(z), Score = z, Direction = ifelse(z >= 0, "Positive", "Negative"))
     print(ggplot(d, aes(PC, Score, fill = Direction)) + geom_col(width = .82) +
       geom_hline(yintercept = 0) +
@@ -1102,7 +1182,7 @@ server <- function(input, output, session) {
   output$rebuild_plot <- renderPlot({
     x <- selected_x()
     # 작은 K부터 최대 K까지 넓게 비교하고, 기본 K와 현재 선택값도 포함한다.
-    ks <- unique(sort(c(1L, 10L, 25L, DEFAULT_K, 70L, 100L, as.integer(input$K))))
+    ks <- unique(sort(c(1L, 10L, 25L, DEFAULT_K, 70L, 100L, K())))
     # 계산해 둔 최대 PC 개수를 넘는 비교값은 제외한다.
     ks <- ks[ks <= max_pcs]
     # 원본 이미지 한 칸과 K별 복원 이미지 칸 수를 합한다.
@@ -1122,19 +1202,19 @@ server <- function(input, output, session) {
   # 전체 분산 대비 PC별 비율을 누적하고, 선택한 K의 위치를 강조한다.
   output$variance_summary <- renderText({
     # 슬라이더의 K값이 준비된 뒤 계산한다.
-    req(input$K)
+    req(K())
     # PC1부터 각 PC까지 설명 분산을 차례대로 더한다.
     cumulative <- cumsum(catalog$explained)
-    sprintf("K = %d: cumulative explained variance = %.2f%%", input$K, 100 * cumulative[input$K])
+    sprintf("K = %d: cumulative explained variance = %.2f%%", K(), 100 * cumulative[K()])
   })
 
   # 선택한 K와 관계없이 전체 100개 PC의 누적 곡선을 그리고 현재 위치를 강조한다.
   output$cumulative_variance <- renderPlot({
     # 슬라이더의 K값이 준비된 뒤 계산한다.
-    req(input$K)
+    req(K())
     # 가로축의 PC 개수와 세로축의 누적 설명 분산을 표로 만든다.
     d <- data.frame(K = seq_along(catalog$explained), Variance = cumsum(catalog$explained))
-    k <- as.integer(input$K)
+    k <- K()
     # 현재 K까지 누적한 설명 분산 비율 하나를 선택한다.
     fraction <- d$Variance[k]
     # 선택한 K 외에 표시할 기본 가로축 눈금이다.
@@ -1166,41 +1246,10 @@ server <- function(input, output, session) {
 
   # ---- Our Shoes 탭의 반응형 계산과 출력 ----------------------------------
   # 라벨이 있는 팀 사진 전체에 대해 K=1~100 각각의 정답 수와 정확도를 계산한다.
+  # 팀 사진의 K별 정확도는 앱이 시작될 때 한 번 계산해 둔 team_accuracy_df를 쓴다 (속도 개선).
   our_k_accuracy <- reactive({
-    labelled <- our_info[!is.na(our_info$category), , drop = FALSE]
-    validate(need(nrow(labelled) > 0, "No labelled team photos yet."))
-
-    correct <- matrix(FALSE, nrow = nrow(labelled), ncol = max_pcs)
-    catalogue_scores <- catalog$scores[, seq_len(max_pcs), drop = FALSE]
-
-    withProgress(message = "Evaluating all Our Shoes photos for K = 1–100", value = 0, {
-      for (i in seq_len(nrow(labelled))) {
-        x <- read_shoe(labelled$path[i])
-        query <- query_scores(x, max_pcs)
-        # 각 주성분의 제곱 차이를 누적해 모든 K의 거리를 한 번에 만든다.
-        differences <- sweep(catalogue_scores, 2, query, "-")
-        cumulative_squared_distance <- t(apply(differences^2, 1, cumsum))
-
-        for (k in seq_len(max_pcs)) {
-          # 제곱 거리의 순서는 거리의 순서와 같으므로 제곱근 계산은 생략한다.
-          top_rows <- order(cumulative_squared_distance[, k])[1:5]
-          top_categories <- catalog$metadata$category[top_rows]
-          votes <- table(factor(top_categories, levels = categories))
-          tied_categories <- names(votes)[votes == max(votes)]
-          prediction <- top_categories[which(top_categories %in% tied_categories)[1]]
-          correct[i, k] <- identical(prediction, labelled$category[i])
-        }
-        incProgress(1 / nrow(labelled))
-      }
-    })
-
-    correct_n <- colSums(correct)
-    data.frame(
-      K = seq_len(max_pcs),
-      Correct = as.integer(correct_n),
-      Total = nrow(labelled),
-      Accuracy = correct_n / nrow(labelled)
-    )
+    validate(need(!is.null(team_accuracy_df), "No labelled team photos yet."))
+    team_accuracy_df
   })
 
   output$our_k_accuracy_summary <- renderText({
@@ -1208,28 +1257,40 @@ server <- function(input, output, session) {
     default <- d[d$K == DEFAULT_K, ]
     best_accuracy <- max(d$Accuracy)
     best_k <- d$K[d$Accuracy == best_accuracy]
-    sprintf(
+    team_line <- sprintf(
       "Across %d team photos: K = %d classified %d/%d correctly (%.1f%%). Highest accuracy: %.1f%% at K = %s.",
       default$Total, DEFAULT_K, default$Correct, default$Total,
       100 * default$Accuracy, 100 * best_accuracy, paste(best_k, collapse = ", ")
     )
+    if (is.null(catalog_loo)) return(team_line)
+    # 카탈로그 2,000장: 한 장씩 빼고 나머지로 맞혔을 때의 정확도
+    c_best <- catalog_loo$K[which.max(catalog_loo$Accuracy)]
+    paste(team_line, sprintf(
+      "Catalogue check (each of the 2,000 catalogue photos searched against the other 1,999): K = %d gives %.1f%%, the highest is %.1f%% at K = %d.",
+      DEFAULT_K, 100 * catalog_loo$Accuracy[DEFAULT_K], 100 * max(catalog_loo$Accuracy), c_best))
   })
 
   output$our_k_accuracy_plot <- renderPlot({
     d <- our_k_accuracy()
     default <- d[d$K == DEFAULT_K, ]
+    # 카탈로그 곡선이 있으면 팀 사진 곡선과 함께 그려 K 선택을 두 자료로 비교한다.
+    both <- rbind(
+      data.frame(K = d$K, Accuracy = d$Accuracy, Source = sprintf("Our %d team photos", default$Total)),
+      if (!is.null(catalog_loo)) data.frame(K = catalog_loo$K, Accuracy = catalog_loo$Accuracy, Source = "2,000 catalogue photos")
+    )
     print(
-      ggplot(d, aes(K, Accuracy)) +
-        geom_line(colour = "#3478A5", linewidth = 1) +
-        geom_point(colour = "#3478A5", size = 1.8) +
+      ggplot(both, aes(K, Accuracy, colour = Source)) +
+        geom_line(linewidth = 1) +
+        geom_point(data = both[both$Source != "2,000 catalogue photos", ], size = 1.8) +
+        scale_colour_manual(values = setNames(c("#3478A5", "#7A8A99"), c(sprintf("Our %d team photos", default$Total), "2,000 catalogue photos")), name = NULL) +
         geom_vline(xintercept = DEFAULT_K, linetype = "dashed", colour = "#B64B24") +
-        geom_point(data = default, colour = "#B64B24", size = 3) +
+        geom_point(data = default, aes(K, Accuracy), inherit.aes = FALSE, colour = "#B64B24", size = 3) +
         scale_x_continuous(limits = c(1, max_pcs), breaks = c(1, 20, 40, 60, 80, 100)) +
         scale_y_continuous(limits = c(0, 1), labels = scales::percent) +
         labs(x = "Number of principal components (K)",
-             y = "Accuracy across all team photos",
+             y = "Share classified correctly",
              caption = sprintf("Dashed line and orange point: default K = %d", DEFAULT_K)) +
-        theme_minimal(base_size = 12)
+        theme_minimal(base_size = 12) + theme(legend.position = "top")
     )
   }, res = 110)
 
@@ -1246,8 +1307,9 @@ server <- function(input, output, session) {
   # 같은 사진을 여러 번 읽고 검색하지 않도록 정보, 픽셀, 결과를 한 번에 묶는다.
   our_bundle <- reactive({
     info <- our_selected()
-    x <- read_shoe(info$path)
-    list(info = info, x = x, result = find_matches(x, input$K, true_label = info$category))
+    # 앱 시작 때 읽고 계산해 둔 사진을 꺼내 현재 K의 열만 쓴다.
+    s <- team_set[[info$file]]
+    list(info = info, x = s$x, result = match_at_k(s$pc, K(), info$category))
   })
 
   # 카테고리가 파일명에 적힌 팀 사진을 현재 K로 하나씩 예측한다.
@@ -1258,19 +1320,14 @@ server <- function(input, output, session) {
     # need()의 조건을 만족하지 않으면 해당 출력 계산을 멈추고 안내를 표시한다.
     validate(need(nrow(labelled) > 0, "No labelled team photos yet."))
 
-    # 각 사진에 같은 전처리와 검색을 적용해 사진별 예측 결과를 만든다.
+    # 미리 계산한 K별 예측에서 현재 K의 예측만 꺼낸다 (사진을 다시 읽지 않는다).
     rows <- lapply(seq_len(nrow(labelled)), function(i) {
-      x <- read_shoe(labelled$path[i])
-      # 현재 K로 Top 5를 검색하고 실제 종류와 예측을 비교한다.
-      match_result <- find_matches(x, input$K, true_label = labelled$category[i])
-
+      predicted <- team_set[[labelled$file[i]]]$prediction[K()]
       data.frame(
         Photo = labelled$file[i],
         Actual = labelled$category[i],
-        Predicted = match_result$prediction,
-        # 명확히 TRUE일 때만 정답으로 기록하고 나머지는 오답으로 기록한다.
-        Result = if (isTRUE(match_result$correct)) "Correct" else "Incorrect",
-        # 문자열을 factor로 자동 변환하지 않고 문자형 그대로 보관한다.
+        Predicted = predicted,
+        Result = if (identical(predicted, labelled$category[i])) "Correct" else "Incorrect",
         stringsAsFactors = FALSE
       )
     })
@@ -1291,7 +1348,7 @@ server <- function(input, output, session) {
 
     sprintf(
       "Team Test Accuracy (K=%d): %d/%d correct (%.1f%%)",
-      input$K, correct_n, total_n, accuracy
+      K(), correct_n, total_n, accuracy
     )
   })
 
@@ -1323,7 +1380,7 @@ server <- function(input, output, session) {
       )
 
       plot_shoe(
-        read_shoe(our_info$path[photo_row]),
+        team_set[[photo_row]]$x,
         image_title
       )
       # 그림의 기존 테두리 위에 정오답 색상의 굵은 테두리를 덧그린다.
@@ -1353,9 +1410,9 @@ server <- function(input, output, session) {
     on.exit(par(old))
     plot_shoe(b$x, "Our shoe")
     plot_shoe(catalog$mean, "Average shoe")
-    plot_shoe(reconstruct(b$x, input$K), sprintf("Rebuilt (K=%d)", input$K))
+    plot_shoe(reconstruct(b$x, K()), sprintf("Rebuilt (K=%d)", K()))
     plot_shoe(
-      read_shoe(b$result$top$path[1]),
+      catalogue_pixels(b$result$top$row[1]),
       sprintf("Best: %04d (%s)", b$result$top$id[1], b$result$top$category[1])
     )
   }, res = 110)

@@ -2202,7 +2202,13 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "ea214c2666787f5156b5e99ba27efea2"
+      "checksum": "99f6f2022d7d3674ed4d3cae6b130a77"
+    },
+    "cache/catalog_loo_accuracy.rds": {
+      "checksum": "058eb66e8bf2596f1e99a1a167532f57"
+    },
+    "cache/pca_model.rds": {
+      "checksum": "5d41584accd672bd11e4653a6e15e690"
     },
     "data1_audio_module.R": {
       "checksum": "0f51bfdd5d7778e93abff5da12837635"
@@ -2568,7 +2574,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "986fa333411841986d34f3015e119940"
+      "checksum": "dbfa1f89aefc99e5a13326c0f0225ff7"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
