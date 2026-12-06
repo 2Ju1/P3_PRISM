@@ -1,0 +1,30 @@
+2026-12-06 19:05:30.796 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.807 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.810 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.934 WARNING streamlit.runtime.caching.cache_data_api: No runtime found, using MemoryCacheStorageManager
+2026-12-06 19:05:30.936 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-06 19:05:31.322 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+PASS Full integrated app initialized with PCA, Data 1, Data 2, AI
+PASS 데이터 이해 · Understanding the Data
+PASS Clear country filter
+PASS Restore country filter
+PASS Market comparison
+PASS Empty market comparison
+PASS First-day popularity
+PASS First-week popularity
+PASS Longevity definitions and 90-day summaries
+PASS Pair map slider at first day in EDA
+PASS Pair map slider restored in EDA
+PASS 초기 지속성과 미래 확산 · Early Persistence & Future Spread
+PASS RQ1 · 첫 주에 한 나라 차트에 오래 머문 곡은 다른 나라 차트에도 더 많이 갈까?
+PASS RQ2 · 첫 주에 벌써 다른 나라로 번지기 시작해서는 아닐까?
+PASS RQ3 · 이 조건들을 알아도, 첫 주에 머문 날이 예측에 도움이 될까?
+PASS 연구 결과 · Research Findings
+PASS 음향 특성 · Beyond Chart Behavior
+PASS Restored audio PCA single-market filter
+PASS Restored audio PCA axis selector
+PASS Restored audio prediction filter
+PASS 연구의 발전 · Research Journey
+PASS Shared asset equality, calendar gap handling, all research sections and preserved explorer
+PASS Five-section journey, hypothetical labeling, distinct cohorts and source-backed figures
+PASS Project1 PDF pages verified and Project2 source distinguished from hypothetical summaries

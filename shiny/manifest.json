@@ -2202,7 +2202,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "a5e1f9ff0c85f3a3b3cb75baec5ef21c"
+      "checksum": "ea214c2666787f5156b5e99ba27efea2"
     },
     "data1_audio_module.R": {
       "checksum": "0f51bfdd5d7778e93abff5da12837635"
@@ -2245,6 +2245,327 @@
     },
     "data1_audio/variance.csv": {
       "checksum": "e6a0632207addf392492872bad758390"
+    },
+    "data1_journey.R": {
+      "checksum": "bacaeed413e6b875e40bcf9992201f9b"
+    },
+    "data1_research.R": {
+      "checksum": "f914104fba2c99e3989cee187b61e952"
+    },
+    "data1_research/calendar.csv.gz": {
+      "checksum": "479e339c65c821bdf869f31a70bca77d"
+    },
+    "data1_research/content.json": {
+      "checksum": "42ab767012ef6e037e1ad18be6384eb5"
+    },
+    "data1_research/definitions.csv.gz": {
+      "checksum": "d85eae6c4a5786c63ae67a66a2d9ec2b"
+    },
+    "data1_research/early_bins.csv.gz": {
+      "checksum": "dc1dd92763b5779de19cbc9a9441bb21"
+    },
+    "data1_research/figures.csv": {
+      "checksum": "b70f2dbe477cef943eb129882eed298d"
+    },
+    "data1_research/figures/A01_artist_tracks.png": {
+      "checksum": "f60420df8fcc14fc2fb8f73a1807ac6f"
+    },
+    "data1_research/figures/A02_artist_performance.png": {
+      "checksum": "87006bb5e72892cfe9a896118f841920"
+    },
+    "data1_research/figures/A03_label_spread.png": {
+      "checksum": "1e5050130959fa630c8ddd36011ad28c"
+    },
+    "data1_research/figures/A04_label_duration.png": {
+      "checksum": "1f969aa8349541ea82afcea10bd8287c"
+    },
+    "data1_research/figures/A05_artist_past_future.png": {
+      "checksum": "80254d9a3989ebc1eabe5494829537ac"
+    },
+    "data1_research/figures/A06_concentration.png": {
+      "checksum": "bff8c733a6d8d142584b80c7a55ec3bf"
+    },
+    "data1_research/figures/A07_artist_past_duration.png": {
+      "checksum": "b5c90a65b7ba5d71ecd9178522f8720a"
+    },
+    "data1_research/figures/A08_label_past.png": {
+      "checksum": "657202d5d3ce29829ad17395d9d1dc69"
+    },
+    "data1_research/figures/A09_past_duration.png": {
+      "checksum": "2d2f9acce280b4ce75764b1f7838e53a"
+    },
+    "data1_research/figures/C3_01_reconstruction.png": {
+      "checksum": "f6e4bce750d3834c736eaefe4608af21"
+    },
+    "data1_research/figures/C3_02_reconstruction_distribution.png": {
+      "checksum": "b0e60bdee17206168ed38d7c5d64261a"
+    },
+    "data1_research/figures/C3_03_rq1_curves.png": {
+      "checksum": "fca0a6cc408d9119b75240e75a23cf0c"
+    },
+    "data1_research/figures/C3_04_rq1_effects.png": {
+      "checksum": "39e804d189d9c31d5ca2881e5a403325"
+    },
+    "data1_research/figures/C3_05_rq2_rank.png": {
+      "checksum": "c8a5212652f9e8704f1da485a63326fa"
+    },
+    "data1_research/figures/C3_06_rq3_rank_nonlinear.png": {
+      "checksum": "d6478abed7c068fc9245e57a54577765"
+    },
+    "data1_research/figures/C3_07_rq3_any.png": {
+      "checksum": "5e362eef591f6c25817c8444c3136917"
+    },
+    "data1_research/figures/C3_08_fullmodel_effects.png": {
+      "checksum": "61e4acb76b74c1eb232a5328903f6d3f"
+    },
+    "data1_research/figures/C3_09_prior_adjustment.png": {
+      "checksum": "d583524e8f7d854214494cf02fff90ab"
+    },
+    "data1_research/figures/C3_10_sensitivity.png": {
+      "checksum": "f2f0df6a7ee5b0125b882d2fded1ba74"
+    },
+    "data1_research/figures/C3_11_input_redundancy.png": {
+      "checksum": "b47e3670f167d0f76c54f5605fe09b3e"
+    },
+    "data1_research/figures/C3_12_collinearity.png": {
+      "checksum": "f4fd02680fe1a67d2dac0e161721d573"
+    },
+    "data1_research/figures/C3_13_in_sample_calibration.png": {
+      "checksum": "ade8b45857f45ec47038d84d3c04ff3f"
+    },
+    "data1_research/figures/C3_14_initial_spread_strata.png": {
+      "checksum": "00a166c473cb13df25e74f8739259840"
+    },
+    "data1_research/figures/C3_15_dependence_sensitivity.png": {
+      "checksum": "216c4490f2df86fbc92d81ee5238f370"
+    },
+    "data1_research/figures/CP1_01_missingness.png": {
+      "checksum": "9f2fa2691e3e53cd14e90b1f98d6470a"
+    },
+    "data1_research/figures/CP1_02_market_timeline.png": {
+      "checksum": "301627f27a03a6907bd33e9af2085f5a"
+    },
+    "data1_research/figures/CP1_03_chart_size_heatmap.png": {
+      "checksum": "2c7b9da6eaea46b93114ed0bbccfd51d"
+    },
+    "data1_research/figures/CP1_04_monthly_rows.png": {
+      "checksum": "a2da170f5aa9eb2e30dbf563cd17d599"
+    },
+    "data1_research/figures/CP1_05_date_flags.png": {
+      "checksum": "c67dc21b4b02ef8c3ce8c6d5efa0d430"
+    },
+    "data1_research/figures/CP1_06_preprocessing_comparison.png": {
+      "checksum": "ab99064e83e4f9300013f5f6fe97f458"
+    },
+    "data1_research/figures/D01_duration_definitions.png": {
+      "checksum": "29d24f9860fb9bd0d93b05ee06781193"
+    },
+    "data1_research/figures/D02_first_continuous_days.png": {
+      "checksum": "3f4631878f79d79bcb414b071f2dee81"
+    },
+    "data1_research/figures/D03_reentry_gap.png": {
+      "checksum": "68b2253450644d8136bc786b8c3fc304"
+    },
+    "data1_research/figures/D04_first_exit_survival.png": {
+      "checksum": "8a9281ba3c7ce7f9f29f798f08058395"
+    },
+    "data1_research/figures/D05_survival_by_rank.png": {
+      "checksum": "4d0f1d0f22d72d7c4f87f30e79edc177"
+    },
+    "data1_research/figures/D06_duration_thresholds.png": {
+      "checksum": "445116b4c08b83c1478a2ad71de45ddf"
+    },
+    "data1_research/figures/D07_cohort_observation.png": {
+      "checksum": "406c1a6287ba124d33915a3c63fa1d60"
+    },
+    "data1_research/figures/D08_cohort_duration_spread.png": {
+      "checksum": "01a14f172cf549f9422d30ad14ee7d2b"
+    },
+    "data1_research/figures/E01_numeric_histograms.png": {
+      "checksum": "1a71c8149282f55f77601d35deac6ae5"
+    },
+    "data1_research/figures/E02_numeric_ranges.png": {
+      "checksum": "0051008aff02fdfcc807753ee2122553"
+    },
+    "data1_research/figures/E03_numeric_density.png": {
+      "checksum": "8098bb8ede495d49d1f492c9f5cf3138"
+    },
+    "data1_research/figures/E04_numeric_cdf.png": {
+      "checksum": "e210b159f1139022b08bd9cd31b5b179"
+    },
+    "data1_research/figures/E05_categorical_frequency.png": {
+      "checksum": "ca9fe73bdcfab7cb04791055aa3b462d"
+    },
+    "data1_research/figures/E06_date_years.png": {
+      "checksum": "98941209cd17501b8d9b7d15eb4cdc54"
+    },
+    "data1_research/figures/E07_streams_raw_log.png": {
+      "checksum": "aa67109182b0196a99070d759f0d5a54"
+    },
+    "data1_research/figures/E08_row_correlation.png": {
+      "checksum": "725ef346f6166665e680b6aa6057507c"
+    },
+    "data1_research/figures/E09_track_market_correlation.png": {
+      "checksum": "81b2048034881ace6db6eb64d74fce31"
+    },
+    "data1_research/figures/E10_rank_streams.png": {
+      "checksum": "bf15b25b299bac8af217aacac519935b"
+    },
+    "data1_research/figures/E11_first_vs_peak.png": {
+      "checksum": "f3418e1e4b59e49b7015a0562020ef6a"
+    },
+    "data1_research/figures/M01_market_tracks.png": {
+      "checksum": "459e7cbaa5a1708359e9a170a633a5ae"
+    },
+    "data1_research/figures/M02_market_streams.png": {
+      "checksum": "b219b6ed735c9c303a725bbdc3af5fac"
+    },
+    "data1_research/figures/M03_rank_by_market.png": {
+      "checksum": "b6cd7fe8ba2e23a80add3e215a13db53"
+    },
+    "data1_research/figures/M04_turnover.png": {
+      "checksum": "b312927272923d2c6021f11555d47fb9"
+    },
+    "data1_research/figures/M05_similarity.png": {
+      "checksum": "695a092040215050a811e2b88a51dc95"
+    },
+    "data1_research/figures/M06_duration_market.png": {
+      "checksum": "9132c0fa61f24c736ebd0c5b3317c00e"
+    },
+    "data1_research/figures/M07_normalized_rank_share.png": {
+      "checksum": "a583510d707b24a64e7cd0c89bce88b7"
+    },
+    "data1_research/figures/M08_standardized_streams.png": {
+      "checksum": "9ac092a8a32dce13ab02f97b1a330e3e"
+    },
+    "data1_research/figures/P01_rank_trajectories.png": {
+      "checksum": "74358652ece0c724ee1e3bdee19a4ab4"
+    },
+    "data1_research/figures/P02_stream_trajectories.png": {
+      "checksum": "7863d58e86d2e9011ad4ac7b442880a3"
+    },
+    "data1_research/figures/P03_initial_rank.png": {
+      "checksum": "6ca699670f187c3ae246afbb19222b53"
+    },
+    "data1_research/figures/P04_initial_rank_duration.png": {
+      "checksum": "e2824887904368846929509fc5540543"
+    },
+    "data1_research/figures/P05_early_future_spread.png": {
+      "checksum": "c4f3cdb41cbe5668ef41c7e4c9210a88"
+    },
+    "data1_research/figures/P06_early_future_duration.png": {
+      "checksum": "12e6981173cfb3cbc3ffab1fd86796bb"
+    },
+    "data1_research/figures/P07_same_track_markets.png": {
+      "checksum": "e374e09ca623d5b5b2d7759c67f77b1e"
+    },
+    "data1_research/figures/P08_daily_rank_change.png": {
+      "checksum": "db3451dd46e598fb9c4fd8252b9c7239"
+    },
+    "data1_research/figures/P09_stream_growth.png": {
+      "checksum": "77e6768d33539e964332e86d747258b4"
+    },
+    "data1_research/figures/P10_time_to_peak.png": {
+      "checksum": "de2625eb167a272cabcfbb27642d1302"
+    },
+    "data1_research/figures/P11_trajectory_population.png": {
+      "checksum": "5417e73ac9df44f7d7b4e643f5832da5"
+    },
+    "data1_research/figures/P12_initial_stream_distribution.png": {
+      "checksum": "375affff2ee41fe8c2ce5dc3a72b7006"
+    },
+    "data1_research/figures/P13_rank_volatility.png": {
+      "checksum": "a79faafc887ef72204390cfe4dc01775"
+    },
+    "data1_research/figures/Q01_cumulative_mismatch.png": {
+      "checksum": "3e4455bb496868e8cee9f93bbf64f052"
+    },
+    "data1_research/figures/Q02_metadata_variation.png": {
+      "checksum": "d135033c722e4293dae9655ea046ad5e"
+    },
+    "data1_research/figures/R01_release_lag_duration.png": {
+      "checksum": "9ea8fd09a76bb7fa2f2f42175651f405"
+    },
+    "data1_research/figures/R02_initial_streams_future.png": {
+      "checksum": "45ac0e97cfab13c920a44fa1e6c8135c"
+    },
+    "data1_research/figures/S01_market_count.png": {
+      "checksum": "c0fa7580a5fd43d8dbb94fcab52152fa"
+    },
+    "data1_research/figures/S02_spread_curve.png": {
+      "checksum": "58a4c47aa43eb7d126847ddb376e1409"
+    },
+    "data1_research/figures/S03_origin_markets.png": {
+      "checksum": "a89cb86d9b7d8b6122eae9083fe51ebd"
+    },
+    "data1_research/figures/S04_entry_timeline.png": {
+      "checksum": "0bb1624698a05bd636c2d285dffa6476"
+    },
+    "data1_research/figures/S05_initial_markets_future.png": {
+      "checksum": "d351fb2541d2a5a3c62de66a94da412d"
+    },
+    "data1_research/figures/S06_horizon_candidates.png": {
+      "checksum": "5351a6d2409bccc1779a5e8e4ca4db58"
+    },
+    "data1_research/figures/S07_simultaneous.png": {
+      "checksum": "f16dc15dee6b64b6fd52b15db05a4ebc"
+    },
+    "data1_research/figures/S08_additional_delay.png": {
+      "checksum": "c59fcbe036df8bee6c2753b514980c29"
+    },
+    "data1_research/figures/S09_matched_market_support.png": {
+      "checksum": "1662d8363d9c4e0bae01c64fd63659f8"
+    },
+    "data1_research/figures/T01_monthly_streams.png": {
+      "checksum": "7a33fe74749b6311ca16db9a687f7773"
+    },
+    "data1_research/figures/T02_monthly_new.png": {
+      "checksum": "b17a28363355e8a3137e5f6ed132fa3d"
+    },
+    "data1_research/figures/T03_weekday.png": {
+      "checksum": "b20ede3666e053de9c193cc646011860"
+    },
+    "data1_research/figures/T04_country_month.png": {
+      "checksum": "63fe25298f1b59258f5b6c833bfe01eb"
+    },
+    "data1_research/figures/T05_arrival_reentry.png": {
+      "checksum": "fdae2f05c127eb04a1d41b5cceaca637"
+    },
+    "data1_research/figures/T06_year_comparison.png": {
+      "checksum": "593be3ecfc435017d56e9ab9cd9d5f20"
+    },
+    "data1_research/figures/T07_composition_stability.png": {
+      "checksum": "e73eb8d9e77188554020b082102a7e32"
+    },
+    "data1_research/firstweek.json": {
+      "checksum": "9f57cef7d57bc3441f47b82774ef8060"
+    },
+    "data1_research/horizons.csv.gz": {
+      "checksum": "591b09d41734444197b0f2278ef580af"
+    },
+    "data1_research/initial_markets.csv.gz": {
+      "checksum": "38b3ac46c6470cb322dda105104e8fe2"
+    },
+    "data1_research/journey.json": {
+      "checksum": "d414dd6a5c4d1a38de1b812a4663405b"
+    },
+    "data1_research/longevity.csv.gz": {
+      "checksum": "4be9f3c2ab03e28fb22435890b5d5041"
+    },
+    "data1_research/markets.csv.gz": {
+      "checksum": "45259f908de5043f5748f655928bf167"
+    },
+    "data1_research/metadata.json": {
+      "checksum": "523cf4b39e8cfef439dd913c775a1d14"
+    },
+    "data1_research/normalization.csv.gz": {
+      "checksum": "6fecd97918d66793de5657b6f246c75d"
+    },
+    "data1_research/quality.csv.gz": {
+      "checksum": "9b7481d1ec69982db4de9ee9ec39d9d7"
+    },
+    "data1_research/rank_streams.csv.gz": {
+      "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
       "checksum": "986fa333411841986d34f3015e119940"
@@ -2293,6 +2614,9 @@
     },
     "our_shoes/Seungyeon_Shoes_2.jpg": {
       "checksum": "ecf7a8ac053a5caa6a72ec14dcee7873"
+    },
+    "prism_ui.R": {
+      "checksum": "8369b699467ad3d718a2e61c431e127e"
     },
     "selfcheck/labels.csv": {
       "checksum": "add9f56dea854746a2683d48f2ab53b6"
@@ -8311,6 +8635,9 @@
     },
     "shoes/2000.png": {
       "checksum": "521dadadeb8c21e3d43570157bf2401a"
+    },
+    "www/prism-theme.css": {
+      "checksum": "1e1d35e586877bceb1223c0721ac680d"
     }
   },
   "users": null

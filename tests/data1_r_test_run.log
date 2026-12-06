@@ -1,0 +1,42 @@
+Loading required package: ggplot2
+
+Attaching package: ‘plotly’
+
+The following object is masked from ‘package:ggplot2’:
+
+    last_plot
+
+The following object is masked from ‘package:stats’:
+
+    filter
+
+The following object is masked from ‘package:graphics’:
+
+    layout
+
+PASS render d1r_p1_distribution 
+PASS render d1r_p1_relation 
+PASS render d1r_example_steps 
+PASS render d1r_calendar 
+PASS render d1r_market_plot 
+PASS render d1r_pop_days 
+PASS render d1r_pop_markets 
+PASS render d1r_longevity 
+PASS render d1w_models 
+PASS render d1w_auc 
+PASS render d1r_map_spread 
+PASS render d1r_map_stay 
+PASS render d1r_pair_curve 
+PASS render d1r_result_models 
+PASS render d1r_result_quiet 
+PASS render d1r_result_auc 
+PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values
+PASS Restored audio PCA UI and controls
+PASS preserved audio di_variance 
+PASS preserved audio di_loading_family 
+PASS preserved audio d1_sound_map 
+PASS preserved audio di_global_forest 
+PASS preserved audio di_global_onset 
+PASS preserved audio di_expansion_forest 
+PASS preserved audio di_cv 
+PASS Five-section storyline, exact original audio UI nodes, audio filters and event counts

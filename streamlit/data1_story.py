@@ -145,38 +145,13 @@ def bridge(text):
 
 
 # ---- 화면 ------------------------------------------------------------------------------
-def render_data1(lang, ko):
-    """lang = app.py의 load_language_data() 결과 (pairs, iso 사용), ko = 나라 코드 → 한글 이름 함수."""
-    if not data1_ready():
-        st.warning("Data 1 결과 폴더(data1/)를 찾을 수 없습니다.")
-        return
-    d = load_data1()
-    songs, meta, iso = d["songs"], d["meta"], lang["iso"]
-    by_id = songs.set_index("id")
-    song = lambda i: {**by_id.loc[i].to_dict(), "id": i}
-    eff = d["effects"].set_index(["rq", "step"])
-    long = songs.loc[songs["days_after"].ge(60)]
-
-    st.markdown("### Data 1 · 오래 남는 곡과 멀리 퍼지는 곡은 다를까?")
-    st.caption(f"자료: Spotify 나라별 일간 차트 2017–2018 · 59개 나라 · 처음 차트에 오른 뒤 90일을 모두 지켜볼 수 있는 {len(songs):,}곡")
-    st.info("차트에서 성공하는 방법은 두 가지입니다. 한 나라에 오래 남거나, 여러 나라로 퍼지거나. 첫날 순위가 좋은 곡은 오래 남지만, 새 나라로 더 퍼지지는 않았습니다. "
-            "곡의 소리로도 퍼질 곡은 가려지지 않았습니다. 퍼질 곡을 가장 잘 알려준 것은 첫 주에 실제로 일어난 일이었습니다.")
-    c1, c2, c3 = st.columns(3)
-    c1.metric("60일 넘게 남은 곡 중 새 나라에 한 곳도 못 간 곡", pct((long["new_after"] == 0).mean()), help=f"{len(long):,}곡 중")
-    c2.metric("첫날 약 40위 곡은 약 160위 곡보다", f"{eff.loc[('RQ2', 'D'), 'effect']:+.0f}일 더 남음", help="새 나라 수는 차이 없음 (③ 참고)")
-    pb = d["predict_big"]["score"]
-    c3.metric("퍼질 곡 맞히기: 첫날 정보만 → 첫 주까지", f"{pct(pb.iloc[0])} → {pct(pb.iloc[3])}", help="소리를 더해도 나아지지 않음")
-    with st.expander("처음 보는 분을 위한 낱말 풀이"):
-        st.markdown(
-            "- **남은 날:** 곡이 처음 차트에 오른 다음 날부터 89일 동안, 어느 나라 차트에든 있었던 날 수입니다.\n"
-            "- **새 나라:** 첫날 오른 나라 말고, 그 뒤에 처음으로 차트에 오른 나라입니다.\n"
-            "- **첫날 순위:** 처음 오른 날 차트에서의 위치입니다. 나라마다 차트 길이가 달라 '위에서 몇 %'로 바꿔 비교했고, 200위 차트 기준으로 몇 위쯤인지 함께 적었습니다.\n"
-            "- **조건을 맞춘다:** 첫날 재생 수나 아티스트의 유명세처럼 결과에 함께 영향을 줄 만한 것이 같은 곡끼리 비교한 것처럼 계산하는 것입니다.\n"
-            "- **맞히는 비율:** 퍼진 곡 하나와 퍼지지 않은 곡 하나를 무작위로 뽑아 보여줬을 때, 어느 쪽이 퍼질지 맞히는 비율입니다. 50%는 동전 던지기와 같습니다.")
-
-    # ① 두 곡
-    st.divider()
-    st.markdown("#### ① 비슷하게 시작한 두 곡, 90일 뒤엔?")
+def render_pair_comparison(lang, ko):
+    """Descriptive pair example, rendered only at the end of longevity EDA."""
+    d=load_data1()
+    by_id=d['songs'].set_index('id')
+    song=lambda i: {**by_id.loc[i].to_dict(),'id':i}
+    iso=lang['iso']
+    st.markdown('#### 비슷하게 시작한 두 곡, 90일 뒤엔?')
     st.caption("두 곡 모두 첫날 미국 차트 한 곳에서, 160위 아래로 시작했습니다. 그리고 둘 다 90일 거의 내내 차트에 남았습니다. 슬라이더를 움직이면 날짜가 흐릅니다.")
     a, b = st.columns(2)
     pair_i = a.selectbox("두 곡 고르기", range(len(d["pairs"])), format_func=lambda i: d["pairs"]["label"].iloc[i], key="d1_pair")
@@ -190,53 +165,18 @@ def render_data1(lang, ko):
     a.plotly_chart(song_map(d, s_spread, upto, SPREAD, iso, ko), width="stretch")
     b.plotly_chart(song_map(d, s_stay, upto, STAY, iso, ko), width="stretch")
     st.plotly_chart(cumulative(d, [s_spread, s_stay], [SPREAD, STAY], upto), width="stretch")
-    bridge("두 곡 모두 오래 남았지만 한 곡만 퍼졌습니다. 두 곡만의 이야기일까요? ②에서 전체 곡을 봅니다.")
 
-    # ② 남은 날 × 새 나라
-    st.divider()
-    st.markdown("#### ② 오래 남은 곡은 멀리도 퍼졌을까?")
-    st.caption("곡을 '첫날 뒤 차트에 남은 날'로 다섯 묶음으로 나누고, 묶음마다 새 나라에 몇 곳이나 들어갔는지 비율로 봅니다.")
-    sample = st.radio("어떤 곡을 볼까요?", ["전체 곡", "첫날 한 나라에서만 시작한 곡 (이미 여러 나라에 있던 곡 빼기)"], horizontal=True, key="d1_stay_sample")
-    s = songs if sample == "전체 곡" else songs.loc[songs["markets1"].eq(1)]
-    stay = pd.cut(s["days_after"], STAY_BINS, labels=STAY_LABELS)
-    new = pd.cut(s["new_after"], [-1, 0, 2, np.inf], labels=NEW_LABELS)
-    tab = pd.crosstab(stay, new).reindex(index=STAY_LABELS, columns=NEW_LABELS, fill_value=0)
-    share = tab.div(tab.sum(1), axis=0)
-    fig = go.Figure()
-    for k, lab in enumerate(NEW_LABELS):
-        fig.add_trace(go.Bar(x=STAY_LABELS, y=(100 * share[lab]).tolist(), name=lab, marker=dict(color=NEW_COLORS[k], line=dict(color="white", width=2)),
-                             hovertext=[f"{g}<br>{lab}: {tab.loc[g, lab]:,}곡 ({100 * share.loc[g, lab]:.0f}%)<br>묶음 전체 {tab.loc[g].sum():,}곡" for g in STAY_LABELS],
-                             hoverinfo="text"))
-    fig.update_layout(barmode="stack", height=420, margin=dict(t=50, b=90), title=f"첫날 뒤 차트에 남은 날별, 새 나라에 들어간 곡의 비율 (n={len(s):,}곡)",
-                      xaxis=dict(title="첫날 뒤 89일 중 차트에 남은 날"), yaxis=dict(title="곡 비율 (%)", range=[0, 100]),
-                      legend=dict(orientation="h", y=-0.22, x=0, traceorder="normal"))
-    st.plotly_chart(fig, width="stretch")
-    lg, sh = s.loc[s["days_after"].ge(60)], s.loc[s["days_after"].between(1, 6)]
-    st.markdown(f"- 60일 넘게 남은 곡 {len(lg):,}곡 중 {pct((lg['new_after'] == 0).mean())}({(lg['new_after'] == 0).sum():,}곡)는 새 나라에 한 곳도 들어가지 못했습니다.\n"
-                f"- 그래도 오래 남을수록 퍼진 곡은 늘어납니다: 1–6일 남은 곡은 {pct((sh['new_after'] > 0).mean())}, 60일 넘게 남은 곡은 {pct((lg['new_after'] > 0).mean())}가 새 나라에 들어갔습니다.\n"
-                "- 0일 묶음은 첫날 뒤 차트에서 바로 사라진 곡이라, 새 나라에 들어갈 수 없습니다.")
-    bridge("오래 남을수록 퍼진 곡이 늘기는 하지만, 오래 남은 곡도 대부분 한 나라에 머물렀습니다. 둘은 다른 성공입니다. 그럼 처음에 순위가 좋았던 곡은 어느 쪽일까요?")
+    st.caption("두 곡은 전체 곡 자료에서 선택한 사례입니다. 대표 표본이나 원인의 증거가 아니며, 다음 신곡 RQ 분석과 표본이 다릅니다.")
 
-    # ③ 첫날 순위
-    st.divider()
-    st.markdown("#### ③ 첫날 순위가 좋으면, 오래 남을까 멀리 퍼질까?")
-    st.caption("첫날 순위만 다르고 다른 조건은 같은 곡끼리 비교한 것처럼 계산했습니다. 아래에서 맞출 조건을 하나씩 늘려 보세요. 결과는 같은 33,938곡입니다.")
-    step = st.radio("어디까지 조건을 맞출까요?", list(STEPS), index=2, format_func=STEPS.get, horizontal=True, key="d1_step")
-    stage = "D" if step == "E" else step
-    a, b = st.columns(2)
-    a.plotly_chart(curve(d, "RQ2", stage, STAY, "첫날 뒤 차트에 남은 날 (예상)", "첫날 순위에 따른 남은 날 (n=33,938곡)"), width="stretch")
-    b.plotly_chart(curve(d, "RQ3", stage, SPREAD, "새로 들어간 나라 수 (예상)", "첫날 순위에 따른 새 나라 수 (n=33,938곡)", [0, 1.5]), width="stretch")
-    if step == "E":
-        st.warning("마지막 단계는 곡선 대신 아래 막대의 차이만 계산해 두었습니다. 위 곡선은 바로 앞 단계(+ 출발 나라·시기)입니다.")
-    a, b = st.columns(2)
-    a.plotly_chart(ladder(d, "RQ2", step, "일", "단계별 차이: 남은 날 (청록 = 지금)"), width="stretch")
-    b.plotly_chart(ladder(d, "RQ3", step, "곳", "단계별 차이: 새 나라 (청록 = 지금)"), width="stretch")
-    r2 = d["effects"].loc[d["effects"]["rq"].eq("RQ2"), "effect"]
-    st.markdown(f"- **왼쪽(남은 날):** 어떤 조건을 맞춰도 첫날 약 40위 곡이 약 160위 곡보다 {r2.min():.0f}–{r2.max():.0f}일 더 남습니다.\n"
-                f"- **오른쪽(새 나라):** 순위가 좋은 곡이 오히려 새 나라가 {abs(eff.loc[('RQ3', 'D'), 'effect']):.1f}곳 적어 보입니다. "
-                f"그런데 아티스트가 전에 들어갔던 나라 수까지 맞추면 차이가 {eff.loc[('RQ3', 'E'), 'effect']:+.2f}곳으로 거의 사라집니다.\n"
-                "- 가는 선(그럴듯한 범위)이 0을 넘나들면, 차이가 있다고 말하기 어렵다는 뜻입니다.")
-    bridge("첫날 순위로는 오래 남을 곡은 알아봐도, 퍼질 곡은 알아보지 못했습니다. 그럼 곡의 소리는 다를까요?")
+
+def render_data1(lang, ko):
+    """lang = app.py의 load_language_data() 결과 (pairs, iso 사용), ko = 나라 코드 → 한글 이름 함수."""
+    if not data1_ready():
+        st.warning("Data 1 결과 폴더(data1/)를 찾을 수 없습니다.")
+        return
+    d = load_data1()
+    songs, meta, iso = d["songs"], d["meta"], lang["iso"]
+    pb = d["predict_big"]["score"]
 
     # ④ 소리 지도
     st.divider()
@@ -301,44 +241,7 @@ def render_data1(lang, ko):
         st.caption("같은 아티스트의 곡이 배우는 쪽과 확인하는 쪽에 함께 들어가지 않도록 나눠 다섯 번 확인한 평균입니다.")
     st.markdown("- **첫 주 반응**을 더하면 두 그림 모두 맞히는 비율이 올라갑니다.\n"
                 "- **소리**를 더하면 오르지 않고, 소리 특징을 모두 넣으면 오히려 떨어집니다. 쓸모없는 정보가 많아 헷갈리기 때문입니다.")
-    bridge("퍼질 곡을 알려준 것은 소리가 아니라, 첫 주에 실제로 어느 나라에서 들렸는지였습니다. 그럼 곡은 어느 나라로 건너갈까요?")
-
-    # ⑥ Data 2로
-    st.divider()
-    st.markdown("#### ⑥ 곡은 어느 나라로 건너갔을까? → Data 2로")
-    st.caption("한 나라에서 시작해 몇 주에 걸쳐 퍼진 곡을 고르면, 출발 나라에서 새로 들어간 나라로 선을 긋습니다. 선 색은 Data 2와 같습니다: 주황 = 출발 나라와 같은 말, 파랑 = 다른 말.")
-    ids = meta["bridge_ids"]
-    a, b = st.columns([2, 1])
-    sid = a.selectbox("곡 고르기", ids, key="d1_bridge_song",
-                      format_func=lambda i: f"{by_id.loc[i, 'title']} · {by_id.loc[i, 'artist']} ({ko(by_id.loc[i, 'first_country'])}에서 시작)")
-    e = d["entries"].loc[d["entries"]["song_id"].eq(sid)]
-    origin = e.loc[e["lag_day"].eq(0), "country"].iloc[0]
-    later = e.loc[e["lag_day"].gt(0)].sort_values("lag_day").copy()
-    pr2 = lang["pairs"].loc[lang["pairs"]["source_market"].eq(origin)].set_index("target_market")
-    later["shared"] = later["country"].map(pr2["shared_official_language"]).fillna(0).astype(int)
-    later["migration"] = later["country"].map(pr2["migration_flow_estimate"])
-    others = [m for m in meta["markets59"] if m != origin]
-    base = pr2["shared_official_language"].reindex(others).mean()
-    b.metric(f"새로 들어간 {len(later)}곳 중 같은 말을 쓰는 나라 (출발: {ko(origin)})",
-             f"{int(later['shared'].sum())}곳 ({pct(later['shared'].mean())})", help=f"비교: 59개 나라 전체에서 같은 말을 쓰는 나라는 {pct(base)}")
-    b.caption(f"비교: 59개 나라 전체에서 같은 말을 쓰는 나라는 {pct(base)}")
-    fig = go.Figure()
-    shown = set()
-    for row in later.itertuples():
-        mig = "자료 없음" if pd.isna(row.migration) else f"{row.migration:,.0f}명"
-        fig.add_trace(go.Scattergeo(locations=[iso.get(origin), iso.get(row.country)], locationmode="ISO-3", mode="lines",
-                                    line=dict(width=1.8, color=LANG_COLORS[row.shared]), opacity=0.7, name=LANG_NAMES[row.shared],
-                                    showlegend=row.shared not in shown,
-                                    hovertemplate=f"{ko(origin)} → {ko(row.country)}<br>{row.lag_day}일째에 처음 오름<br>{LANG_NAMES[row.shared]}"
-                                                  f"<br>두 나라 사이 이주한 사람(추정, 연평균): {mig}<extra></extra>"))
-        shown.add(row.shared)
-    fig.add_trace(go.Scattergeo(locations=[iso.get(origin)], locationmode="ISO-3", mode="markers", marker=dict(size=15, color="#222", symbol="star"),
-                                text=[f"{ko(origin)} · 첫날"], hoverinfo="text", showlegend=False))
-    fig.update_layout(title=f"{by_id.loc[sid, 'title']} · {by_id.loc[sid, 'artist']}: {ko(origin)}에서 출발해 90일 안에 새로 들어간 나라 {len(later)}곳 (n=1곡)",
-                      height=460, margin=dict(l=0, r=0, t=45, b=0), geo=GEO_LAYOUT, legend=dict(orientation="h", y=-0.02, x=0))
-    st.plotly_chart(fig, width="stretch")
-    st.caption("선은 단순하게 출발 나라에서 그었습니다. 실제로는 중간에 들른 나라를 거쳐 건너갔을 수도 있습니다. 전 세계 동시 발매곡은 시차 때문에 한 나라에서 먼저 시작한 것처럼 보여 목록에서 뺐습니다.")
-    st.success("➜ **Data 2:** 곡 하나로는 우연일 수 있습니다. 모든 곡과 모든 나라쌍으로 넓혀, 노래가 사람이 많이 오가는 길과 같은 말을 쓰는 길로 더 많이 건너갔는지 Data 2 탭에서 따져 봅니다.")
+    bridge("퍼질 곡을 알려준 것은 소리가 아니라, 첫 주에 실제로 어느 나라에서 들렸는지였습니다. 국가 사이의 이주·언어와 확산 경로는 Data 2에서 이어서 살펴봅니다.")
 
     st.divider()
     with st.expander("자료와 한계"):
@@ -346,17 +249,9 @@ def render_data1(lang, ko):
             "- 2017–2018년 Spotify 나라별 일간 차트(59개 나라, Global 차트는 나라 수에서 뺌). 곡은 Spotify 곡 번호로 구분했고, 처음 차트에 오른 날부터 90일을 모두 볼 수 있는 곡만 썼습니다.\n"
             "- 나라마다 차트를 기록하기 시작한 날이 달라, 기록이 없는 날을 '차트에 없었던 날'로 세지 않았습니다.\n"
             "- 같은 곡이 리믹스·재발매로 다른 곡 번호를 가진 경우는 따로 셉니다.\n"
-            "- ③의 결과는 함께 나타나는 경향이며, 첫날 순위가 오래 남게 만든다는 원인과 결과를 증명하지 않습니다.\n"
             f"- ④·⑤의 음향 분석은 음향 자료가 붙은 곡(차트 곡의 {100 * ac['matched'] / ac['chart_tracks']:.0f}%)만 봅니다. 유명한 곡에 음향 자료가 더 많이 있을 수 있어 전체 곡으로 넓혀 말할 수 없습니다.")
     with st.expander("통계를 아는 사람용: 자세한 숫자와 방법"):
         st.markdown(
-            "- ③: 첫날 상대 순위(0 = 1위)의 0.8→0.2 대조. 남은 날 = 2–90일 고유 등장일(89일 상한을 반영한 모형), 새 나라 = 첫날 뒤 추가 진입 국가 수(진입 여부와 규모의 2단계 결합 기대값). "
-            "단계 B(초기 인기·확산) → C(+아티스트·레이블 사전 곡 수) → D(+최초 시장·연월·요일) → E(D + 아티스트 사전 진출 국가·레이블 사전 스트리밍). 95% 구간은 첫 표기 아티스트×최초 시장 집합 이중 군집.\n"
             "- ⑤ 왼쪽: 릿지 로지스틱, 학습 2017-01-02~10-03, 시간 간격(purge) 뒤 검증 2018-01-01~04-02의 ROC-AUC. 테스트 집단은 쓰지 않음.\n"
             "- ⑤ 오른쪽: 아티스트 분리 5겹 교차검증 ROC-AUC. A=연도·최초 시장, B=A+첫 주 차트 반응, C=B+대표 음향 11개, D=B+학습 자료에서 계산한 전체 음향 PCA.\n"
             "- ④: Essentia 음향 특징 830개 표준화 PCA. 막대는 선택한 가로축 점수의 5분위별 8–90일 신규 국가 진입 비율, 차이는 카이제곱 검정(자유도 4).")
-        e = d["effects"]
-        st.dataframe(pd.DataFrame({"결과": np.where(e["rq"].eq("RQ2"), "남은 날(일)", "새 나라(곳)"), "단계": e["step"].map(STEPS),
-                                   "차이": e["effect"].map("{:+.3f}".format),
-                                   "95% 구간": [f"{lo:+.3f} ~ {hi:+.3f}" for lo, hi in zip(e["ci_low"], e["ci_high"])], "n": e["n"]}),
-                     hide_index=True, width="stretch")

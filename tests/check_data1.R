@@ -1,0 +1,85 @@
+# Run from repository root. No regression/PCA analysis refits in this test.
+setwd('shiny')
+library(shiny);library(plotly)
+n<-read.csv('analysis_data/02_derived/migration_network/app_support/market_names_ko.csv')
+ko<-function(x){r<-n$name_ko[match(x,n$market)];ifelse(is.na(r),x,r)}
+fmt_int<-function(x)formatC(round(x),format='f',digits=0,big.mark=',')
+bridge<-function(...)div(...)
+mc<-read.csv('analysis_data/02_derived/migration_network/matched_markets.csv')
+iso3_of<-setNames(mc$migration_iso3,mc$spotify_iso2)
+GEO_LAYOUT<-list(showland=TRUE,projection=list(type='natural earth'))
+source('data1_research.R',encoding='UTF-8')
+stopifnot(D1R_META$eda_n==34008L,W$n==12788L,W$n_same==11632L,
+ sum(D1R$longevity$n)==34008L,
+ length(unique(D1R$calendar$country))==59L,
+ sum(D1R$early_bins$n[D1R$early_bins$observation_days==1])==34008L)
+stopifnot(nrow(d1r_calendar_subset(character(),as.Date(c('2017-01-01','2018-12-31'))))==0L)
+x<-d1r_calendar_subset(c('us','gb'),as.Date(c('2017-01-01','2018-12-31')))
+stopifnot(nrow(x)==1460L,setequal(x$country,c('us','gb')))
+x<-d1r_calendar_subset('vn',as.Date(c('2017-01-01','2017-01-10')))
+stopifnot(nrow(x)==10L,!any(x$chart_observed))
+html<-htmltools::renderTags(data1_ui())$html
+for(s in c('연구 개요','EDA','RQ1 · RQ2 · RQ3','음향 특성','연구 결과','RQ1','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days','d1r_result_models','d1r_result_quiet','d1r_result_auc'))stopifnot(grepl(s,html,fixed=TRUE))
+# Pair inputs are inside the longevity EDA pane, with no standalone map tab.
+position<-function(marker)max(gregexpr(marker,html,fixed=TRUE)[[1]])
+stopifnot(!grepl('data-value="maps"',html,fixed=TRUE),
+ position('id="d1r_pair"')>position('data-value="지속성과 확산"'),
+ position('id="d1r_pair"')<position('data-value="analysis"'),grepl(D1R_COPY$pair_transition,html,fixed=TRUE))
+ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
+stopifnot(!anyDuplicated(ids))
+D1R_FIGURES<-read.csv('data1_research/figures.csv')
+stopifnot(!grepl('전체 EDA 그림',html,fixed=TRUE),!grepl('d1r_saved_figure',html,fixed=TRUE))
+stopifnot(nrow(D1R_FIGURES)==90L,all(file.exists(file.path('data1_research/figures',paste0(D1R_FIGURES$id,'.png')))))
+# Original coefficient/AUC results remain the current team values.
+stopifnot(abs(W$models$est[4]-.05410640618026149)<1e-14,
+ abs(W$auc$auc[3]-.7661752181500873)<1e-14)
+testServer(data1_server,{
+ session$setInputs(d1r_countries=c('us','gb'),d1r_dates=as.Date(c('2017-01-01','2018-12-31')),
+  d1r_market=c('us','jp'),d1r_metric='mean_streams',d1r_initial='1',d1r_pair='1',d1r_map_day=89)
+ stopifnot(nrow(calendar())==1460L,nrow(early())>0)
+ for(id in c('d1r_p1_distribution','d1r_p1_relation','d1r_example_steps','d1r_calendar','d1r_market_plot','d1r_pop_days','d1r_pop_markets','d1r_longevity','d1w_models','d1w_auc','d1r_map_spread','d1r_map_stay','d1r_pair_curve','d1r_result_models','d1r_result_quiet','d1r_result_auc')){
+   z<-output[[id]];stopifnot(nchar(z)>100);cat('PASS render',id,'\n')
+ }
+ result<-jsonlite::fromJSON(output$d1r_result_models,simplifyVector=FALSE)
+ stopifnot(all(abs(unlist(result$x$data[[1]]$x)-W$models$est)<1e-14))
+ result<-jsonlite::fromJSON(output$d1r_result_quiet,simplifyVector=FALSE)
+ stopifnot(all(abs(unlist(result$x$data[[1]]$x)-c(W$models$est[4],W$quiet_fit$est))<1e-14))
+ result<-jsonlite::fromJSON(output$d1r_result_auc,simplifyVector=FALSE)
+ added<-Filter(function(x)identical(x$name,'체류일 추가'),result$x$data)
+ stopifnot(length(added)==1,all(abs(unlist(added[[1]]$x)-W$auc$auc[c(3,5)])<1e-14))
+ stopifnot(all(abs(W$gain$diff-(W$auc$auc[c(3,5)]-W$auc$auc[c(2,4)]))<1e-14))
+ longevity<-jsonlite::fromJSON(output$d1r_longevity,simplifyVector=FALSE)
+ stopifnot(identical(unlist(longevity$x$layout$xaxis$categoryarray),c('1–7일','8–30일','31–60일','61–90일')))
+ widget<-jsonlite::fromJSON(output$d1r_calendar,simplifyVector=FALSE)
+ stopifnot(identical(widget$x$layout$xaxis$type,'date'))
+ session$setInputs(d1r_countries=character())
+ stopifnot(nrow(calendar())==0L,grepl('표시 시장 0',output$d1r_calendar_meta))
+ e<-tryCatch({output$d1r_calendar;FALSE},error=function(e)inherits(e,'shiny.silent.error'));stopifnot(e)
+ session$setInputs(d1r_metric='mean_share',d1r_initial='7')
+ stopifnot(nchar(output$d1r_market_plot)>100,sum(early()$n)==34008L)
+})
+cat('PASS Data1 cohort, filters, old/new outputs, UI IDs, 90 figures and original RQ values\n')
+
+stopifnot(all(vapply(c("id=\"d1_sound_map\"", "id=\"di_variance\"", "id=\"di_loading_family\"", "id=\"d1_ax_x\""), function(x) grepl(x,html,fixed=TRUE), logical(1))))
+cat("PASS Restored audio PCA UI and controls\n")
+
+# New composition must move original audio nodes intact, without duplicated output IDs.
+parts<-d1r_legacy_parts()
+stopifnot(length(parts$rq)==3L,length(parts$audio)==2L,
+ position('id="d1_sound_map"')>position('data-value="audio"'),
+ position('id="d1_sound_map"')<position('data-value="results"'),
+ position('id="d1w_models"')>position('data-value="analysis"'),
+ position('id="d1w_models"')<position('data-value="audio"'),
+ W$events==382L,identical(W$recon$tracks,c(17928L,7108L,2988L,5984L)),all(W$recon$median_markets==1))
+canonical<-function(x)gsub("[[:space:]]+","",x)
+for(node in parts$audio)stopifnot(grepl(canonical(as.character(node)),canonical(html),fixed=TRUE))
+testServer(data1_server,{
+ session$setInputs(di_pc='PC1',d1_ax_x='PC1',d1_ax_y='PC2',d1_audio_single=FALSE,
+  di_sample='전체 곡',di_outcome='진입곡의 추가 국가 수',di_stage='첫 주 반응 추가',di_cv_sample='전체 곡')
+ for(id in c('di_variance','di_loading_family','d1_sound_map','di_global_forest','di_global_onset','di_expansion_forest','di_cv')){
+  stopifnot(nchar(output[[id]])>100);cat('PASS preserved audio',id,'\n')
+ }
+ session$setInputs(di_pc='PC3',d1_ax_x='PC3',d1_audio_single=TRUE,di_sample='첫 주 1개국 차트 곡',di_cv_sample='첫 주 1개국 차트 곡')
+ for(id in c('di_loading_family','d1_sound_map','di_expansion_forest','di_cv'))stopifnot(nchar(output[[id]])>100)
+})
+cat('PASS Five-section storyline, exact original audio UI nodes, audio filters and event counts\n')
