@@ -29,10 +29,9 @@ d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$a
   tabPanel('RQ1 · 관련성',value='rq1',z$rq[[1]],
    p(sprintf('이후 신규 진입 비율: 첫 주 1–3일 %.2f%% / 4–7일 %.2f%%',100*W$groups$any_new[1],100*W$groups$any_new[2])),
    d1r_next(D1R_J$rq_next[[1]])),
-  tabPanel('RQ2 · 초기 확산',value='rq2',z$rq[[2]],helpText('서로 다른 집단의 비교입니다. 추정치 감소를 특정 비율의 인과적 매개효과로 해석하지 않습니다.'),d1r_next(D1R_J$rq_next[[2]])),
+  tabPanel('RQ2 · 초기 확산',value='rq2',z$rq[[2]],d1r_next(D1R_J$rq_next[[2]])),
   tabPanel('RQ3 · 예측 정보',value='rq3',z$rq[[3]],
-   helpText(sprintf('양성 사건 %s / %s곡 (%.2f%%) · 릿지 로지스틱 · 아티스트 분리 5-fold CV. 시간순 외부 테스트가 아닙니다.',fmt_int(W$events),fmt_int(W$n_auc),100*W$events/W$n_auc)),
-   tags$details(tags$summary('실제 AUC 증가분과 부트스트랩 95% 구간'),tableOutput('d1r_gain_table'),p('증가분의 구간이며 각 AUC 자체의 구간이 아닙니다.')),d1r_next(D1R_J$rq_next[[3]])))))
+   d1r_next(D1R_J$rq_next[[3]])))))
 }
 d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
  tagList(h2(j$main_question),p(j$main_ko),d1r_flow('Project 1 · Discovery','Project 2 · Exploration','Project 3 · Data Understanding','RQ → 관련성 → 예측','음향 특성 확장 → 연구 결과'),

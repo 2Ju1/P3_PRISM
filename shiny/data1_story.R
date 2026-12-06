@@ -135,12 +135,13 @@ data1_ui <- function() {
       p("첫 주에 이미 다른 나라 차트에 오른 곡을 빼고 다시 비교합니다."),
       fluidRow(column(5, plotlyOutput("d1w_early", height = "380px")), column(7, plotlyOutput("d1w_quiet", height = "380px"))),
       d1_key(sprintf("2–7일에 퍼지지 않은 곡만 보면 차이는 %+.3f곳에서 %+.3f곳으로", m4$est, q$est)),
-      d1_note("줄어들지만 남음 · 상당 부분은 첫 주에 이미 시작된 확산과 겹침")),
+      p(sprintf("첫 주에 이미 퍼진 곡은 %s곡(%.0f%%)뿐이지만, 이 중 %.0f%%가 8–90일에도 새 나라에 갔습니다. 나머지 곡은 %.1f%%입니다.",
+                fmt_int(W$early$n[2]), 100 * W$early$n[2] / sum(W$early$n), 100 * W$early$any_new[2], 100 * W$early$any_new[1])),
+      p(sprintf("이 곡들을 빼면 차이는 약 %s로 줄지만 0이 되지는 않았습니다. 오래 머문 곡이 더 퍼진 차이의 상당 부분은 원래 잘 퍼지는 곡과 겹치고, 나머지는 남았습니다.", d1_pct(q$est / m4$est)))),
 
-    d1_block("RQ 3 · 이 조건들을 알아도, 첫 주 차트 체류일이 예측에 도움이 될까?",
+    d1_block("RQ 3 · 이 조건들을 알면, 첫 주 차트 체류일이 예측에 도움이 될까?",
       fluidRow(column(7, plotlyOutput("d1w_auc", height = "400px")), column(5, plotlyOutput("d1w_gain", height = "400px"))),
-      d1_key(sprintf("ROC-AUC %.3f → %.3f, 2–7일 확산까지 알면 %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5])),
-      d1_note("ROC-AUC는 정답률이 아니라 퍼진 곡을 위에 놓는 능력 (0.5 = 무작위 순위)")),
+      d1_key(sprintf("ROC-AUC %.3f → %.3f, 2–7일 확산까지 알면 %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5]))),
 
     d1_block("정리: 오래 남는 것은 영향을 덜 주고, 대부분은 처음부터 반응이 컸던 곡에서 나온 결과입니다",
       tags$ul(
