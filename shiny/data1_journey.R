@@ -19,7 +19,7 @@ d1r_legacy_parts<-function(){
  list(rq=blocks[grepl('^RQ [123] ',labels)],audio=blocks[grepl('^[12]\\. ',labels)],methods=blocks[labels=='분석 대상'],summary=blocks[grepl('^정리:',labels)])
 }
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
- h2('Beyond Popularity: Does the Music Itself Matter?'),p('차트 반응뿐 아니라 음악 자체의 특성도 국가 간 확산에 관한 정보를 제공할까요?'),
+ h2('Beyond Popularity: Does the Music Itself Matter?'),p('Do audio features provide information about international diffusion beyond chart behaviour?'),
  div(class='d1-page d1-audio-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
 d1r_design_ui<-function()d1r_block('Research Design · 초기 반응과 이후 성과의 분리',
  d1r_flow('Day 1–7 · 초기 정보','X · 최초 시장에서 등장한 일수 (1–7일)','Day 8–90 · 이후 성과','Y1 · 처음 진입한 신규 국가 수 / Y2 · 신규 진입 여부'),

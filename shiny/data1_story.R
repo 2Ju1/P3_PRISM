@@ -150,46 +150,46 @@ data1_ui <- function() {
       d1_note("처음부터 반응이 컸던 곡: 첫날 재생 수가 많거나 아티스트·음반사의 뒷받침이 있던 곡. 우리가 맞춘 조건은 이 범위까지입니다.")),
 
     div(class = "d1-transition",
-      div(h2("음악 자체의 특성에 주목하다"),
-          p("앞서 차트 성과를 통해 음악의 인기와 확산 패턴을 살펴보았습니다.", br(),
-            "그렇다면 음악을 구성하는 음향 특성은 인기와 국가 간 확산에 어떤 관계를 가질까요?")),
+      div(h2("Turning to the Music Itself"),
+          p("We have examined popularity and diffusion through chart behaviour.", br(),
+            "How are audio features associated with popularity and international diffusion?")),
       tags$svg(`viewBox` = "0 0 220 44", `aria-hidden` = "true",
         tags$path(d = "M2 22 H28 L37 16 L46 30 L57 6 L68 38 L79 18 L90 25 L101 11 L112 33 L123 19 L134 25 L145 4 L156 40 L167 16 L178 27 L188 22 H218",
                   fill = "none", stroke = "#4C9270", `stroke-width` = "2.5", `stroke-linecap` = "round", `stroke-linejoin` = "round"))),
 
-    d1_block("1. 확산된 곡은 음향 특성이 다를까?",
-    h3("① PCA 분석 및 해석", class = "d1-section"),
-    d1_key(sprintf("분석 %s곡 · 원본 음향 변수 %s개",
+    d1_block("1. Do internationally diffused songs have distinct audio features?",
+    h3("① PCA Analysis and Interpretation", class = "d1-section"),
+    d1_key(sprintf("%s songs analysed · %s PCA input features",
       fmt_int(nrow(audio$songs)), fmt_int(D1$audio_counts$raw_features))),
     div(class = "d1-chart", plotlyOutput("di_variance", height = "390px")),
-    selectInput("di_pc", "범주별 기여를 볼 주성분", choices = audio_pc, selected = "PC1"),
+    selectInput("di_pc", "Principal component for category contributions", choices = audio_pc, selected = "PC1"),
     div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
-    d1_note("주파수의 대역을 나눠 측정해 주파수 관련 변수가 많습니다.", br(),
-            "진한 막대가 연한 막대보다 상대적으로 길면 해당 PC에서 변수 개수 대비 기여가 큰 것으로 해석할 수 있습니다."),
-    h3("② 확산곡과 미확산곡 비교", class = "d1-section"),
-    fluidRow(column(4, selectInput("d1_ax_x", "가로축", d1_pc_choices, "PC1")),
-             column(4, selectInput("d1_ax_y", "세로축", d1_pc_choices, "PC2")),
-             column(4, checkboxInput("d1_audio_single", "첫 주 1개국 출발 곡", FALSE))),
+    d1_note("Frequency bands are measured separately, so frequency-related features are numerous.", br(),
+            "When the dark bar is proportionally longer than the light bar, that feature category contributes more to the selected PC than its feature count would suggest."),
+    h3("② Comparing Diffused and Non-diffused Songs", class = "d1-section"),
+    fluidRow(column(4, selectInput("d1_ax_x", "Horizontal axis", d1_pc_choices, "PC1")),
+             column(4, selectInput("d1_ax_y", "Vertical axis", d1_pc_choices, "PC2")),
+             column(4, checkboxInput("d1_audio_single", "Songs charting in one country in the first week", FALSE))),
     div(class = "d1-chart", plotlyOutput("d1_sound_map", height = "500px")),
-    d1_note("'퍼진 곡'은 8–90일 사이 새 나라에 한 곳 이상 진입한 곡입니다."),
-    d1_key("전체 음향 패턴에서는 확산곡의 뚜렷한 공통점을 발견하지 못했습니다."),
-    d1_note("이제 개별 음향 특성을 살펴봅니다.")),
+    d1_note("A diffused song entered at least one additional country chart on days 8–90."),
+    d1_key("In the visualised principal-component space, diffused and non-diffused songs are not clearly separated."),
+    d1_note("We next examine individual audio features.")),
 
-    d1_block("2. 어떤 음향 특성이 음악의 인기와 확산에 관련될까?",
-    h3("① 음향 특성과 글로벌 인기의 관계", class = "d1-section"),
+    d1_block("2. Which audio features are associated with popularity and international diffusion?",
+    h3("① Audio Features and Global Popularity", class = "d1-section"),
     div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
-    d1_note("대표 음향 변수 11개·95% 신뢰구간. 소리 시작 빈도의 표준편차가 1 높아질 때 Global 90일 스트리밍은 약 41% 높은 방향이었습니다 (FDR q=0.028).", br(), "소리 시작 빈도는 새 음이나 박자가 시작되는 빈도입니다."),
+    d1_note("Eleven representative audio features with 95% confidence intervals. A one-standard-deviation higher Onset Rate was associated with approximately 41% higher 90-day Global chart streams (FDR q=0.028).", br(), "Onset Rate measures how often new notes or rhythmic events begin."),
     div(class = "d1-chart", plotlyOutput("di_global_onset", height = "390px")),
-    h3("② 음향 특성과 국가 간 확산의 관계", class = "d1-section"),
-    fluidRow(column(4, selectInput("di_sample", "분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "결과", c("진입곡의 추가 국가 수", "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "보정 수준", c("배경 보정", "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
+    h3("② Audio Features and International Diffusion", class = "d1-section"),
+    fluidRow(column(4, selectInput("di_sample", "Analysis sample", c("All songs" = "전체 곡", "Songs charting in one country in the first week" = "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "Outcome", c("Additional countries among entrants" = "진입곡의 추가 국가 수", "Entry into a new country" = "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "Adjustment", c("Background factors" = "배경 보정", "Plus first-week chart behaviour" = "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
     div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
-    d1_note("전체 곡에서 첫 주 반응을 고려하면 소리의 밝기(고음 성분의 상대적 강도)는 진입곡의 추가 국가 수와 음의 관계를 보였습니다.", br(), "새 국가 진입 여부에서는 FDR 보정 후 유의한 음향 변수가 없었습니다."),
-    h3("③ 무엇을 알면 확산될 곡을 예측할 수 있을까?", class = "d1-section"),
+    d1_note("After adjusting for first-week chart behaviour, spectral brightness was negatively associated with the number of additional countries among songs that entered a new country chart.", br(), "No audio feature was significant for entry into a new country after FDR correction."),
+    h3("③ What Helps Predict International Diffusion?", class = "d1-section"),
     div(class = "d1-chart", plotlyOutput("d1_score_big", height = "350px")),
-    selectInput("di_cv_sample", "예측 분석 표본", c("전체 곡", "첫 주 1개국 차트 곡"), selected = "전체 곡"),
+    selectInput("di_cv_sample", "Prediction sample", c("All songs" = "전체 곡", "Songs charting in one country in the first week" = "첫 주 1개국 차트 곡"), selected = "전체 곡"),
     div(class = "d1-chart", plotlyOutput("di_cv", height = "460px")),
-    d1_note("아티스트 분리 5-fold 교차검증입니다. ROC-AUC는 순위 구분 능력, PR-AUC는 드문 진입곡의 탐지 성능을 보여줍니다."),
-    bridge("➜ 퍼질 곡을 알려준 것은 소리가 아니라 첫 주에 실제로 일어난 일이었습니다.")),
+    d1_note("Artist-grouped 5-fold Cross-validation. ROC-AUC measures ranking discrimination; PR-AUC evaluates detection of the less common entry events."),
+    bridge("First-week chart behaviour provided more predictive information about international diffusion than audio features.")),
 
   )
 }
@@ -259,30 +259,28 @@ data1_server <- function(input, output, session) {
   output$d1_sound_map <- renderPlotly({
     a <- d1_audio(); req(input$d1_ax_x, input$d1_ax_y)
     fig <- plot_ly()
-    groups <- list(list(0, "퍼지지 않은 곡", D1_GRAY, 0.45), list(1, "퍼진 곡", D1_SPREAD, 0.9))
+    groups <- list(list(0, "Non-diffused songs", D1_GRAY, 0.45), list(1, "Diffused songs", D1_SPREAD, 0.9))
     for (g in groups) {
       d <- a[a$expanded == g[[1]], ]
       fig <- fig %>% add_trace(type = "scattergl", mode = "markers", x = d[[input$d1_ax_x]], y = d[[input$d1_ax_y]],
-                               name = sprintf("%s (%s곡)", g[[2]], fmt_int(nrow(d))),
+                               name = sprintf("%s (%s)", g[[2]], fmt_int(nrow(d))),
                                marker = list(size = 7, color = g[[3]], opacity = g[[4]], line = list(color = "white", width = 0.5)),
-                               text = sprintf("%s · %s<br>8–90일 새 나라 %d곳", d$title, d$artist, d$new_after), hoverinfo = "text")
+                               text = sprintf("%s · %s<br>New countries on days 8–90: %d", d$title, d$artist, d$new_after), hoverinfo = "text")
     }
     # 소리가 아주 특이한 몇 곡 때문에 나머지가 한쪽에 몰리지 않도록, 가운데 99% 곡이 보이게 축 범위를 잡는다.
     span <- function(v) { q <- stats::quantile(v, c(0.005, 0.995)); q + c(-1, 1) * 0.08 * diff(q) }
     rx <- span(a[[input$d1_ax_x]]); ry <- span(a[[input$d1_ax_y]])
-    hidden <- sum(a[[input$d1_ax_x]] < rx[1] | a[[input$d1_ax_x]] > rx[2] | a[[input$d1_ax_y]] < ry[1] | a[[input$d1_ax_y]] > ry[2])
-    fig %>% layout(title = "소리 지도: 가까운 점일수록 소리가 비슷함", margin = list(t = 50, b = 100),
+    fig %>% layout(title = "Audio feature map: closer points represent more similar songs", margin = list(t = 50, b = 100),
                    xaxis = list(title = input$d1_ax_x, zeroline = FALSE, range = rx),
                    yaxis = list(title = input$d1_ax_y, zeroline = FALSE, range = ry),
-                   legend = list(orientation = "h", y = -0.2, x = 0),
-                   annotations = list(list(x = 1, y = 1, xref = "paper", yref = "paper", xanchor = "right", showarrow = FALSE,
-                                           text = sprintf("소리가 아주 특이한 %d곡은 그림 밖", hidden), font = list(color = "#666", size = 11))))
+                   legend = list(orientation = "h", y = -0.2, x = 0))
   })
   # 전체 차트 곡의 시간 분리 검증 ROC-AUC
   output$d1_score_big <- renderPlotly({
-    d1_score_bars(c("첫날에 알 수 있는 정보", "+ 첫 주에 차트에 있던 날 수", "+ 첫 주에 새로 들어간 나라 수", "+ 첫 주 정보 둘 다"),
+    d1_score_bars(c("Day-one information", "+ first-week chart days", "+ new countries in week one", "+ both first-week measures"),
                   D1$predict_big$score, c(D1_GRAY, D1_SPREAD, D1_SPREAD, D1_SPREAD),
-                  sprintf("전체 곡: 2018년 초 곡으로 확인 (n=%s곡)", fmt_int(D1$split$n[D1$split$role == "validation"])))
+                  sprintf("All chart songs: validation on early-2018 songs (n=%s)", fmt_int(D1$split$n[D1$split$role == "validation"]))) %>%
+      layout(xaxis = list(title = "ROC-AUC (0.5 = chance ranking)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")))
   })
 
 }
