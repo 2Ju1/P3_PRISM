@@ -136,7 +136,7 @@ data1_ui <- function() {
       d1_key(sprintf("2–7일에 퍼지지 않은 곡만 보면 차이는 %+.3f곳에서 %+.3f곳으로", m4$est, q$est)),
       d1_note("줄어들지만 남음 · 상당 부분은 첫 주에 이미 시작된 확산과 겹침")),
 
-    d1_block("RQ 3 · 이 조건들을 알아도, 첫 주에 머문 날이 예측에 도움이 될까?",
+    d1_block("RQ 3 · 이 조건들을 알아도, 첫 주 차트 체류일이 예측에 도움이 될까?",
       fluidRow(column(7, plotlyOutput("d1w_auc", height = "400px")), column(5, plotlyOutput("d1w_gain", height = "400px"))),
       d1_key(sprintf("ROC-AUC %.3f → %.3f, 2–7일 확산까지 알면 %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5])),
       d1_note("ROC-AUC는 정답률이 아니라 퍼진 곡을 위에 놓는 능력 (0.5 = 무작위 순위)")),
@@ -145,7 +145,7 @@ data1_ui <- function() {
       tags$ul(
         tags$li(sprintf("첫날 재생 수·시작 나라·아티스트·음반사가 비슷한 곡끼리 비교해도, 첫 주에 하루 더 머문 곡은 새 나라에 %.3f곳 더 갔습니다.", m4$est)),
         tags$li(sprintf("그런데 첫 주(2–7일)에 이미 다른 나라로 퍼진 곡을 빼면 그 차이는 %.3f곳으로, 약 %s로 줄어듭니다.", q$est, d1_pct(q$est / m4$est))),
-        tags$li(sprintf("퍼질 곡을 가려내는 힘(ROC-AUC)은 첫날 조건만으로 %.3f이고, 첫 주에 머문 날을 더하면 %+.3f 늘어납니다.", au$auc[2], W$gain$diff[1]))),
+        tags$li(sprintf("퍼질 곡을 가려내는 힘(ROC-AUC)은 첫날 조건만으로 %.3f이고, 첫 주 차트 체류일을 더하면 %+.3f 늘어납니다.", au$auc[2], W$gain$diff[1]))),
       d1_note("처음부터 반응이 컸던 곡: 첫날 재생 수가 많거나 아티스트·음반사의 뒷받침이 있던 곡. 우리가 맞춘 조건은 이 범위까지입니다.")),
 
     div(class = "d1-transition",
@@ -255,7 +255,7 @@ data1_server <- function(input, output, session) {
   output$d1w_gain <- renderPlotly({
     z <- W$gain
     d1_range(c("첫날 조건에 더할 때", "2–7일 확산까지 알 때"), 100 * z$diff, 100 * z$lo, 100 * z$hi, "%+.1f",
-             "첫 주 머문 날을 더해 오른 폭", "ROC-AUC 차이 (%p)")
+             "첫 주 차트 체류일을 더해 오른 폭", "ROC-AUC 차이 (%p)")
   })
 
   # 더 알아보기: 소리 지도
