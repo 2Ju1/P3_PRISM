@@ -832,6 +832,10 @@ ui <- navbarPage(
   )
 )
 
+# Shared Data1-style presentation; original controls and server remain unchanged.
+source("prism_ui.R", local = TRUE, encoding = "UTF-8")
+ui <- prism_style_ui(ui)
+
 # ---- 6. Server: 입력이 바뀔 때 계산하고 화면을 갱신 -------------------------
 # Shiny의 핵심 흐름:
 # input 변경 -> selected() -> selected_x() -> result() -> 여러 output 자동 갱신

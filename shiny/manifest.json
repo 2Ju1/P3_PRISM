@@ -2204,7 +2204,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "72af7a6ac61e0077c5f7a5637f3e83ed"
+      "checksum": "51a948ae10db619953b43a9bb54ed68c"
     },
     "data1_audio_module.R": {
       "checksum": "0f51bfdd5d7778e93abff5da12837635"
@@ -2613,6 +2613,9 @@
     },
     "our_shoes/Seungyeon_Shoes_2.jpg": {
       "checksum": "ecf7a8ac053a5caa6a72ec14dcee7873"
+    },
+    "prism_ui.R": {
+      "checksum": "8369b699467ad3d718a2e61c431e127e"
     },
     "selfcheck/labels.csv": {
       "checksum": "add9f56dea854746a2683d48f2ab53b6"
@@ -8631,6 +8634,9 @@
     },
     "shoes/2000.png": {
       "checksum": "521dadadeb8c21e3d43570157bf2401a"
+    },
+    "www/prism-theme.css": {
+      "checksum": "1e1d35e586877bceb1223c0721ac680d"
     }
   },
   "users": null
