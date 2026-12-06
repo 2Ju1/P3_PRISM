@@ -16,7 +16,7 @@ d1r_legacy_parts<-function(){
  u<-data1_existing_ui();blocks<-Filter(function(z)inherits(z,'shiny.tag')&&identical(z$name,'div')&&grepl('d1-block',paste(z$attribs$class)),u$children)
  title<-function(z)paste(unlist(z$children[[1]]$children),collapse='')
  labels<-vapply(blocks,title,character(1))
- list(rq=blocks[grepl('^RQ [123] ',labels)],audio=blocks[grepl('^[12]\\. ',labels)],methods=blocks[labels=='분석 대상'])
+ list(rq=blocks[grepl('^RQ [123] ',labels)],audio=blocks[grepl('^[12]\\. ',labels)],methods=blocks[labels=='분석 대상'],summary=blocks[grepl('^정리:',labels)])
 }
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
  h2('Beyond Popularity: Does the Music Itself Matter?'),p('차트 반응뿐 아니라 음악 자체의 특성도 국가 간 확산에 관한 정보를 제공할까요?'),
@@ -61,7 +61,9 @@ d1r_audio_finding_ui<-function(){x<-audio$cv
  p('이 매칭 집단에서는 음향 정보를 더했을 때 ROC-AUC 개선이 관측되지 않았습니다. 개별 특성과의 관련성이 예측 성능 향상을 뜻하지는 않습니다.'),
  helpText('기존 음향 분석 저장 결과의 요약입니다. 신곡 RQ와 별도 표본이며 점수를 직접 비교하지 않습니다. 기존 음향 그래프·필터는 Beyond Chart Behavior에서 확인합니다.'))
 }
-d1r_findings_end<-function()tagList(d1r_audio_finding_ui(),tags$details(tags$summary('연구 한계'),tags$ul(lapply(D1R_J$limits,tags$li))),
+d1r_findings_end<-function()tagList(
+ tags$details(tags$summary('분석 요약 자세히 보기'),d1r_legacy_parts()$summary,helpText('위 수치는 서로 다른 집단의 조건부 관련성을 비교한 것입니다. 원인이나 인과적 매개 비율로 해석하지 않습니다.')),
+ d1r_audio_finding_ui(),tags$details(tags$summary('연구 한계'),tags$ul(lapply(D1R_J$limits,tags$li))),
  d1r_block('From Data1 to Data2',d1r_flow('Data1 · What & Whether / 어떤 곡이 확산되는가?','Data2 · Where & How / 어디에 어떤 국가 간 패턴이 나타나는가?'),p(D1R_J$transition)))
 d1r_journey_server<-function(input,output,session){
  output$d1r_p1_distribution<-renderPlotly({z<-D1R_J$p1;d1r_bar(c('활동 ≤7일','90일 모두 활동','한 국가만','10개국 이상'),c(z$short_pct,z$full_pct,z$single_pct,z$ten_pct),'Project 1 · 분포 요약 (47,044곡)','곡 비율 (%)')})
