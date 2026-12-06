@@ -158,19 +158,19 @@ data1_ui <- function() {
         tags$path(d = "M2 22 H28 L37 16 L46 30 L57 6 L68 38 L79 18 L90 25 L101 11 L112 33 L123 19 L134 25 L145 4 L156 40 L167 16 L178 27 L188 22 H218",
                   fill = "none", stroke = "#4C9270", `stroke-width` = "2.5", `stroke-linecap` = "round", `stroke-linejoin` = "round"))),
 
-    d1_block("1. Do internationally diffused songs have distinct audio features?",
-    h3("① PCA Analysis and Interpretation", class = "d1-section"),
+    d1_block("1. Do songs that spread internationally have distinct audio features?",
+    h3("① PCA and Interpretation", class = "d1-section"),
     d1_key(sprintf("%s songs analysed · %s PCA input features",
       fmt_int(nrow(audio$songs)), fmt_int(D1$audio_counts$raw_features))),
     div(class = "d1-chart", plotlyOutput("di_variance", height = "390px")),
-    selectInput("di_pc", "Principal component for category contributions", choices = audio_pc, selected = "PC1"),
+    selectInput("di_pc", "Select a principal component", choices = audio_pc, selected = "PC1"),
     div(class = "d1-chart", plotlyOutput("di_loading_family", height = "480px")),
     d1_note("Frequency bands are measured separately, so frequency-related features are numerous.", br(),
             "When the dark bar is proportionally longer than the light bar, that feature category contributes more to the selected PC than its feature count would suggest."),
     h3("② Comparing Diffused and Non-diffused Songs", class = "d1-section"),
-    fluidRow(column(4, selectInput("d1_ax_x", "Horizontal axis", d1_pc_choices, "PC1")),
-             column(4, selectInput("d1_ax_y", "Vertical axis", d1_pc_choices, "PC2")),
-             column(4, checkboxInput("d1_audio_single", "Songs charting in one country in the first week", FALSE))),
+    fluidRow(column(4, selectInput("d1_ax_x", "X-axis", d1_pc_choices, "PC1")),
+             column(4, selectInput("d1_ax_y", "Y-axis", d1_pc_choices, "PC2")),
+             column(4, checkboxInput("d1_audio_single", "Songs charting in only one country during the first week", FALSE))),
     div(class = "d1-chart", plotlyOutput("d1_sound_map", height = "500px")),
     d1_note("A diffused song entered at least one additional country chart on days 8–90."),
     d1_key("In the visualised principal-component space, diffused and non-diffused songs are not clearly separated."),
@@ -179,18 +179,18 @@ data1_ui <- function() {
     d1_block("2. Which audio features are associated with popularity and international diffusion?",
     h3("① Audio Features and Global Popularity", class = "d1-section"),
     div(class = "d1-chart", plotlyOutput("di_global_forest", height = "540px")),
-    d1_note("Eleven representative audio features with 95% confidence intervals. A one-standard-deviation higher Onset Rate was associated with approximately 41% higher 90-day Global chart streams (FDR q=0.028).", br(), "Onset Rate measures how often new notes or rhythmic events begin."),
+    d1_note("Eleven representative audio features with 95% confidence intervals. A one-standard-deviation higher Onset rate was associated with approximately 41% higher 90-day Global chart streams (FDR q=0.028).", br(), "Onset rate measures how often new notes or rhythmic events begin."),
     div(class = "d1-chart", plotlyOutput("di_global_onset", height = "390px")),
     h3("② Audio Features and International Diffusion", class = "d1-section"),
-    fluidRow(column(4, selectInput("di_sample", "Analysis sample", c("All songs" = "전체 곡", "Songs charting in one country in the first week" = "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "Outcome", c("Additional countries among entrants" = "진입곡의 추가 국가 수", "Entry into a new country" = "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "Adjustment", c("Background factors" = "배경 보정", "Plus first-week chart behaviour" = "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
+    fluidRow(column(4, selectInput("di_sample", "Analysis sample", c("All songs" = "전체 곡", "Songs charting in only one country during the first week" = "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "Outcome", c("Number of additional countries among entrants" = "진입곡의 추가 국가 수", "Entry into a new country" = "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "Covariate adjustment", c("Background factors" = "배경 보정", "Including first-week chart behaviour" = "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
     div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")), uiOutput("di_expansion_result"),
     d1_note("After adjusting for first-week chart behaviour, spectral brightness was negatively associated with the number of additional countries among songs that entered a new country chart.", br(), "No audio feature was significant for entry into a new country after FDR correction."),
     h3("③ What Helps Predict International Diffusion?", class = "d1-section"),
     div(class = "d1-chart", plotlyOutput("d1_score_big", height = "350px")),
-    selectInput("di_cv_sample", "Prediction sample", c("All songs" = "전체 곡", "Songs charting in one country in the first week" = "첫 주 1개국 차트 곡"), selected = "전체 곡"),
+    selectInput("di_cv_sample", "Prediction sample", c("All songs" = "전체 곡", "Songs charting in only one country during the first week" = "첫 주 1개국 차트 곡"), selected = "전체 곡"),
     div(class = "d1-chart", plotlyOutput("di_cv", height = "460px")),
     d1_note("Artist-grouped 5-fold Cross-validation. ROC-AUC measures ranking discrimination; PR-AUC evaluates detection of the less common entry events."),
-    bridge("First-week chart behaviour provided more predictive information about international diffusion than audio features.")),
+    bridge("Adding first-week chart behaviour improved predictive performance, whereas adding audio features provided no clear additional improvement.")),
 
   )
 }
@@ -271,7 +271,7 @@ data1_server <- function(input, output, session) {
     # 소리가 아주 특이한 몇 곡 때문에 나머지가 한쪽에 몰리지 않도록, 가운데 99% 곡이 보이게 축 범위를 잡는다.
     span <- function(v) { q <- stats::quantile(v, c(0.005, 0.995)); q + c(-1, 1) * 0.08 * diff(q) }
     rx <- span(a[[input$d1_ax_x]]); ry <- span(a[[input$d1_ax_y]])
-    fig %>% layout(title = "Audio feature map: closer points represent more similar songs", margin = list(t = 50, b = 100),
+    fig %>% layout(title = "PCA Map of Audio Features", margin = list(t = 50, b = 100),
                    xaxis = list(title = input$d1_ax_x, zeroline = FALSE, range = rx),
                    yaxis = list(title = input$d1_ax_y, zeroline = FALSE, range = ry),
                    legend = list(orientation = "h", y = -0.2, x = 0))
@@ -280,7 +280,7 @@ data1_server <- function(input, output, session) {
   output$d1_score_big <- renderPlotly({
     d1_score_bars(c("Day-one information", "+ first-week chart days", "+ new countries in week one", "+ both first-week measures"),
                   D1$predict_big$score, c(D1_GRAY, D1_SPREAD, D1_SPREAD, D1_SPREAD),
-                  sprintf("All chart songs: validation on early-2018 songs (n=%s)", fmt_int(D1$split$n[D1$split$role == "validation"]))) %>%
+                  "All chart songs: validation on early-2018 songs") %>%
       layout(xaxis = list(title = "ROC-AUC (0.5 = chance ranking)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")))
   })
 

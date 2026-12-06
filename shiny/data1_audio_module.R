@@ -30,7 +30,7 @@ audio_features <- c(
   "lowlevel.spectral_flux.mean" = "Spectral flux",
   "lowlevel.spectral_rolloff.mean" = "Spectral roll-off",
   "lowlevel.zerocrossingrate.mean" = "Zero-crossing rate",
-  "rhythm.onset_rate" = "Onset Rate",
+  "rhythm.onset_rate" = "Onset rate",
   "tonal.chords_changes_rate" = "Chord change rate",
   "tonal.tuning_diatonic_strength" = "Diatonic strength"
 )
@@ -67,11 +67,11 @@ audio_note <- function(...) shiny::p(style = "color:#52685b;font-size:14px;", ..
 audio_summary_num <- function(x) format(x, big.mark = ",", trim = TRUE)
 audio_relation <- function(q, value, baseline) {
   ifelse(!is.na(q) & q < .05,
-    ifelse(value < baseline, "Significant negative association", "Significant positive association"), "Not significant")
+    ifelse(value < baseline, "Significant negative association", "Significant positive association"), "Not statistically significant")
 }
 audio_forest <- function(x, value, low, high, baseline, size = 11) {
   x$relation <- audio_relation(x$q, x[[value]], baseline)
-  levels <- c("Significant positive association", "Significant negative association", "Not significant")
+  levels <- c("Significant positive association", "Significant negative association", "Not statistically significant")
   colors <- c(audio_gold, audio_coral, audio_green)
   p <- plotly::plot_ly()
   for (i in seq_along(levels)) {
@@ -198,22 +198,22 @@ insight_server <- function(input, output) {
     g <- stats::aggregate(contribution ~ family, x, sum)
     g$n <- as.integer(table(x$family)[g$family])
     g$input_share <- 100 * g$n / nrow(x)
-    g <- g[order(g$contribution), ]
+    g <- g[order(-g$contribution), ]
     p <- plotly::plot_ly()
     p <- plotly::add_bars(p, x = g$input_share, y = g$family,
       orientation = "h", name = "Share of input features", marker = list(color = audio_light),
       text = sprintf("%.1f%%", g$input_share), textposition = "outside", textfont = list(size = 12),
       hovertemplate = "%{y}<br>Share of input features %{x:.1f}%<extra></extra>")
     p <- plotly::add_bars(p, x = g$contribution, y = g$family,
-      orientation = "h", name = paste(input$di_pc, "Squared Loadings"),
+      orientation = "h", name = paste("Share of", input$di_pc, "squared loadings"),
       marker = list(color = audio_green), text = sprintf("%.1f%%", g$contribution), textposition = "outside", textfont = list(size = 12),
       hovertemplate = "%{y}<br>Squared Loadings %{x:.1f}%<extra></extra>")
     audio_layout(plotly::layout(p,
-      title = paste(input$di_pc, "Audio Feature Category Shares"),
+      title = paste("Audio Feature Contributions to", input$di_pc),
       barmode = "group", legend = list(orientation = "h", y = -0.48, x = 0, yanchor = "top"),
       xaxis = list(title = "Share (%)",
         range = c(0, max(g$contribution, g$input_share) * 1.3)),
-      yaxis = list(title = "")), 480, list(l = 195, r = 45, t = 85, b = 145))
+      yaxis = list(title = "", categoryorder = "array", categoryarray = rev(g$family))), 480, list(l = 195, r = 45, t = 85, b = 145))
   })
   output$di_loading_note <- shiny::renderUI({
     audio_note(sprintf("범주별 두 막대는 전처리 후 입력 변수 개수 비중과 %s의 제곱 loading 비중입니다. 각각 합계 100%%이며 인기나 확산에 미치는 영향이 아닙니다. 원본 1,024개 중 분석 가능한 %s개를 사용했고, PC %s개가 음향 분산의 %.1f%%를 보존합니다.",
@@ -318,10 +318,10 @@ insight_server <- function(input, output) {
       fill = "tonexty", fillcolor = "rgba(229,170,36,.20)", showlegend = FALSE, hoverinfo = "skip")
     p <- plotly::add_lines(p, y = x$relative, line = list(color = audio_gold, width = 3),
       showlegend = FALSE,
-      text = sprintf("Onset Rate %.2f SD<br>Relative to mean %+.1f%%", x$x, x$relative),
+      text = sprintf("Onset rate %.2f SD<br>Relative to mean %+.1f%%", x$x, x$relative),
       hovertemplate = "%{text}<extra></extra>")
-    audio_layout(plotly::layout(p, title = "Global Chart Streams across Onset Rates",
-      xaxis = list(title = "Onset Rate (standardised value)"),
+    audio_layout(plotly::layout(p, title = "Global Chart Streams by Onset Rate",
+      xaxis = list(title = "Onset rate (standardised value)"),
       yaxis = list(title = "Difference in streams relative to the mean (%)",
         zeroline = TRUE, zerolinecolor = "#999")), 340)
   })
@@ -343,7 +343,7 @@ insight_server <- function(input, output) {
     p <- audio_forest(x, "or", "low", "high", 1, 11)
     audio_layout(plotly::layout(p, title = "Audio Features and International Diffusion",
       xaxis = list(title = if (identical(input$di_outcome, "진입곡의 추가 국가 수"))
-        "Additional-country incidence rate ratio (IRR)" else "Odds ratio for new-country entry (OR)",
+        "Incidence rate ratio (IRR) for additional countries" else "Odds ratio for new-country entry (OR)",
         type = "log"), yaxis = list(title = "")), 480)
   })
   output$di_expansion_result <- shiny::renderUI({

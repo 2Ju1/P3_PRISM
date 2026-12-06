@@ -72,7 +72,7 @@ data1_ui<-function(){
    plotlyOutput('d1r_longevity',height='420px'),helpText('동일 90일 EDA 표본 34,008곡. 총 시장은 첫 진입부터 90일까지, 추가 시장은 첫 7일 뒤 처음 진입한 시장입니다. 기간·정의가 다르며 인과효과가 아닙니다.'),
    tags$details(tags$summary('원자료 전체의 지속 기간 정의별 분포'),tableOutput('d1r_definitions'),helpText('전체 관측 기간의 고유 곡·곡×시장 단위별 정의입니다. 같은 90일 집단의 표가 아닙니다.'))),d1r_pair_ui(),d1r_next(D1R_J$eda[[4]][["next"]]),div(class='d1r-cohort',c$pair_transition)))),
  tabPanel('RQ1 · RQ2 · RQ3',value='analysis',div(class='d1r-cohort',c$cohort_note),d1r_rq_ui()),
- tabPanel('음향 특성',value='audio',d1r_audio_ui()),
+ tabPanel('Audio Features',value='audio',d1r_audio_ui()),
  tabPanel('연구 결과',value='results',h2('데이터를 살펴본 뒤 무엇을 확인했을까?'),
   fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
   fluidRow(
