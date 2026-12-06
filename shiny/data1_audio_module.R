@@ -369,12 +369,14 @@ insight_server <- function(input, output) {
     cv_sample <- if (!is.null(input$di_cv_sample)) input$di_cv_sample else input$di_sample
     x <- if (identical(cv_sample, "첫 주 1개국 차트 곡")) audio$cv_single else audio$cv
     p <- plotly::plot_ly()
-    p <- plotly::add_markers(p, x = x$roc_auc, y = x$model, name = "ROC-AUC",
+    p <- plotly::add_trace(p, type = "scatter", mode = "markers+text", x = x$roc_auc, y = x$model, name = "ROC-AUC",
       marker = list(color = audio_green, size = 13),
-      text = sprintf("%.3f", x$roc_auc), hovertemplate = "%{y}: %{text}<extra></extra>")
-    p <- plotly::add_markers(p, x = x$pr_auc, y = x$model, name = "PR-AUC",
+      text = sprintf("%.3f", x$roc_auc), textposition = "middle right", textfont = list(color = audio_green),
+      hovertemplate = "%{y}: %{text}<extra></extra>")
+    p <- plotly::add_trace(p, type = "scatter", mode = "markers+text", x = x$pr_auc, y = x$model, name = "PR-AUC",
       marker = list(color = audio_purple, size = 13, symbol = "diamond"),
-      text = sprintf("%.3f", x$pr_auc), hovertemplate = "%{y}: %{text}<extra></extra>")
+      text = sprintf("%.3f", x$pr_auc), textposition = "middle right", textfont = list(color = audio_purple),
+      hovertemplate = "%{y}: %{text}<extra></extra>")
     audio_layout(plotly::layout(p, title = "새 국가 진입 여부 예측 성능",
       xaxis = list(title = "아티스트 분리 5-fold 교차검증 점수", range = c(0, 1)),
       yaxis = list(title = "", autorange = "reversed"),
