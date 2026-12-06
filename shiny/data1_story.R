@@ -34,7 +34,7 @@ d1_score_bars <- function(labels, scores, colors, title) {
   plot_ly(y = f, x = 100 * scores - 50, base = 50, type = "bar", orientation = "h", marker = list(color = colors),
           text = sprintf("%.3f", scores), textposition = "outside", cliponaxis = FALSE,
           hovertext = sprintf("%s<br>ROC-AUC %.3f", labels, scores), hoverinfo = "text") %>%
-    layout(title = title, margin = list(t = 60, l = 10), xaxis = list(title = "ROC-AUC (0.5 = 무작위 순위)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")),
+    layout(title = title, margin = list(t = 60, l = 10), xaxis = list(title = "점수 (0.5 = 상관관계가 없는 수준)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")),
            yaxis = list(title = "", automargin = TRUE))
 }
 
