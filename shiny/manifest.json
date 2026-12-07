@@ -2202,7 +2202,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "1b6c84170842b6177c9ea57b3eb21ece"
+      "checksum": "2eb3a05c93dc033d4195e8bf83193e61"
     },
     "cache/catalog_loo_accuracy.rds": {
       "checksum": "058eb66e8bf2596f1e99a1a167532f57"
@@ -2586,7 +2586,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "6260de5ce8f6d5d8dd52f4fe8510cd80"
+      "checksum": "8ada07fafc88ebf743df9c4dce3a53a5"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
