@@ -935,7 +935,9 @@ ui <- navbarPage(
     tableOutput("ai_table"),
     h3("Reflection"),
     p("The app was developed collaboratively through continuous team feedback and revision. During the second feedback stage, we discussed ideas in real-time meetings, divided the agreed changes among team members, and reviewed the updated results together."),
-    tableOutput("ai_reflection")
+    tableOutput("ai_reflection"),
+    h3("Contribution"),
+    tableOutput("ai_contribution")
   )
 )
 
@@ -1520,6 +1522,17 @@ server <- function(input, output, session) {
       "We questioned the first result, checked whether the yearly rise was caused by markets without charts, added shared official language as a control, chose controlled figures, and interpreted QAP as an association, not a causal effect."
     ), check.names = FALSE
   ))
+  # Individual contributions summarised from the members' existing reflections.
+  output$ai_contribution <- renderTable({
+    contributions <- c(
+      "Juwon Lee" = "Reviewed the PCA-based shoe-search code and checked each processing step. Added Top 5 shoe images and category votes, compared different K values using the team photos, and evaluated the difference between category accuracy and visual similarity.",
+      "Jiwon Hyung" = "Developed the Data 1 EDA and research findings pages with AI coding support. Selected the main visualisations, checked filter behaviour and displayed values against stored results, and organised the research storyline. Revised the layout, graph labels, song-pair comparisons and limitations section to make the results easier to follow.",
+      "Seungyeon Yoo" = "Worked on Data 1 research questions and the analysis of high-dimensional audio features. Reviewed PCA, regression and predictive modelling results, assessed the difference between statistical associations and predictive improvement, and interpreted the audio findings.",
+      "Moona Cho" = "Refined the chart-persistence and country-diffusion research questions. Reviewed comparisons with controls for first-day streams, first market, artist history and label; investigated the low-stream subgroup; and checked confounding and the wording used to interpret results.",
+      "Kamelia Daddi" = "Due to illness, I was unable to participate in this assignment."
+    )
+    data.frame(Member = team_members, Contribution = unname(contributions[team_members]), check.names = FALSE)
+  }, rownames = FALSE)
   # 팀원별 AI 사용 성찰을 표로 표시한다.
   output$ai_reflection <- renderTable(data.frame(
     Member = team_members,

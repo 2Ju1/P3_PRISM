@@ -22,12 +22,14 @@ for line in git('ls-tree','-r',BASE,'--',*paths).decode().splitlines():
 assert checked>200
 print(f'PASS Protected audio modules, Data2/main app code and {checked} existing analysis assets unchanged')
 
-# Only Jiwon Hyung's reflection may differ in the shared main app.
+# Authorised changes: Jiwon reflection and the new contribution section only.
 import re
 pattern=r'(          team_members == "Jiwon Hyung",).*?(          ifelse\(\n            team_members == "Seungyeon Yoo",)'
 def without_jiwon(text):
+ text=text.replace('    tableOutput("ai_reflection"),\n    h3("Contribution"),\n    tableOutput("ai_contribution")\n','    tableOutput("ai_reflection")\n')
+ text=re.sub(r"  # Individual contributions summarised from the members' existing reflections\..*?(?=  # 팀원별 AI 사용 성찰)","",text,flags=re.S)
  result,n=re.subn(pattern,r'\1<JIWON_REFLECTION>\2',text,flags=re.S)
  assert n==1
  return result
 assert without_jiwon((ROOT/'shiny/app.R').read_text())==without_jiwon(git('show',f'{BASE}:shiny/app.R').decode())
-print("PASS Other members and all main app code outside Jiwon reflection unchanged")
+print("PASS Reflections and main app preserved outside authorised contribution/wording additions")
