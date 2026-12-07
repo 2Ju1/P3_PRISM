@@ -34,7 +34,7 @@ d1_score_bars <- function(labels, scores, colors, title) {
   plot_ly(y = f, x = 100 * scores - 50, base = 50, type = "bar", orientation = "h", marker = list(color = colors),
           text = sprintf("%.3f", scores), textposition = "outside", cliponaxis = FALSE,
           hovertext = sprintf("%s<br>ROC-AUC %.3f", labels, scores), hoverinfo = "text") %>%
-    layout(title = title, margin = list(t = 60, l = 10), xaxis = list(title = "Score (0.5 = no relationship)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")),
+    layout(title = title, margin = list(t = 90, l = 10), xaxis = list(title = "Score (0.5 = no relationship)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")),
            yaxis = list(title = "", automargin = TRUE))
 }
 
@@ -63,8 +63,11 @@ d1_range <- function(labels, est, lo, hi, fmt, title, xtitle) {
 }
 
 d1w_model_labels <- c("No conditions held equal", "+ First-day streams and first market", "+ Artist's previous songs", "+ Label")
-d1w_auc_labels <- c("First-week chart days only", "Day-one conditions (streams, market, artist, label)", "+ First-week chart days",
-                    "Day-one conditions + new countries on days 2–7", "All of the above + first-week chart days")
+d1w_auc_labels <- c("① First-week chart days only",
+                    "② Day-one conditions only<br>(streams, first market, artist history, label)",
+                    "③ ② + first-week chart days",
+                    "④ ② + new countries entered on days 2–7",
+                    "⑤ ④ + first-week chart days")
 
 # Data 1 탭에만 적용하는 양식 (다른 탭에는 영향 없음)
 D1_CSS <- "
@@ -264,7 +267,7 @@ data1_server <- function(input, output, session) {
   # RQ 3
   output$d1w_auc <- renderPlotly({
     d1_score_bars(d1w_auc_labels, W$auc$auc, c(D1_GRAY, D1_GRAY, D1_SPREAD, D1_GRAY, D1_SPREAD),
-                  sprintf("How well can we pick the songs that reach a new country? (%s new releases)", fmt_int(W$n_auc)))
+                  sprintf("How well can we pick the songs that<br>reach a new country? (%s new releases)", fmt_int(W$n_auc)))
   })
   output$d1w_gain <- renderPlotly({
     z <- W$gain
