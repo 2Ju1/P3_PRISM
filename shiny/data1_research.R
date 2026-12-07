@@ -76,15 +76,15 @@ data1_ui<-function(){
  tabPanel('Research Findings',value='results',h2('What Did We Find?'),
   fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
   fluidRow(
-   column(6,d1r_block(c$evidence_titles[[1]],plotlyOutput('d1r_result_models',height='350px'),helpText(c$evidence_notes[[1]]),p(c$findings[[1]]$text))),
-   column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),helpText(c$evidence_notes[[2]]),p(c$findings[[2]]$text)))),
+   column(6,d1r_block(c$evidence_titles[[1]],plotlyOutput('d1r_result_models',height='350px'),p(c$findings[[1]]$text))),
+   column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),p(c$findings[[2]]$text)))),
   d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),helpText(c$evidence_notes[[3]]),
    helpText(paste(sprintf('%s: AUC gain %+.4f (95%% CI %+.4f to %+.4f)',c('Day-one information','Day one + diffusion on days 2–7'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
   d1r_block('What Can We Conclude?',
    p(strong('Persistence alone does not account for cross-market diffusion.')),
    p('Longer-charting tracks reached more countries in the descriptive comparison. A positive association remained after adjustment for starting conditions, and it was smaller in the separate subgroup with no diffusion on days 2–7.'),
    p('First-week persistence provides some information alongside initial popularity and early diffusion. These observational results do not establish what causes a track to spread.')),
-  div(class='d1r-cohort',c$cohort_note),helpText(c$limits),d1r_findings_end())))
+  div(class='d1r-cohort',c$cohort_note),d1r_findings_end())))
 }
 
 data1_server<-function(input,output,session){
