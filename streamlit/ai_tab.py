@@ -11,12 +11,12 @@ ETHICS = ('We understand the rules on data and AI use for this project, includin
 TEAM_NOTE = ('The app was developed collaboratively through continuous team feedback and revision. During the second feedback stage, we discussed ideas in real-time meetings, divided the agreed changes among team members, and reviewed the updated results together.')
 
 AI_TABLE = [{'Tab': 'PCA',
-  'What AI did': 'AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching and category prediction, the required '
-                 'PCA visualisations in Steps 1–6 with a cumulative explained variance graph, and the team test accuracy visualisation.',
-  'What we did': 'We unpacked the PCA code using the concepts learned in class and verified each stage. We added Top 5 images and category-vote '
-                 'explanations, chose to add the cumulative explained variance graph, and tested K values from 1 to 100 on 12 of our own shoe '
-                 'photos. K=42 gave the highest category accuracy (83.3%), but some best matches looked visually different, showing that category '
-                 'accuracy does not fully reflect visual similarity.'},
+  'What AI did': "AI helped analyse the app's loading time and wrote the code to cache the PCA model, compute distances for all K values at once, "
+                 'store catalogue pixels as bytes, precompute the team photo results, and debounce the K slider.',
+  'What we did': 'We found that the PCA model was rebuilt from all 2,000 images at every launch and that distances were recomputed whenever K '
+                 'changed. We checked why ranking by squared distances keeps the same Top 5 and why the faster total-variance formula gives the same '
+                 'result, kept the original random seed so the model stays reproducible, and made the cached model refresh automatically when the '
+                 'images change.'},
  {'Tab': 'Data 1 · Stay or Spread',
   'What AI did': 'AI implemented code for data preprocessing, PCA, regression analysis, and predictive modelling, and reorganised the Data 1 results '
                  'around three research questions. It also implemented visualisations, including audio feature PCA scatter plots, and wrote scripts '
@@ -81,10 +81,25 @@ REFLECTION = {'Juwon Lee': 'For Data 2, I used AI to implement the figures, but 
               'AI is not always right, so even an impressive result needs to be checked against the data and what we learned in class. I also '
               'noticed that AI often used vague expressions, such as songs that were "already big", and I asked what they meant. Turning such '
               'expressions into plain wording that other people can understand is an important part of the work.',
- 'Kamelia Daddi': 'Due to illness, I was unable to participate in this assignment.'}
+ 'Kamelia Daddi': 'When reviewing our R Shiny application, I noticed long loading times and wanted to understand their causes. Analysing the code '
+                  'step by step with the help of AI, I found that the PCA model was rebuilt from all 2,000 images at every launch and that distances '
+                  'were recomputed whenever K changed. I introduced model caching, computed distances for all K at once, and stored catalogue pixels '
+                  'as bytes (approximately 8 MB instead of 65 MB).\n'
+                  '\n'
+                  'AI was most useful to me as a learning tool, but I did not accept its suggestions without questioning them. For example, I '
+                  'examined why ranking shoes by squared distances preserves the same Top 5 and why the new formula for total variance is '
+                  'mathematically equivalent to the original one. I also retained the original random seed to support reproducibility. This '
+                  'experience taught me that computational efficiency should not come at the expense of statistical validity, and that effective '
+                  'programming requires understanding both the mathematics and the tools. It also reinforced the importance of critically evaluating '
+                  'AI-generated solutions rather than simply trusting them.'}
 
-CONTRIBUTION = {'Juwon Lee': 'Led the Data 2 redesign: chose the four scenes around the song–migrant question, verified each figure with chance baselines and '
-              'robustness checks, wrote the presentation script, and kept the Shiny screens in English.',
+CONTRIBUTION = {'Juwon Lee': 'Designed and led Data 2, from finding the data to setting the overall storyline. Found and combined the migration and '
+              'official-language datasets with the chart data, and shaped the question of whether songs follow migrant routes into the story the '
+              'four scenes tell. Defined the country-pair unit and a songs-versus-expected measure that accounts for market size, and added shared '
+              "official language and distance as controls. Built the four scenes from one song's journey to route-level heatmaps, and set chance "
+              'baselines wherever migrant and song routes overlap. Found that the apparent rise with migration came mostly from global hits passing '
+              'through, and separated these from songs that first became popular in the start country. Tested the findings by removing influential '
+              'countries, resampling start countries and comparing countries within the same source, and stated conclusions only where they held.',
  'Jiwon Hyung': 'Developed the EDA and Research Findings pages for Data 1. Restructured the EDA into three stages (Data Check, Starting Conditions, '
                 'and Research Design) so that the data exploration leads naturally into RQ1–3. Selected the key visualizations and clarified the '
                 "first-week inputs, later outcomes, and differences between samples. Created visual explanations of the study's limitations and the "
@@ -95,7 +110,13 @@ CONTRIBUTION = {'Juwon Lee': 'Led the Data 2 redesign: chose the four scenes aro
  'Moona Cho': 'Refined the chart-persistence and country-diffusion research questions. Reviewed comparisons with controls for first-day streams, '
               'first market, artist history and label; investigated the low-stream subgroup; and checked confounding and the wording used to '
               'interpret results.',
- 'Kamelia Daddi': 'Due to illness, I was unable to participate in this assignment.'}
+ 'Kamelia Daddi': 'Improved the computational performance of the R Shiny app. Identified two bottlenecks: the PCA model was rebuilt from all 2,000 '
+                  'catalogue images at every launch, and distances were recomputed whenever K changed. Cached the PCA model and preprocessed pixels '
+                  'with saveRDS() and readRDS(), refreshed automatically through MD5 checksums, and kept the original random seed for '
+                  'reproducibility. Reorganised the distance calculation with cumulative sums over the principal components so that distances for '
+                  'all K from 1 to 100 are computed at once, reduced catalogue pixel storage from about 65 MB to 8 MB, and precomputed the team '
+                  'photo results at start-up. Added slider debouncing and plot caching to avoid unnecessary computation and rendering, while '
+                  'preserving the original methodology and functionality.'}
 
 
 def render_ai():
