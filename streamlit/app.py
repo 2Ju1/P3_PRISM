@@ -14,12 +14,13 @@ from ai_tab import render_ai  # noqa: E402  AI 사용 내역·성찰·기여
 
 st.title("PRISM")
 
+# 탭마다 st.fragment로 감싸면, 한 탭에서 무언가를 누를 때 그 탭만 다시 그린다 (네 탭을 다 다시 그리지 않음).
 tab_shoe, tab1, tab2, tab_ai = st.tabs(["PCA", "Data 1 · Stay or Spread", "Data 2 · Migration & Language", "AI"])
 with tab_shoe:
-    render_pca()
+    st.fragment(render_pca)()
 with tab1:
-    render_data1()
+    st.fragment(render_data1)()
 with tab2:
-    render_data2()
+    st.fragment(render_data2)()
 with tab_ai:
     render_ai()

@@ -70,7 +70,7 @@ def lang_name(codes):
 
 
 # ---- 자료 -------------------------------------------------------------------------------
-@st.cache_data(show_spinner="Loading Data 2...")
+@st.cache_resource(show_spinner="Loading Data 2...")  # 읽기만 하므로 복사하지 않고 같은 자료를 씀
 def load():
     pairs = pd.read_csv(LANG_DIR / "language_pair_features.csv")
     lookup = pd.read_csv(LANG_DIR / "market_language_lookup.csv")
@@ -152,7 +152,9 @@ def journey_summary(D, title, k):
             + chip(RING_MIGRANT, "migrant partners only", mo) + chip(BOTH_COLOR, "both", bo) + chip(LANG_COLORS[1], "same language only", lo) + "</p>")
 
 
-def journey_map(D, title, k, show):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def journey_map(_D, title, k, show):
+    D = _D
     g = journey_groups(D, title, k); j = g["j"]; iso = D["iso"]
     maxd = int(j.day.max())
 
@@ -194,7 +196,9 @@ def journey_map(D, title, k, show):
     return fig
 
 
-def journey_steps(D, title, k):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def journey_steps(_D, title, k):
+    D = _D
     g = journey_groups(D, title, k); j = g["j"]; days = np.arange(int(j.day.max()) + 1)
     fig = go.Figure()
     for codes, color, name in [([m for m in g["same"] if m not in g["migrant"]], LANG_COLORS[1], "Same language only"),
@@ -215,7 +219,9 @@ def chord(x0, y0, x1, y1, n=24):
     return (1 - t) ** 2 * x0 + 2 * (1 - t) * t * cx + t ** 2 * x1, (1 - t) ** 2 * y0 + 2 * (1 - t) * t * cy + t ** 2 * y1
 
 
-def circles(D, n):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def circles(_D, n):
+    D = _D
     u, g = D["u"], D["circle"]; pos = g.set_index("market")
     people, songs = top_links(u, "people", n), top_links(u, "songs", n)
     both = set(people.key) & set(songs.key)
@@ -258,16 +264,17 @@ def circles(D, n):
     both_list = "<br>".join("     ".join(items[i:i + 4]) for i in range(0, len(items), 4))
     ann = [dict(x=x + s, y=y, text=t, xanchor=a, showarrow=False, font=dict(size=13, color="#666"))
            for s in (-CX, CX) for x, y, t, a in zip(lab.x, lab.y, lab.group, lab.anchor)]
-    ann += [dict(x=-CX, y=1.85, text=f"<b>Top {n} routes: migrants vs expected</b>", showarrow=False, font=dict(size=15, color=RING_MIGRANT)),
-            dict(x=CX, y=1.85, text=f"<b>Top {n} routes: songs vs expected</b>", showarrow=False, font=dict(size=15, color=LANG_COLORS[1])),
+    ann += [dict(x=-CX, y=1.4, text=f"<b>Top {n} routes: migrants vs expected</b>", showarrow=False, font=dict(size=15, color=RING_MIGRANT)),
+            dict(x=CX, y=1.4, text=f"<b>Top {n} routes: songs vs expected</b>", showarrow=False, font=dict(size=15, color=LANG_COLORS[1])),
             dict(x=0, y=-1.3, yanchor="top", showarrow=False, font=dict(size=13, color=BOTH_COLOR),
                  text=f"<b>In both circles: {len(both)} routes</b> <span style='color:#777'>(by chance ≈ {chance:.1f})</span><br>{both_list}"),
-            dict(x=0, y=-2.15, showarrow=False, font=dict(size=13),
+            dict(x=0, y=-1.95, showarrow=False, font=dict(size=13),
                  text=(f"<span style='color:{RING_MIGRANT}'>━</span> Migrant route   <span style='color:{LANG_COLORS[1]}'>━</span> Song route · same language   "
                        f"<span style='color:{LANG_COLORS[0]}'>━</span> Song route · different language   <span style='color:{BOTH_COLOR}'>━</span> Overlap"))]
-    fig.update_layout(annotations=ann, height=620, margin=dict(l=0, r=0, t=10, b=0), plot_bgcolor="white", dragmode=False,
-                      xaxis=dict(visible=False, range=[-CX - 2.6, CX + 2.6], fixedrange=True),
-                      yaxis=dict(visible=False, range=[-2.3, 2.1], scaleanchor="x", fixedrange=True))
+    # 넓은 화면에서 원이 작아지지 않게 그림 크기를 정해 둔다 (가로 8.9칸 × 세로 3.7칸, 한 칸 ≈ 130px)
+    fig.update_layout(annotations=ann, width=1150, height=500, margin=dict(l=0, r=0, t=0, b=0), plot_bgcolor="white", dragmode=False,
+                      xaxis=dict(visible=False, range=[-CX - 2.1, CX + 2.1], fixedrange=True),
+                      yaxis=dict(visible=False, range=[-2.1, 1.6], scaleanchor="x", fixedrange=True))
     return fig
 
 
@@ -276,7 +283,9 @@ def add_route(fig, iso, a, b, color, width, opacity, hover):
                        text=hover, hoverinfo="text", showlegend=False)
 
 
-def network(D, focus, n_focus):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def network(_D, focus, n_focus):
+    D = _D
     u, iso = D["u"], D["iso"]; all_view = focus == D2_ALL
     people = top_links(u, "people", 20) if all_view else focus_links(u, "people", focus, n_focus)
     songs = top_links(u, "songs", 20) if all_view else focus_links(u, "songs", focus, n_focus)
@@ -340,11 +349,17 @@ def quintile_ticks(pr):
 
 
 def heat_base(z, hov, ys, cells, texts, colors, shapes, rows, pr, clickable):
-    fig = go.Figure(go.Heatmap(x=list(range(1, 6)), y=ys, z=z, text=hov, hoverinfo="text", xgap=3, ygap=3, zmin=-1.5, zmax=1.5, colorscale=DIVERGING,
-                               colorbar=dict(title="Songs vs<br>expected", tickvals=[-1, 0, 1], ticktext=["½×", "1×", "2×"], len=0.9)))
-    fig.add_scatter(x=[c for _, c in cells], y=[ys[r] for r, _ in cells], mode="markers+text" if clickable else "text", text=texts,
-                    customdata=[f"{r + 1}|{c}" for r, c in cells], hoverinfo="skip", showlegend=False, textfont=dict(size=15, color=colors),
-                    marker=dict(size=60, symbol="square", color="rgba(0,0,0,0)") if clickable else None)
+    # 클릭은 칸마다 놓은 투명한 네모(customdata)가 받는다. 안내 글도 그 네모에 달아야 클릭이 히트맵으로 새지 않는다.
+    # 칸 숫자는 주석으로 써서, 칸을 고른 뒤에도 흐려지지 않게 한다.
+    fig = go.Figure(go.Heatmap(x=list(range(1, 6)), y=ys, z=z, text=hov, hoverinfo="skip" if clickable else "text", xgap=3, ygap=3, zmin=-1.5, zmax=1.5,
+                               colorscale=DIVERGING, colorbar=dict(title="Songs vs<br>expected", tickvals=[-1, 0, 1], ticktext=["½×", "1×", "2×"], len=0.9)))
+    if clickable:
+        fig.add_scatter(x=[c for _, c in cells], y=[ys[r] for r, _ in cells], mode="markers", customdata=[f"{r + 1}|{c}" for r, c in cells],
+                        hovertext=[hov[r, c - 1] for r, c in cells], hoverinfo="text", showlegend=False,
+                        marker=dict(size=60, symbol="square", color="rgba(0,0,0,0)"),
+                        selected=dict(marker=dict(opacity=0)), unselected=dict(marker=dict(opacity=0)))
+    fig.update_layout(annotations=[dict(x=c, y=ys[r], text=t, showarrow=False, font=dict(size=15, color=col))
+                                   for (r, c), t, col in zip(cells, texts, colors)])
     fig.update_layout(shapes=shapes, margin=dict(t=10, l=10), dragmode=False,
                       xaxis=dict(title="Migrants between the two countries →", tickvals=list(range(1, 6)), ticktext=quintile_ticks(pr), fixedrange=True,
                                  showgrid=False, zeroline=False),
@@ -356,7 +371,9 @@ def faint_rect(c, y):
     return dict(type="rect", xref="x", yref="y", x0=c - 0.5, x1=c + 0.5, y0=y - 0.5, y1=y + 0.5, fillcolor="rgba(255,255,255,0.65)", line_width=0)
 
 
-def grid_figure(D, split):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def grid_figure(_D, split):
+    D = _D
     pr = D["pairs"]; rows = grid_rows(pr, split); k = len(rows); names = list(rows); q = pr.migration_quintile
     ys = list(range(k, 0, -1))
     z = np.full((k, 5), np.nan); hov = np.full((k, 5), "", dtype=object); cells, texts, colors, shapes = [], [], [], []
@@ -393,7 +410,9 @@ def home_cell(pr, r, c):
     return pr[list(rows.values())[r - 1] & (pr.migration_quintile == c)]
 
 
-def home_figure(D, mode, sel):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def home_figure(_D, mode, sel):
+    D = _D
     pr = D["pairs"]; rows = home_rows(pr); k = len(rows); names = list(rows); kind = {v: kk for kk, v in HOME_MODES.items()}[mode]
     ys = list(range(k, 0, -1))
     z = np.full((k, 5), np.nan); hov = np.full((k, 5), "", dtype=object); cells, texts, colors, shapes = [], [], [], []
@@ -417,7 +436,9 @@ def home_figure(D, mode, sel):
     return fig
 
 
-def home_routes(D, sel, n=8):
+@st.cache_resource(show_spinner=False, max_entries=200)  # 같은 설정의 그림은 다시 만들지 않음
+def home_routes(_D, sel, n=8):
+    D = _D
     pr = D["pairs"]
     s = home_cell(pr, *sel).sort_values("obs_c", ascending=False, kind="stable").head(n).iloc[::-1]
     lab = [f"{en(a)} → {en(b)}" for a, b in zip(s.source_market, s.target_market)]
@@ -469,14 +490,14 @@ def render_data2():
     k = c3.slider("Migrant partners", 3, 10, 5, key="journey_k")
     st.markdown(journey_summary(D, song, k), unsafe_allow_html=True)
     m1, m2 = st.columns([8, 4])
-    m1.plotly_chart(journey_map(D, song, k, show), width="stretch", key="journey_map")
+    m1.plotly_chart(journey_map(D, song, k, tuple(show)), width="stretch", key="journey_map")
     m2.plotly_chart(journey_steps(D, song, k), width="stretch", key="journey_steps")
 
     # ②
     st.divider()
     st.markdown("### ② Do songs follow migrant routes?")
     n = st.columns(3)[0].slider("Routes", 10, 60, D2_CIRCLE_N, step=5, key="circle_n")
-    ev = st.plotly_chart(circles(D, n), width="stretch", key="net_circles", on_select="rerun", selection_mode="points")
+    ev = st.plotly_chart(circles(D, n), width="content", key="net_circles", on_select="rerun", selection_mode="points")
     codes, lab = market_choices(D["lookup"])
     clicked = new_click(ev, "_circles_last")
     if clicked in lab:
@@ -499,15 +520,12 @@ def render_data2():
     st.markdown("### ④ Do migrant routes carry songs that hit first in the start country?")
     mode = st.radio("Songs", list(HOME_MODES), horizontal=True, key="home_mode", label_visibility="collapsed")
     st.session_state.setdefault("home_sel", (2, 5))
-    holder = st.empty()
-    ev = holder.plotly_chart(home_figure(D, HOME_MODES[mode], st.session_state["home_sel"]), width="stretch", key="home_plot",
-                             on_select="rerun", selection_mode="points")
-    clicked = new_click(ev, "_home_last")
+    # 방금 누른 칸은 그림을 그리기 전에 읽는다 (다시 한 번 그릴 필요가 없어 빠름)
+    clicked = new_click(st.session_state.get("home_plot"), "_home_last")
     if isinstance(clicked, str) and "|" in clicked:
-        sel = tuple(int(x) for x in clicked.split("|"))
-        if sel != st.session_state["home_sel"]:
-            st.session_state["home_sel"] = sel
-            st.rerun()
+        st.session_state["home_sel"] = tuple(int(x) for x in clicked.split("|"))
+    st.plotly_chart(home_figure(D, HOME_MODES[mode], st.session_state["home_sel"]), width="stretch", key="home_plot",
+                    on_select="rerun", selection_mode="points")
     st.plotly_chart(home_routes(D, st.session_state["home_sel"]), width="stretch", key="home_routes")
     with st.expander("Definitions"):
         st.markdown("Hit first in the start country = the song charted in that country alone before any other chart. "

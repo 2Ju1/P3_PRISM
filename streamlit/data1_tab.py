@@ -44,7 +44,7 @@ def fmt_int(x):
 
 
 # ---- 자료 -------------------------------------------------------------------------------
-@st.cache_data(show_spinner="Loading Data 1...")
+@st.cache_resource(show_spinner="Loading Data 1...")  # 읽기만 하므로 복사하지 않고 같은 자료를 씀
 def load():
     r = {n: pd.read_csv(RES / f"{n}.csv.gz") for n in ["calendar", "markets", "rank_streams", "early_bins", "definitions"]}
     r["meta"] = json.loads((RES / "metadata.json").read_text())

@@ -608,18 +608,18 @@ d2_circles <- function(u, n = D2_CIRCLE_N) {
   both_list <- paste(vapply(split(items, ceiling(seq_along(items) / 4)), paste, "", collapse = "     "), collapse = "<br>")
   ann <- c(lapply(c(-CX, CX), function(s) lapply(seq_len(nrow(lab)), function(i)
              list(x = lab$x[i] + s, y = lab$y[i], text = lab$group[i], xanchor = lab$anchor[i], showarrow = FALSE, font = list(size = 13, color = "#666")))),
-           list(list(list(x = -CX, y = 1.85, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
+           list(list(list(x = -CX, y = 1.4, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
                           showarrow = FALSE, font = list(size = 15, color = RING_MIGRANT)),
-                     list(x = CX, y = 1.85, text = sprintf("<b>Top %d routes: songs vs expected</b>", n),
+                     list(x = CX, y = 1.4, text = sprintf("<b>Top %d routes: songs vs expected</b>", n),
                           showarrow = FALSE, font = list(size = 15, color = LANG_COLORS[2])),
                      list(x = 0, y = -1.3, yanchor = "top", showarrow = FALSE, font = list(size = 13, color = BOTH_COLOR),
                           text = sprintf("<b>In both circles: %d routes</b> <span style='color:#777'>(by chance ≈ %.1f)</span><br>%s", length(both), chance, both_list)))))
   ann <- unlist(ann, recursive = FALSE)
-  ann <- c(ann, list(list(x = 0, y = -2.15, showarrow = FALSE, font = list(size = 13),
+  ann <- c(ann, list(list(x = 0, y = -1.95, showarrow = FALSE, font = list(size = 13),
     text = sprintf("<span style='color:%s'>━</span> Migrant route   <span style='color:%s'>━</span> Song route · same language   <span style='color:%s'>━</span> Song route · different language   <span style='color:%s'>━</span> Overlap",
                    RING_MIGRANT, LANG_COLORS[2], LANG_COLORS[1], BOTH_COLOR))))
   fig %>% layout(annotations = ann, margin = list(l = 0, r = 0, t = 10, b = 0), plot_bgcolor = "white",
-                 xaxis = list(visible = FALSE, range = c(-CX - 2.6, CX + 2.6), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.3, 2.1), scaleanchor = "x", fixedrange = TRUE)) %>%
+                 xaxis = list(visible = FALSE, range = c(-CX - 2.4, CX + 2.4), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.1, 1.6), scaleanchor = "x", fixedrange = TRUE)) %>%
     event_register("plotly_click")
 }
 
@@ -892,7 +892,7 @@ data2_ui <- function() {
     hr(),
     h3("② Do songs follow migrant routes?"),
     fluidRow(column(4, sliderInput("circle_n", "Routes", min = 10, max = 60, value = D2_CIRCLE_N, step = 5))),
-    plotlyOutput("net_circles", height = "620px"),
+    plotlyOutput("net_circles", height = "500px"),
     fluidRow(column(4, selectInput("net_focus", "Country (or click a dot)", c("All countries" = D2_ALL, d2_market_choices), selected = "MX")),
              column(3, sliderInput("focus_n", "Routes", min = 3, max = 10, value = D2_FOCUS_N, step = 1)),
              column(5, uiOutput("net_title"))),
