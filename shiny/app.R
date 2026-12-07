@@ -608,18 +608,18 @@ d2_circles <- function(u, n = D2_CIRCLE_N) {
   both_list <- paste(vapply(split(items, ceiling(seq_along(items) / 4)), paste, "", collapse = "     "), collapse = "<br>")
   ann <- c(lapply(c(-CX, CX), function(s) lapply(seq_len(nrow(lab)), function(i)
              list(x = lab$x[i] + s, y = lab$y[i], text = lab$group[i], xanchor = lab$anchor[i], showarrow = FALSE, font = list(size = 13, color = "#666")))),
-           list(list(list(x = -CX, y = 1.85, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
+           list(list(list(x = -CX, y = 1.4, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
                           showarrow = FALSE, font = list(size = 15, color = RING_MIGRANT)),
-                     list(x = CX, y = 1.85, text = sprintf("<b>Top %d routes: songs vs expected</b>", n),
+                     list(x = CX, y = 1.4, text = sprintf("<b>Top %d routes: songs vs expected</b>", n),
                           showarrow = FALSE, font = list(size = 15, color = LANG_COLORS[2])),
                      list(x = 0, y = -1.3, yanchor = "top", showarrow = FALSE, font = list(size = 13, color = BOTH_COLOR),
                           text = sprintf("<b>In both circles: %d routes</b> <span style='color:#777'>(by chance ≈ %.1f)</span><br>%s", length(both), chance, both_list)))))
   ann <- unlist(ann, recursive = FALSE)
-  ann <- c(ann, list(list(x = 0, y = -2.15, showarrow = FALSE, font = list(size = 13),
+  ann <- c(ann, list(list(x = 0, y = -1.95, showarrow = FALSE, font = list(size = 13),
     text = sprintf("<span style='color:%s'>━</span> Migrant route   <span style='color:%s'>━</span> Song route · same language   <span style='color:%s'>━</span> Song route · different language   <span style='color:%s'>━</span> Overlap",
                    RING_MIGRANT, LANG_COLORS[2], LANG_COLORS[1], BOTH_COLOR))))
   fig %>% layout(annotations = ann, margin = list(l = 0, r = 0, t = 10, b = 0), plot_bgcolor = "white",
-                 xaxis = list(visible = FALSE, range = c(-CX - 2.6, CX + 2.6), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.3, 2.1), scaleanchor = "x", fixedrange = TRUE)) %>%
+                 xaxis = list(visible = FALSE, range = c(-CX - 2.4, CX + 2.4), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.1, 1.6), scaleanchor = "x", fixedrange = TRUE)) %>%
     event_register("plotly_click")
 }
 
@@ -892,7 +892,7 @@ data2_ui <- function() {
     hr(),
     h3("② Do songs follow migrant routes?"),
     fluidRow(column(4, sliderInput("circle_n", "Routes", min = 10, max = 60, value = D2_CIRCLE_N, step = 5))),
-    plotlyOutput("net_circles", height = "620px"),
+    plotlyOutput("net_circles", height = "500px"),
     fluidRow(column(4, selectInput("net_focus", "Country (or click a dot)", c("All countries" = D2_ALL, d2_market_choices), selected = "MX")),
              column(3, sliderInput("focus_n", "Routes", min = 3, max = 10, value = D2_FOCUS_N, step = 1)),
              column(5, uiOutput("net_title"))),
@@ -1656,12 +1656,12 @@ server <- function(input, output, session) {
   output$ai_table <- renderTable(data.frame(
     Tab = c("PCA", "Data 1 · Stay or Spread", "Data 2 · Migration & Language"),
     `What AI did` = c(
-      "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching and category prediction, the required PCA visualisations in Steps 1–6 with a cumulative explained variance graph, and the team test accuracy visualisation.",
+      "AI helped analyse the app's loading time and wrote the code to cache the PCA model, compute distances for all K values at once, store catalogue pixels as bytes, precompute the team photo results, and debounce the K slider.",
       "AI implemented code for data preprocessing, PCA, regression analysis, and predictive modelling, and reorganised the Data 1 results around three research questions. It also implemented visualisations, including audio feature PCA scatter plots, and wrote scripts to integrate the analysis results into the app.",
       "AI implemented the four Data 2 scenes: the one-song map with migrant and same-language outlines, the two route circles with numbered overlapping routes and the chance baseline, the migrant-level heatmap that splits by language and distance, and the clickable heatmap with buttons that separate songs that hit first in the start country from hits passing through. It also wrote the build script for these counts and ran the robustness checks we asked for."
     ),
     `What we did` = c(
-      "We unpacked the PCA code using the concepts learned in class and verified each stage. We added Top 5 images and category-vote explanations, chose to add the cumulative explained variance graph, and tested K values from 1 to 100 on 12 of our own shoe photos. K=42 gave the highest category accuracy (83.3%), but some best matches looked visually different, showing that category accuracy does not fully reflect visual similarity.",
+      "We found that the PCA model was rebuilt from all 2,000 images at every launch and that distances were recomputed whenever K changed. We checked why ranking by squared distances keeps the same Top 5 and why the faster total-variance formula gives the same result, kept the original random seed so the model stays reproducible, and made the cached model refresh automatically when the images change.",
       "We formulated research questions on songs’ entry into country charts, international diffusion, and audio features, selected datasets, defined diffusion events, and designed statistical analysis methods. We also analysed the audio dataset, selected appropriate visualisations, derived key insights, and refined the app’s UI design.",
       "We questioned the first result, checked whether the yearly rise was caused by markets without charts, and added shared official language as a control. We kept only the views that answer the question, asked for a chance baseline wherever routes overlap, and noticed that the rise in the third scene came mostly from global hits passing through, which led to the final scene. We then tested the result by removing influential countries and resampling start countries, stated the conclusion only where it held, and interpreted all results as associations, not causal effects."
     ), check.names = FALSE
@@ -1669,11 +1669,11 @@ server <- function(input, output, session) {
   # Individual contributions summarised from the members' existing reflections.
   output$ai_contribution <- renderTable({
     contributions <- c(
-      "Juwon Lee" = "Led the Data 2 redesign: chose the four scenes around the song–migrant question, verified each figure with chance baselines and robustness checks, wrote the presentation script, and kept the Shiny screens in English.",
+      "Juwon Lee" = "Designed and led Data 2, from finding the data to setting the overall storyline. Found and combined the migration and official-language datasets with the chart data, and shaped the question of whether songs follow migrant routes into the story the four scenes tell. Defined the country-pair unit and a songs-versus-expected measure that accounts for market size, and added shared official language and distance as controls. Built the four scenes from one song's journey to route-level heatmaps, and set chance baselines wherever migrant and song routes overlap. Found that the apparent rise with migration came mostly from global hits passing through, and separated these from songs that first became popular in the start country. Tested the findings by removing influential countries, resampling start countries and comparing countries within the same source, and stated conclusions only where they held.",
       "Jiwon Hyung" = "Developed the EDA and Research Findings pages for Data 1. Restructured the EDA into three stages (Data Check, Starting Conditions, and Research Design) so that the data exploration leads naturally into RQ1–3. Selected the key visualizations and clarified the first-week inputs, later outcomes, and differences between samples. Created visual explanations of the study's limitations and the transition to Data 2.",
       "Seungyeon Yoo" = "Conducted high-dimensional audio feature analysis in Data 1. Selected the audio dataset, designed the data matching and analysis approach, and chose statistical methods and visualisations. Reviewed and interpreted PCA, regression and predictive modelling results. Refined the app layout, organised the storyline, and wrote the presentation script.",
       "Moona Cho" = "Refined the chart-persistence and country-diffusion research questions. Reviewed comparisons with controls for first-day streams, first market, artist history and label; investigated the low-stream subgroup; and checked confounding and the wording used to interpret results.",
-      "Kamelia Daddi" = "Due to illness, I was unable to participate in this assignment."
+      "Kamelia Daddi" = "Improved the computational performance of the R Shiny app. Identified two bottlenecks: the PCA model was rebuilt from all 2,000 catalogue images at every launch, and distances were recomputed whenever K changed. Cached the PCA model and preprocessed pixels with saveRDS() and readRDS(), refreshed automatically through MD5 checksums, and kept the original random seed for reproducibility. Reorganised the distance calculation with cumulative sums over the principal components so that distances for all K from 1 to 100 are computed at once, reduced catalogue pixel storage from about 65 MB to 8 MB, and precomputed the team photo results at start-up. Added slider debouncing and plot caching to avoid unnecessary computation and rendering, while preserving the original methodology and functionality."
     )
     data.frame(Member = team_members, Contribution = unname(contributions[team_members]), check.names = FALSE)
   }, rownames = FALSE)
@@ -1713,7 +1713,11 @@ server <- function(input, output, session) {
           ),
             ifelse(
               team_members == "Kamelia Daddi",
-              "Due to illness, I was unable to participate in this assignment.",
+              paste(
+                "When reviewing our R Shiny application, I noticed long loading times and wanted to understand their causes. Analysing the code step by step with the help of AI, I found that the PCA model was rebuilt from all 2,000 images at every launch and that distances were recomputed whenever K changed. I introduced model caching, computed distances for all K at once, and stored catalogue pixels as bytes (approximately 8 MB instead of 65 MB).",
+                "AI was most useful to me as a learning tool, but I did not accept its suggestions without questioning them. For example, I examined why ranking shoes by squared distances preserves the same Top 5 and why the new formula for total variance is mathematically equivalent to the original one. I also retained the original random seed to support reproducibility. This experience taught me that computational efficiency should not come at the expense of statistical validity, and that effective programming requires understanding both the mathematics and the tools. It also reinforced the importance of critically evaluating AI-generated solutions rather than simply trusting them.",
+                sep = "\n\n"
+              ),
               ""
             )
           )
