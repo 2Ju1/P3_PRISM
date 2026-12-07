@@ -36,7 +36,7 @@ d1r_audio_finding_ui<-function(){x<-audio$cv
  p('After accounting for first-week chart behaviour, brighter tracks were associated with fewer additional countries among tracks that entered a new country.'),
  p(strong(sprintf('ROC-AUC: First-week behaviour %.3f → Representative audio features %.3f → Full audio PCA %.3f',x$roc_auc[2],x$roc_auc[3],x$roc_auc[4]))),
  p('Some individual audio features showed associations, but adding audio information did not improve new-country entry prediction in this matched sample.'),
- helpText('These are the existing audio results, translated without refitting. The audio-matched and new-release RQ samples differ; their performance scores are not directly comparable.'))
+ p('The audio-matched sample differs from the earlier new-release sample. Therefore, we focus on changes in predictive performance after adding audio features rather than directly comparing scores across the two analyses.'))
 }
 # Interpretation boundaries: diagrams describe the study design, not new results.
 d1r_limit_card<-function(number,title,...){div(class='d1r-limit-card',div(class='d1r-limit-heading',span(class='d1r-limit-number',number),h4(title)),...)}
