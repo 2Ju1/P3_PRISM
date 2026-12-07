@@ -71,7 +71,7 @@ data1_ui<-function(){
    tableOutput('d1r_recon_table'),plotlyOutput('d1r_recon',height='350px'),helpText(D1R_EN$eda[[4]]$finding),
    plotlyOutput('d1r_longevity',height='420px'),helpText('The same 34,008-track, 90-day EDA cohort. Total reach counts countries from first entry through day 90; later reach counts countries first entered on days 8–90. These measures have different windows and definitions. The comparison is descriptive, not causal.'),
    tags$details(tags$summary('Duration Definitions in the Full Observed Data'),tableOutput('d1r_definitions'),helpText('Definitions use unique tracks or track–market records across the full observation period. This table is not restricted to the common 90-day cohort.'))),d1r_pair_ui(),d1r_eda_next(D1R_EN$eda[[4]][["next"]]),div(class='d1r-cohort',c$pair_transition)))),
- tabPanel('RQ1 · RQ2 · RQ3',value='analysis',div(class='d1r-cohort',D1R_COPY$cohort_note),d1r_rq_ui()),
+ tabPanel('RQ1 · RQ2 · RQ3',value='analysis',d1r_rq_ui()),
  tabPanel('Audio Features',value='audio',d1r_audio_ui()),
  tabPanel('Research Findings',value='results',h2('What Did We Find?'),
   fluidRow(lapply(c$findings,function(z)column(4,div(class='d1r-card d1r-result-kpi',p(strong(z$title)),div(class='d1r-value',z$value))))),
@@ -84,7 +84,7 @@ data1_ui<-function(){
    p(strong('Persistence alone does not account for cross-market diffusion.')),
    p('Longer-charting tracks reached more countries in the descriptive comparison. A positive association remained after adjustment for starting conditions, and it was smaller in the separate subgroup with no diffusion on days 2–7.'),
    p('First-week persistence provides some information alongside initial popularity and early diffusion. These observational results do not establish what causes a track to spread.')),
-  div(class='d1r-cohort',c$cohort_note),d1r_findings_end())))
+  d1r_findings_end())))
 }
 
 data1_server<-function(input,output,session){
