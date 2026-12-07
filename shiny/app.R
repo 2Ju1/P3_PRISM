@@ -380,6 +380,11 @@ read_utf8 <- function(path) {
 names_ko <- if (file.exists(names_ko_path)) { n <- read.csv(names_ko_path, stringsAsFactors = FALSE, encoding = "UTF-8"); setNames(n$name_ko, n$market) } else character(0)
 # 나라 코드(MX)를 한글 이름(멕시코)으로. 이름표가 없으면 코드를 그대로 쓴다.
 ko <- function(code) unname(ifelse(code %in% names(names_ko), names_ko[code], code))
+# Data 2 화면은 영어: 나라 이름과 언어권 이름 (Data 1은 ko()를 그대로 쓴다)
+NAMES_EN <- c(AE = "UAE", AR = "Argentina", AT = "Austria", AU = "Australia", BE = "Belgium", BG = "Bulgaria", BO = "Bolivia", BR = "Brazil", BY = "Belarus", CA = "Canada", CH = "Switzerland", CL = "Chile", CO = "Colombia", CR = "Costa Rica", CZ = "Czechia", DE = "Germany", DK = "Denmark", DO = "Dominican Rep.", EC = "Ecuador", EE = "Estonia", EG = "Egypt", ES = "Spain", FI = "Finland", FR = "France", GB = "UK", GR = "Greece", GT = "Guatemala", HK = "Hong Kong", HN = "Honduras", HU = "Hungary", ID = "Indonesia", IE = "Ireland", IL = "Israel", IN = "India", IS = "Iceland", IT = "Italy", JP = "Japan", KR = "South Korea", KZ = "Kazakhstan", LT = "Lithuania", LU = "Luxembourg", LV = "Latvia", MA = "Morocco", MX = "Mexico", MY = "Malaysia", NG = "Nigeria", NI = "Nicaragua", NL = "Netherlands", NO = "Norway", NZ = "New Zealand", PA = "Panama", PE = "Peru", PH = "Philippines", PK = "Pakistan", PL = "Poland", PT = "Portugal", PY = "Paraguay", RO = "Romania", SA = "Saudi Arabia", SE = "Sweden", SG = "Singapore", SK = "Slovakia", SV = "El Salvador", TH = "Thailand", TR = "Turkey", TW = "Taiwan", UA = "Ukraine", US = "US", UY = "Uruguay", VE = "Venezuela", VN = "Vietnam", ZA = "South Africa")
+en <- function(code) unname(ifelse(code %in% names(NAMES_EN), NAMES_EN[code], code))
+BLOC_EN <- c("기타" = "Other", "네덜란드어" = "Dutch", "독일어" = "German", "러시아어" = "Russian", "스웨덴어" = "Swedish", "스페인어" = "Spanish",
+             "아랍어" = "Arabic", "영어" = "English", "중국어" = "Chinese", "포르투갈어" = "Portuguese", "프랑스어" = "French")
 dotted_hline <- function(y) list(type = "line", xref = "paper", x0 = 0, x1 = 1, y0 = y, y1 = y, line = list(dash = "dot", color = "#888"))
 hline_note <- function(text) list(list(x = 1, xref = "paper", y = 1, yref = "y", text = text, showarrow = FALSE,
                                        xanchor = "right", yanchor = "top", font = list(color = "#666")))
@@ -417,7 +422,8 @@ if (lang_ready) {
   inter_row <- L$interaction[L$interaction$term == "migration_x_shared_official_language", ][1, ]
   d2_markets <- sort(L$lookup$market)
   d2_blocs <- L$lookup$language_bloc[match(d2_markets, L$lookup$market)]
-  d2_market_choices <- setNames(d2_markets, ifelse(d2_blocs == "기타", ko(d2_markets), sprintf("%s (%s권)", ko(d2_markets), d2_blocs)))
+  d2_market_choices <- setNames(d2_markets, ifelse(d2_blocs == "기타", en(d2_markets), sprintf("%s (%s-speaking)", en(d2_markets), BLOC_EN[d2_blocs])))
+  d2_market_choices <- d2_market_choices[order(names(d2_market_choices))]
   # 차트 겹침 표에 같은 말 여부를 lookup의 공식 언어 목록으로 계산해 붙인다 (원본 CSV는 바꾸지 않음).
   official <- setNames(strsplit(L$lookup$official_languages, " "), L$lookup$market)
   chart_similarity <- read_utf8(similarity_summary_path)
@@ -434,13 +440,13 @@ switch_row <- function(size, distance, region, language) {
 }
 
 # 지도에 방향 경로 한 개를 추가한다. arrow=TRUE이면 도착 지점에 화살표 표식을 둔다.
-add_geo_route <- function(fig, source, target, color, width, opacity, hover, arrow = FALSE, dash = "solid", name = NULL) {
+add_geo_route <- function(fig, source, target, color, width, opacity, hover, arrow = FALSE, dash = "solid", name = NULL, key = NULL) {
   fig %>% add_trace(
-    inherit = FALSE,
+    inherit = FALSE, customdata = rep(if (is.null(key)) "" else key, 2),
     type = "scattergeo", mode = if (arrow) "lines+markers" else "lines",
     locations = unname(iso3_of[c(source, target)]), locationmode = "ISO-3",
     line = list(width = width, color = color, dash = dash), opacity = opacity,
-    marker = if (arrow) list(size = c(8, 17), symbol = c("circle", "arrow"), angleref = "previous", color = color) else NULL,
+    marker = if (arrow) list(size = c(8, 17), symbol = c("circle", "arrow"), angleref = "previous", color = I(rep(color, 2)), line = list(width = 0, color = color)) else NULL,
     text = hover, hoverinfo = "text", name = if (is.null(name)) "" else name, showlegend = !is.null(name)
   )
 }
@@ -459,6 +465,8 @@ d2_prepare_links <- function(p) {
   u <- merge(u, first, by = c("a", "b"))
   u$song <- u$obs / u$exp; u$people <- u$mig / u$mexp
   u$key <- paste(u$a, u$b)
+  # 두 나라가 함께 쓰는 공용어 (지도 설명용)
+  u$common <- mapply(function(a, b) paste(intersect(official[[a]], official[[b]]), collapse = " "), u$a, u$b)
   u
 }
 d2_top_links <- function(u, layer, n) {
@@ -466,45 +474,152 @@ d2_top_links <- function(u, layer, n) {
   v <- if (layer == "songs") u$song else u$people
   head(u[order(v, decreasing = TRUE), , drop = FALSE], n)
 }
-pct <- function(x) sprintf("%.0f%%", 100 * mean(x))
+D2_NET_N <- 20   # 전체 보기에서 이주민 길·곡 길을 각각 몇 개 그릴지
 D2_FOCUS_N <- 6  # 나라를 고르면 그 나라의 강한 길만 이만큼 보여 준다
-d2_focus_links <- function(u, layer, focus) d2_top_links(u[u$a == focus | u$b == focus, , drop = FALSE], layer, D2_FOCUS_N)
+D2_ALL <- "ALL"  # '전체' 선택값. 빈 문자열은 선택 상자에서 다시 고를 수 없어서 글자로 둔다.
+d2_focus_links <- function(u, layer, focus, n = D2_FOCUS_N) d2_top_links(u[u$a == focus | u$b == focus, , drop = FALSE], layer, n)
+LANG_NAME_KO <- c(es = "Spanish", en = "English", pt = "Portuguese", fr = "French", de = "German", nl = "Dutch", sv = "Swedish",
+                  ar = "Arabic", zh = "Chinese", ru = "Russian", ms = "Malay", it = "Italian", qu = "Quechua", hi = "Hindi", ur = "Urdu",
+                  fil = "Filipino", uk = "Ukrainian", lv = "Latvian", et = "Estonian", lt = "Lithuanian", kk = "Kazakh", ko = "Korean",
+                  ja = "Japanese", th = "Thai", vi = "Vietnamese", id = "Indonesian", cs = "Czech", sk = "Slovak", nb = "Norwegian",
+                  nn = "Norwegian", no = "Norwegian", bg = "Bulgarian", ta = "Tamil", tzm = "Tamazight", gn = "Guarani", el = "Greek")
+lang_name <- function(codes) vapply(strsplit(codes, " "), function(x) paste(unique(ifelse(x %in% names(LANG_NAME_KO), LANG_NAME_KO[x], x)), collapse = ", "), "")
 
-# 세계 지도 위 네트워크. 점 = 나라, 선 = 강한 길. 색 = 공용어 같음/다름. 나라를 고르면 그 나라 길만 진하게.
-d2_network <- function(u, layer, n, focus) {
-  people <- d2_top_links(u, "people", n); songs <- d2_top_links(u, "songs", n)
-  if (nzchar(focus)) { people <- d2_focus_links(u, "people", focus); songs <- d2_focus_links(u, "songs", focus) }
-  edges <- switch(layer, people = people, songs = songs, both = people[people$key %in% songs$key, , drop = FALSE])
-  faint <- if (layer == "both") rbind(people, songs)[!rbind(people, songs)$key %in% edges$key, , drop = FALSE] else edges[0, ]
-  faint <- faint[!duplicated(faint$key), , drop = FALSE]
+# 세계 지도 위 네트워크. 회색 = 이주민이 많이 오가는 길(먼저 깔기), 주황·파랑 = 곡이 많이 넘어간 길(위에 올리기, 색 = 공용어 같음/다름).
+d2_network <- function(u, focus, n_focus = D2_FOCUS_N) {
+  all_view <- !nzchar(focus) || focus == D2_ALL
+  people <- if (all_view) d2_top_links(u, "people", D2_NET_N) else d2_focus_links(u, "people", focus, n_focus)
+  songs <- if (all_view) d2_top_links(u, "songs", D2_NET_N) else d2_focus_links(u, "songs", focus, n_focus)
+  hover <- function(e) sprintf("%s – %s<br>Migrants: %.1f× expected (%s people)<br>Songs: %.1f× expected (%s songs)<br>%s",
+                               en(e$a), en(e$b), e$people, fmt_int(e$mig), e$song, fmt_int(e$obs),
+                               if (nzchar(e$common)) paste("Same official language:", lang_name(e$common)) else "Different official languages")
   fig <- plot_ly(source = "net_map")
-  for (i in seq_len(nrow(faint))) {
-    fig <- add_geo_route(fig, faint$a[i], faint$b[i], "#C9CED6", 1, 0.35, sprintf("%s – %s", ko(faint$a[i]), ko(faint$b[i])))
+  pm <- max(people$people, 1); sm <- max(songs$song, 1)
+  both <- intersect(people$key, songs$key)
+  for (i in seq_len(nrow(people))) {
+    e <- people[i, ]
+    if (!e$key %in% both) fig <- add_geo_route(fig, e$a, e$b, RING_MIGRANT, 1.5 + 3 * sqrt(e$people / pm), 0.75, hover(e))
   }
-  vmax <- max(if (layer == "songs") edges$song else edges$people, 1)
-  for (i in seq_len(nrow(edges))) {
-    e <- edges[i, ]
-    k <- e$shared_official_language + 1
-    on <- TRUE
-    v <- if (layer == "songs") e$song else e$people
-    w <- if (layer == "both") 4 else 1.2 + 5 * sqrt(v / vmax)
-    hover <- sprintf("%s – %s<br>이주민: 예상의 %.1f배 (%s명)<br>곡: 예상의 %.1f배 (%s곡, 예상 %s곡)<br>%s",
-                     ko(e$a), ko(e$b), e$people, fmt_int(e$mig), e$song, fmt_int(e$obs), fmt_int(e$exp), LANG_NAMES[k])
-    fig <- add_geo_route(fig, e$a, e$b, LANG_COLORS[k], w, if (on) 0.8 else 0.08, hover)
+  for (i in seq_len(nrow(songs))) {
+    e <- songs[i, ]
+    w <- 1.5 + 3 * sqrt(e$song / sm)
+    # 이주민 길이기도 한 곡 길은 검정 (② 원 그림의 '두 원에 모두 있는 길'과 같은 색)
+    fig <- add_geo_route(fig, e$a, e$b, if (e$key %in% both) BOTH_COLOR else LANG_COLORS[e$shared_official_language + 1], w, 0.95, hover(e))
   }
-  # 범례는 늘 같은 순서로: 선 색만 설명하는 빈 선 두 개
-  for (k in 2:1) fig <- fig %>% add_trace(inherit = FALSE, type = "scattergeo", mode = "lines", lon = c(NA, NA), lat = c(NA, NA),
-                                          line = list(width = 4, color = LANG_COLORS[k]), name = LANG_NAMES[k], hoverinfo = "skip")
-  nodes <- sort(unique(c(u$a, u$b)))
+  # 범례: 선 색만 설명하는 빈 선
+  keys <- list(c(RING_MIGRANT, "Migrant route"), c(LANG_COLORS[2], "Song route · same language"), c(LANG_COLORS[1], "Song route · different language"), c("#111111", "Overlap (migrant and song route)"))
+  for (k in keys) fig <- fig %>% add_trace(inherit = FALSE, type = "scattergeo", mode = "lines", lon = c(NA, NA), lat = c(NA, NA),
+                                           line = list(width = 4, color = k[1]), name = k[2], hoverinfo = "skip")
+  edges <- rbind(people, songs); edges <- edges[!duplicated(edges$key), , drop = FALSE]
+  # 나라를 골랐으면 도착 나라 이름을 적는다: 이주민만 가는 나라 = 회색, 곡이 가는 나라 = 그 곡 길 색
+  if (!all_view) {
+    other <- function(d) ifelse(d$a == focus, d$b, d$a)
+    pp <- other(people); ss <- other(songs)
+    lab <- unique(c(ss, pp))
+    col <- ifelse(lab %in% ss & lab %in% pp, "#111111", ifelse(lab %in% ss, LANG_COLORS[songs$shared_official_language[match(lab, ss)] + 1], RING_MIGRANT))
+    fig <- fig %>% add_trace(inherit = FALSE, type = "scattergeo", mode = "text", locations = I(unname(iso3_of[lab])), locationmode = "ISO-3",
+                             text = en(lab), textposition = "top center", textfont = list(size = 13, color = col), hoverinfo = "skip", showlegend = FALSE)
+  }
+  # 나라를 골랐으면 그 나라와 길이 닿는 나라만 점으로 두고, 지도를 그 지역에 맞춰 확대한다
+  nodes <- if (all_view) sort(unique(c(u$a, u$b))) else sort(unique(c(focus, edges$a, edges$b)))
+  geo <- if (all_view) modifyList(GEO_LAYOUT, list(lataxis = list(range = c(-56, 78)))) else modifyList(GEO_LAYOUT, list(fitbounds = "locations"))
   deg <- table(factor(c(edges$a, edges$b), levels = nodes))
   fig %>%
     add_trace(inherit = FALSE, type = "scattergeo", mode = "markers", locations = I(unname(iso3_of[nodes])), locationmode = "ISO-3",
-              customdata = nodes, text = sprintf("%s · 이 그림의 길 %d개", ko(nodes), as.integer(deg)), hoverinfo = "text",
+              customdata = nodes, text = sprintf("%s · %d routes here", en(nodes), as.integer(deg)), hoverinfo = "text",
               marker = list(size = ifelse(nodes == focus, 15, 5 + 1.5 * sqrt(as.integer(deg))), color = ifelse(nodes == focus, "#111", "#555"),
                             symbol = ifelse(nodes == focus, "star", "circle"), line = list(width = 1, color = "white")),
               showlegend = FALSE) %>%
-    layout(geo = modifyList(GEO_LAYOUT, list(lataxis = list(range = c(-56, 78)))), margin = list(l = 0, r = 0, t = 10, b = 0),
+    layout(geo = geo, margin = list(l = 0, r = 0, t = 10, b = 0),
            legend = list(orientation = "h", y = -0.02, x = 0)) %>%
+    event_register("plotly_click")
+}
+
+# ---- ② 원 두 개: 나라를 언어 묶음 순서로 둘러 놓고 강한 길을 잇는다 ----------------------------
+# 같은 언어 묶음끼리의 길은 원 가장자리에서 짧게, 다른 묶음 사이의 길은 원 안쪽을 가로지른다.
+D2_CIRCLE_N <- 30  # 원마다 강한 길 몇 개
+CX <- 2.35         # 두 원의 가운데 (왼쪽 -CX, 오른쪽 +CX)
+BOTH_COLOR <- "#111111"  # 두 원에 모두 있는 길
+circle_groups <- function() {
+  lk <- L$lookup
+  key <- ifelse(lk$language_bloc == "기타", ifelse(lk$un_region == "Europe", "Other · Europe", "Other · Asia"), paste0(BLOC_EN[lk$language_bloc], "-speaking"))
+  size <- table(key); ord <- names(sort(size, decreasing = TRUE))
+  g <- data.frame(market = lk$market, group = key, region = lk$un_region, stringsAsFactors = FALSE)
+  g <- g[order(match(g$group, ord), g$region, en(g$market)), ]
+  # 묶음 사이에 한 칸씩 띄워 둘러 놓는다 (12시 방향에서 시계 방향)
+  slot <- seq_len(nrow(g)) - 1 + (match(g$group, ord) - 1)
+  total <- nrow(g) + length(ord)
+  g$angle <- pi / 2 - 2 * pi * slot / total
+  g$x <- cos(g$angle); g$y <- sin(g$angle)
+  g
+}
+CIRCLE <- if (lang_ready) circle_groups() else NULL
+# 두 점 사이 곡선: 가까운 두 나라는 가장자리 가까이, 먼 두 나라는 가운데를 지나게 휜다
+chord <- function(x0, y0, x1, y1, n = 24) {
+  d <- sqrt((x1 - x0)^2 + (y1 - y0)^2); k <- max(0, 1 - d / 2) * 0.9
+  cx <- (x0 + x1) / 2 * k; cy <- (y0 + y1) / 2 * k; t <- seq(0, 1, length.out = n)
+  list(x = (1 - t)^2 * x0 + 2 * (1 - t) * t * cx + t^2 * x1, y = (1 - t)^2 * y0 + 2 * (1 - t) * t * cy + t^2 * y1)
+}
+d2_circles <- function(u, n = D2_CIRCLE_N) {
+  g <- CIRCLE; pos <- setNames(seq_len(nrow(g)), g$market)
+  people <- d2_top_links(u, "people", n); songs <- d2_top_links(u, "songs", n)
+  both <- intersect(people$key, songs$key)
+  fig <- plot_ly(source = "circles")
+  draw <- function(fig, d, shift, layer) {
+    v <- if (layer == "songs") d$song else d$people; vmax <- max(v)
+    for (i in order(d$key %in% both)) {   # 겹친 길을 맨 위에
+      a <- g[pos[d$a[i]], ]; b <- g[pos[d$b[i]], ]; cc <- chord(a$x, a$y, b$x, b$y)
+      on_both <- d$key[i] %in% both
+      col <- if (on_both) BOTH_COLOR else if (layer == "songs") LANG_COLORS[d$shared_official_language[i] + 1] else RING_MIGRANT
+      fig <- fig %>% add_trace(type = "scatter", mode = "lines", x = cc$x + shift, y = cc$y, hoverinfo = "text", showlegend = FALSE,
+                               line = list(color = col, width = (1.2 + 3.5 * sqrt(v[i] / vmax)) * if (on_both) 1.3 else 1), opacity = if (on_both) 1 else 0.75,
+                               text = sprintf("%s – %s<br>Migrants: %.1f× expected<br>Songs: %.1f× expected<br>%s%s", en(d$a[i]), en(d$b[i]), d$people[i], d$song[i],
+                                              if (nzchar(d$common[i])) paste("Same official language:", lang_name(d$common[i])) else "Different official languages",
+                                              if (on_both) "<br><b>In both circles</b>" else ""))
+    }
+    fig
+  }
+  fig <- fig %>% draw(people, -CX, "people") %>% draw(songs, CX, "songs")
+  # 겹친 길에 번호: 두 원의 같은 선 가운데에 같은 번호를 달고, 가운데에 번호별 나라 이름을 적는다
+  bk <- people[people$key %in% both, , drop = FALSE]; bk <- bk[order(en(bk$a), en(bk$b)), , drop = FALSE]
+  if (nrow(bk)) {
+    mid <- t(vapply(seq_len(nrow(bk)), function(i) { a <- g[pos[bk$a[i]], ]; b <- g[pos[bk$b[i]], ]; cc <- chord(a$x, a$y, b$x, b$y); c(cc$x[13], cc$y[13]) }, c(0, 0)))
+    for (s in c(-CX, CX)) fig <- fig %>% add_trace(type = "scatter", mode = "markers+text", x = mid[, 1] + s, y = mid[, 2], text = seq_len(nrow(bk)),
+                                                    marker = list(size = 17, color = "white", line = list(width = 2, color = BOTH_COLOR)),
+                                                    textfont = list(size = 11, color = BOTH_COLOR), hoverinfo = "text", showlegend = FALSE,
+                                                    hovertext = sprintf("%d. %s – %s (in both circles)", seq_len(nrow(bk)), en(bk$a), en(bk$b)))
+  }
+  # 나라 점과 이름 (길이 있는 나라만 이름)
+  for (side in list(list(shift = -CX, d = people), list(shift = CX, d = songs))) {
+    has <- g$market %in% c(side$d$a, side$d$b)
+    fig <- fig %>% add_trace(type = "scatter", mode = "markers", x = g$x + side$shift, y = g$y, customdata = g$market,
+                             marker = list(size = ifelse(has, 9, 5), color = I(ifelse(has, "#444444", "#C8CDD3")), line = list(width = 1, color = "white")),
+                             hoverinfo = "text", text = sprintf("%s (%s)", en(g$market), g$group), showlegend = FALSE)
+  }
+  # 묶음 이름 (두 나라 이상인 묶음만, 원 바깥)
+  lab <- aggregate(cbind(x, y) ~ group, g, mean); lab$n <- as.integer(table(g$group)[lab$group]); lab <- lab[lab$n >= 3, ]
+  r <- sqrt(lab$x^2 + lab$y^2); lab$x <- lab$x / r * 1.12; lab$y <- lab$y / r * 1.12
+  # 이름표를 원 바깥쪽으로 붙인다 (왼쪽 이름은 오른쪽 끝을, 오른쪽 이름은 왼쪽 끝을 점에 맞춤)
+  lab$anchor <- ifelse(lab$x < -0.3, "right", ifelse(lab$x > 0.3, "left", "center"))
+  # 겹친 길 수와, 두 목록이 아무 관계 없을 때 우연히 겹칠 길 수
+  n_song_ok <- sum(u$exp >= D2_SONG_MIN_EXPECTED)
+  chance <- sum(people$exp >= D2_SONG_MIN_EXPECTED) * nrow(songs) / n_song_ok
+  items <- if (nrow(bk)) sprintf("<b>%d</b> %s – %s", seq_len(nrow(bk)), en(bk$a), en(bk$b)) else "none"
+  both_list <- paste(vapply(split(items, ceiling(seq_along(items) / 4)), paste, "", collapse = "     "), collapse = "<br>")
+  ann <- c(lapply(c(-CX, CX), function(s) lapply(seq_len(nrow(lab)), function(i)
+             list(x = lab$x[i] + s, y = lab$y[i], text = lab$group[i], xanchor = lab$anchor[i], showarrow = FALSE, font = list(size = 13, color = "#666")))),
+           list(list(list(x = -CX, y = 1.85, text = sprintf("<b>Top %d routes: migrants vs expected</b>", n),
+                          showarrow = FALSE, font = list(size = 15, color = RING_MIGRANT)),
+                     list(x = CX, y = 1.85, text = sprintf("<b>Top %d routes: songs vs expected</b>", n),
+                          showarrow = FALSE, font = list(size = 15, color = LANG_COLORS[2])),
+                     list(x = 0, y = -1.3, yanchor = "top", showarrow = FALSE, font = list(size = 13, color = BOTH_COLOR),
+                          text = sprintf("<b>In both circles: %d routes</b> <span style='color:#777'>(by chance ≈ %.1f)</span><br>%s", length(both), chance, both_list)))))
+  ann <- unlist(ann, recursive = FALSE)
+  ann <- c(ann, list(list(x = 0, y = -2.15, showarrow = FALSE, font = list(size = 13),
+    text = sprintf("<span style='color:%s'>━</span> Migrant route   <span style='color:%s'>━</span> Song route · same language   <span style='color:%s'>━</span> Song route · different language   <span style='color:%s'>━</span> Overlap",
+                   RING_MIGRANT, LANG_COLORS[2], LANG_COLORS[1], BOTH_COLOR))))
+  fig %>% layout(annotations = ann, margin = list(l = 0, r = 0, t = 10, b = 0), plot_bgcolor = "white",
+                 xaxis = list(visible = FALSE, range = c(-CX - 2.6, CX + 2.6), fixedrange = TRUE), yaxis = list(visible = FALSE, range = c(-2.3, 2.1), scaleanchor = "x", fixedrange = TRUE)) %>%
     event_register("plotly_click")
 }
 
@@ -513,16 +628,16 @@ journeys_path <- file.path("data2", "song_journeys.csv")
 JOURNEYS <- if (file.exists(journeys_path)) read.csv(journeys_path, stringsAsFactors = FALSE, encoding = "UTF-8") else NULL
 JOURNEY_HOOK <- "No se habla de Bruno"
 JOURNEY_END <- "Jugaste y Sufrí"
-LANG_KO <- c(es = "스페인어", pt = "포르투갈어", en = "영어")
+LANG_KO <- c(es = "Spanish", pt = "Portuguese", en = "English")
 RING_MIGRANT <- "#6B7480"
 journey_more <- if (!is.null(JOURNEYS)) unique(JOURNEYS$title[JOURNEYS$role == "more"]) else character(0)
-journey_choices <- c(setNames(JOURNEY_HOOK, paste0(JOURNEY_HOOK, " (콜롬비아)")),
-                     setNames(journey_more, sprintf("%s (%s)", journey_more, ko(JOURNEYS$country[match(journey_more, JOURNEYS$title)]))))
+journey_choices <- c(setNames(JOURNEY_HOOK, paste0(JOURNEY_HOOK, " (Colombia)")), setNames(JOURNEY_END, paste0(JOURNEY_END, " (US)")),
+                     setNames(journey_more, sprintf("%s (%s)", journey_more, en(JOURNEYS$country[match(journey_more, JOURNEYS$title)]))))
 
 # 곡이 시작한 날 차트가 있던 나라 중에서 두 무리를 고른다.
 #  이주민 무리: 출발 나라와 이주민이 가장 많이 오간 나라 5곳 (두 방향 합)
 #  언어 무리: 곡 언어를 공용어로 쓰는 나라 (직접 확인한 두 곡 말고는 출발 나라의 공용어)
-journey_groups <- function(title) {
+journey_groups <- function(title, k = 5) {
   j <- JOURNEYS[JOURNEYS$title == title, ]
   origin <- j$country[j$day == 0][1]
   live <- L$lookup$market[as.Date(L$lookup$chart_start_date) < as.Date(j$date[j$day == 0][1])]
@@ -533,152 +648,225 @@ journey_groups <- function(title) {
   langs <- strsplit(j$song_lang[1], " ")[[1]]
   off <- setNames(strsplit(L$lookup$official_languages, " "), L$lookup$market)
   same <- names(off)[vapply(off, function(o) any(o %in% langs), TRUE)]
-  list(j = j, origin = origin, migrant = names(sort(flow, decreasing = TRUE))[1:5], same = setdiff(intersect(same, live), origin),
-       lang_label = if (title %in% c(JOURNEY_HOOK, JOURNEY_END)) paste0(LANG_KO[[langs[1]]], "를 쓰는 나라") else sprintf("%s 공용어를 쓰는 나라", ko(origin)))
+  list(j = j, origin = origin, migrant = head(names(sort(flow, decreasing = TRUE)), k), same = setdiff(intersect(same, live), origin),
+       lang_label = if (title %in% c(JOURNEY_HOOK, JOURNEY_END)) paste0(LANG_KO[[langs[1]]], "-speaking countries") else sprintf("Countries sharing a language with %s", en(origin)))
 }
 
-# 테두리(두 무리)는 처음부터 보이고, 재생하면 곡이 오른 나라가 날짜순으로 채워진다.
-journey_map <- function(title) {
-  g <- journey_groups(title); j <- g$j
+# 테두리(두 무리)는 처음부터 보이고, 재생하면 곡이 오른 나라가 날짜순으로 칠해진다.
+#  테두리: 회색 = 이주민 많이 오가는 5곳, 주황 = 같은 말 나라, 검정 = 둘 다
+journey_map <- function(title, k = 5, show = "migrant") {
+  g <- journey_groups(title, k); j <- g$j
   maxd <- max(j$day)
-  fr <- do.call(rbind, lapply(0:maxd, function(f) { s <- j[j$day <= f, ]; s$frame <- f; s$size <- ifelse(f - s$day < 3, 14, 10); s }))
+  fr <- do.call(rbind, lapply(0:maxd, function(f) { s <- j[j$day <= f, ]; s$frame <- f; s$z <- ifelse(f - s$day < 3, 1, 0.45); s }))
   fr$iso3 <- unname(iso3_of[fr$country])
-  fr$hover <- sprintf("%s · %d일째 차트에 오름 (%s)", ko(fr$country), fr$day, fr$date)
-  ring <- function(fig, codes, color, size, name) fig %>% add_trace(
-    inherit = FALSE, type = "scattergeo", mode = "markers", locations = unname(iso3_of[codes]), locationmode = "ISO-3",
-    marker = list(symbol = "circle-open", size = size, color = color, line = list(width = 3)), name = name,
-    text = paste(ko(codes), "·", name), hoverinfo = "text")
+  fr$hover <- sprintf("%s · charted on day %d (%s)", en(fr$country), fr$day, fr$date)
+  both <- intersect(g$migrant, g$same)
+  clear <- list(c(0, "rgba(0,0,0,0)"), c(1, "rgba(0,0,0,0)"))
+  border <- function(fig, codes, color, width, name) {
+    if (!length(codes)) return(fig)
+    fig %>% add_trace(inherit = FALSE, type = "choropleth", locations = unname(iso3_of[codes]), locationmode = "ISO-3", z = rep(1, length(codes)),
+                      colorscale = clear, showscale = FALSE, marker = list(line = list(color = color, width = width)),
+                      text = paste(en(codes), "·", name), hoverinfo = "text", showlegend = FALSE) %>%
+      add_trace(inherit = FALSE, type = "scattergeo", mode = "lines", lon = c(NA, NA), lat = c(NA, NA), name = name,
+                line = list(color = color, width = 4), hoverinfo = "skip")
+  }
   americas <- j$country[1] %in% L$lookup$market[L$lookup$un_region == "Americas"]
   geo <- if (americas) list(center = list(lon = -50, lat = 5), projection = list(type = "natural earth", scale = 1.6))
          else list(projection = list(type = "natural earth", scale = 1.05), lataxis = list(range = c(-56, 78)))
-  plot_ly(fr, type = "scattergeo", mode = "markers", locations = ~iso3, locationmode = "ISO-3", frame = ~frame, ids = ~country,
-          marker = list(color = SONG_COLOR, size = ~size, line = list(width = 1, color = "white")), text = ~hover, hoverinfo = "text",
-          name = "곡이 차트에 오른 나라") %>%
-    ring(g$migrant, RING_MIGRANT, 26, sprintf("%s 이주민이 가장 많이 오가는 5곳", ko(g$origin))) %>%
-    ring(g$same, LANG_COLORS[2], 19, g$lang_label) %>%
+  plot_ly(fr, type = "choropleth", locations = ~iso3, locationmode = "ISO-3", frame = ~frame, ids = ~country, z = ~z,
+          zmin = 0, zmax = 1, colorscale = list(c(0, "#BFDCE7"), c(1, SONG_COLOR)), showscale = FALSE,
+          marker = list(line = list(color = "white", width = 0.5)), text = ~hover, hoverinfo = "text", name = "Charted") %>%
+    # 켠 테두리만 그린다. 둘 다 켜면 겹치는 나라는 굵은 회색 위에 주황을 겹쳐 그린다 (검정 없음)
+    border(if ("migrant" %in% show) g$migrant else character(0), RING_MIGRANT, if ("lang" %in% show) 6 else 3,
+           sprintf("Top %d migrant partners of %s", length(g$migrant), en(g$origin))) %>%
+    border(if ("lang" %in% show) g$same else character(0), LANG_COLORS[2], 2.5, g$lang_label) %>%
+    add_trace(inherit = FALSE, type = "scattergeo", mode = "markers", lon = c(NA), lat = c(NA), name = "Song charted (filled)",
+              marker = list(symbol = "square", size = 12, color = SONG_COLOR), hoverinfo = "skip") %>%
     add_trace(inherit = FALSE, type = "scattergeo", mode = "markers", locations = unname(iso3_of[g$origin]), locationmode = "ISO-3",
-              marker = list(symbol = "star", size = 18, color = "#111"), name = paste("출발:", ko(g$origin)), hoverinfo = "name") %>%
+              marker = list(symbol = "star", size = 16, color = "#111", line = list(width = 1, color = "white")), name = paste("Start:", en(g$origin)), hoverinfo = "name") %>%
     layout(geo = modifyList(GEO_LAYOUT, c(geo, list(showframe = FALSE))), margin = list(l = 0, r = 0, t = 10, b = 0),
            legend = list(orientation = "h", y = 1.02, x = 0, yanchor = "bottom")) %>%
     animation_opts(frame = 160, transition = 0, redraw = TRUE) %>%
-    animation_button(label = "▶ 재생", x = 0, y = 0, xanchor = "left", yanchor = "top") %>%
-    animation_slider(currentvalue = list(prefix = "시작 후 ", suffix = "일째", font = list(size = 15)))
+    animation_button(label = "▶ Play", x = 0, y = 0, xanchor = "left", yanchor = "top") %>%
+    animation_slider(currentvalue = list(prefix = "Day ", suffix = "", font = list(size = 15))) %>%
+    show_last_frame()
+}
+# 처음 화면을 마지막 날(퍼짐이 끝난 상태)로: 첫 그림을 마지막 프레임 값으로 바꾸고 슬라이더도 끝에 둔다
+show_last_frame <- function(p) {
+  b <- plotly_build(p); fr <- b$x$frames
+  if (length(fr)) {
+    last <- fr[[length(fr)]]
+    for (i in seq_along(last$traces)) {
+      idx <- last$traces[[i]] + 1
+      b$x$data[[idx]] <- modifyList(b$x$data[[idx]], last$data[[i]])
+    }
+    if (length(b$x$layout$sliders)) b$x$layout$sliders[[1]]$active <- length(fr) - 1
+  }
+  b
 }
 
 # 두 무리 중 몇 곳에 올랐는지 날짜별 계단
-journey_steps <- function(title) {
-  g <- journey_groups(title); j <- g$j
+journey_steps <- function(title, k = 5) {
+  g <- journey_groups(title, k); j <- g$j
   days <- 0:max(j$day)
   line <- function(fig, codes, color, name) fig %>% add_trace(
     type = "scatter", mode = "lines", x = days, y = vapply(days, function(d) sum(j$country[j$day <= d] %in% codes), 0),
-    line = list(shape = "hv", width = 3, color = color), name = sprintf("%s (%d곳 중)", name, length(codes)),
-    hovertemplate = paste0("%{x}일째: %{y}곳<extra>", name, "</extra>"))
-  plot_ly() %>% line(g$same, LANG_COLORS[2], g$lang_label) %>% line(g$migrant, RING_MIGRANT, "이주민 많이 오가는 나라") %>%
-    layout(margin = list(t = 10), xaxis = list(title = "시작 후 며칠"), yaxis = list(title = "곡이 오른 나라 수", rangemode = "tozero"),
+    line = list(shape = "hv", width = 3, color = color), name = sprintf("%s (of %d)", name, length(codes)),
+    hovertemplate = paste0("Day %{x}: %{y}<extra>", name, "</extra>"))
+  plot_ly() %>% line(setdiff(g$same, g$migrant), LANG_COLORS[2], "Same language only") %>% line(intersect(g$migrant, g$same), BOTH_COLOR, "Both") %>%
+    line(setdiff(g$migrant, g$same), RING_MIGRANT, "Migrant partners only") %>%
+    layout(margin = list(t = 10), xaxis = list(title = "Days since start"), yaxis = list(title = "Countries charted", rangemode = "tozero"),
            legend = list(orientation = "h", y = -0.25, x = 0))
 }
 
-journey_summary <- function(title) {
-  g <- journey_groups(title); got <- g$j$country
-  p(HTML(sprintf("<b>%s</b> · %s · %s에서 %s 시작<br>120일 동안 %d개 나라 차트에 오름 · <span style='color:%s'><b>%s %d곳 중 %d곳</b></span> · <span style='color:%s'><b>이주민 많이 오가는 나라 5곳 중 %d곳</b></span>",
-                 g$j$title[1], g$j$artist[1], ko(g$origin), g$j$date[g$j$day == 0][1], length(got) - 1,
-                 LANG_COLORS[2], g$lang_label, length(g$same), sum(g$same %in% got), RING_MIGRANT, sum(g$migrant %in% got))))
+journey_summary <- function(title, k = 5) {
+  g <- journey_groups(title, k); got <- g$j$country
+  chip <- function(color, label, a, b) sprintf("<span style='border:2px solid %s; border-radius:6px; padding:2px 8px; margin-left:8px; color:%s;'><b>%d/%d</b> %s</span>", color, color, a, b, label)
+  mo <- setdiff(g$migrant, g$same); bo <- intersect(g$migrant, g$same); lo <- setdiff(g$same, g$migrant)
+  p(style = "font-size:16px;", HTML(paste0(sprintf("<b>%s</b> · %s → %d countries", g$j$title[1], en(g$origin), length(got) - 1),
+                 chip(RING_MIGRANT, "migrant partners only", sum(mo %in% got), length(mo)),
+                 chip(BOTH_COLOR, "both", sum(bo %in% got), length(bo)),
+                 chip(LANG_COLORS[2], "same language only", sum(lo %in% got), length(lo)))))
 }
 
-# ---- 대륙별 / 언어권별 히트맵 -----------------------------------------------------------
-heat_order <- function(grouping) {
-  counts <- table(L$lookup[[grouping]])
-  g <- if (grouping == "un_region") sort(names(counts)) else names(sort(counts, decreasing = TRUE))
-  g <- c(setdiff(g, "기타"), intersect("기타", g))
-  data.frame(group = g, n = as.integer(counts[g]), stringsAsFactors = FALSE)
+# ---- 이주민 수 × 나라쌍 조건 히트맵 -------------------------------------------------------
+# 결과 파일의 나라쌍 표를 이주민 수 다섯 묶음(가로)과 조건(세로)으로 나누고,
+# 칸마다 '곡이 예상의 몇 배 넘어갔나'의 가운데 값을 구한다 (새 모형 없음).
+GRID_MIN_PAIRS <- 20  # 나라쌍이 이보다 적은 칸은 흐리게
+GRID_SPLITS <- c("All pairs" = "none", "Split by language" = "lang", "Split by language and distance" = "both")
+MIGRATION_LEVELS_EN <- c("Very few", "Few", "Medium", "Many", "Very many")
+DIST_EN <- c("가까움" = "Near", "중간" = "Mid", "멂" = "Far")
+grid_rows <- function(split) {
+  same <- pairs_d2$shared_official_language == 1
+  if (split == "none") return(list("All country pairs" = rep(TRUE, nrow(pairs_d2))))
+  if (split == "lang") return(list("Same official language" = same, "Different official languages" = !same))
+  rows <- list()
+  for (b in c("가까움", "중간", "멂")) for (s in c(TRUE, FALSE))
+    rows[[sprintf("%s · %s language", DIST_EN[[b]], if (s) "same" else "different")]] <- pairs_d2$distance_band == b & same == s
+  rows
 }
-heat_figure <- function(h, flow, order, title, source) {
-  d <- h[h$flow == flow & !is.na(h$ratio), ]
-  lab <- setNames(sprintf("%s (%d)", region_ko(order$group), order$n), order$group)
-  z <- pmin(pmax(log2(pmax(d$ratio, 1e-6)), -3), 3)
-  txt <- ifelse(d$ratio < 0.1, "<0.1", ifelse(d$ratio < 10, sprintf("%.1f", d$ratio), sprintf("%.0f", d$ratio)))
-  tcol <- ifelse(d$directed_pairs >= 10, ifelse(abs(z) >= 2, "#E8E8E8", "#111"), ifelse(abs(z) >= 2, "#CFCFCF", "#8A8A8A"))
-  cats <- unname(lab[order$group])
-  plot_ly(x = unname(lab[d$target_group]), y = unname(lab[d$source_group]), type = "scatter", mode = "markers+text", source = source,
-          customdata = paste(d$source_group, d$target_group, sep = "|"),
-          marker = list(symbol = "square", size = max(18, min(52, 380 %/% nrow(order))), color = z, cmin = -3, cmax = 3, showscale = TRUE,
-                        colorscale = list(c(0, "#2166AC"), c(0.5, "#F7F7F7"), c(1, "#B2182B")),
-                        colorbar = list(title = "예상의", tickvals = -3:3, ticktext = c("1/8배", "1/4배", "1/2배", "1배", "2배", "4배", "8배"))),
-          text = txt, textfont = list(size = 9, color = tcol),
-          hovertext = sprintf("%s → %s<br>예상의 %s배<br>나라쌍 %d개 (10개 미만은 흐린 글씨)", region_ko(d$source_group), region_ko(d$target_group), txt, d$directed_pairs),
-          hoverinfo = "text") %>%
-    layout(title = title, margin = list(t = 50),
-           xaxis = list(title = "도착", categoryorder = "array", categoryarray = cats, tickangle = -40),
-           yaxis = list(title = "출발", categoryorder = "array", categoryarray = rev(cats), automargin = TRUE)) %>%
-    event_register("plotly_click")
-}
-# 같은 묶음끼리(대각선)와 다른 묶음 사이가 예상의 몇 배인지 (칸 값을 더해서)
-heat_diag <- function(h, flow) {
-  d <- h[h$flow == flow, ]
-  same <- d$source_group == d$target_group
-  c(same = sum(d$observed[same]) / sum(d$expected[same]), other = sum(d$observed[!same]) / sum(d$expected[!same]))
-}
-# 고른 칸에 든 나라쌍 중 곡이 예상보다 많이 넘어간 길
-heat_cell_map <- function(cell) {
-  cols <- if (cell$grouping == "un_region") c("source_region", "target_region") else c("source_language_bloc", "target_language_bloc")
-  d <- pairs_d2[pairs_d2[[cols[1]]] == cell$source & pairs_d2[[cols[2]]] == cell$target & pairs_d2$chart_transition_tracks >= MIN_RATIO_TRANSITIONS, , drop = FALSE]
-  d <- head(d[order(d$observed_expected_ratio, decreasing = TRUE), , drop = FALSE], 12)
-  fig <- plot_ly()
-  for (i in seq_len(nrow(d))) {
-    k <- d$shared_official_language[i] + 1
-    fig <- add_geo_route(fig, d$source_market[i], d$target_market[i], LANG_COLORS[k], 1.5 + 2 * min(d$observed_expected_ratio[i], 4), 0.8,
-                         sprintf("%s → %s<br>곡: 예상의 %.1f배 (%s곡)<br>이주민 %s명<br>%s", ko(d$source_market[i]), ko(d$target_market[i]),
-                                 d$observed_expected_ratio[i], fmt_int(d$chart_transition_tracks[i]), fmt_int(d$migration_flow_estimate[i]), LANG_NAMES[k]))
+grid_figure <- function(split) {
+  rows <- grid_rows(split); k <- length(rows); q <- pairs_d2$migration_quintile
+  z <- hov <- matrix(NA, k, 5); val <- matrix(NA_real_, k, 5); n <- matrix(0L, k, 5)
+  for (r in seq_len(k)) for (c in 1:5) {
+    s <- pairs_d2[rows[[r]] & q == c, , drop = FALSE]
+    n[r, c] <- nrow(s)
+    if (!nrow(s)) next
+    v <- median(s$observed_expected_ratio); val[r, c] <- v
+    z[r, c] <- max(min(log2(v), 1.5), -1.5)   # 1배 = 흰색, 약 2.8배 이상 = 가장 빨강, 약 0.35배 이하 = 가장 파랑
+    top <- head(s[order(s$chart_transition_tracks, decreasing = TRUE), , drop = FALSE], 2)
+    hov[r, c] <- sprintf("%s · migrants: %s<br>Songs: %.2f× expected (median)<br>%d country pairs%s<br>e.g. %s", names(rows)[r], MIGRATION_LEVELS_EN[c], v, nrow(s),
+                         if (nrow(s) < GRID_MIN_PAIRS) " (few pairs, faded)" else "", paste(en(top$source_market), "→", en(top$target_market), collapse = ", "))
   }
-  fig %>% layout(title = sprintf("%s → %s: 곡이 예상보다 많이 넘어간 길 %d개", region_ko(cell$source), region_ko(cell$target), nrow(d)),
-                 geo = modifyList(GEO_LAYOUT, list(lataxis = list(range = c(-56, 78)))), margin = list(l = 0, r = 0, t = 45, b = 0), showlegend = FALSE)
+  ys <- k:1   # 첫 줄이 위로
+  lo <- tapply(pairs_d2$migration_flow_estimate, q, min); hi <- tapply(pairs_d2$migration_flow_estimate, q, max)
+  cell <- expand.grid(r = seq_len(k), c = 1:5); cell <- cell[!is.na(val[as.matrix(cell)]), ]
+  faint <- n[as.matrix(cell)] < GRID_MIN_PAIRS
+  # 나라쌍이 적은 칸은 흰 막을 덮어 흐리게
+  shapes <- lapply(which(faint), function(i) list(type = "rect", xref = "x", yref = "y", x0 = cell$c[i] - 0.5, x1 = cell$c[i] + 0.5,
+                                                  y0 = ys[cell$r[i]] - 0.5, y1 = ys[cell$r[i]] + 0.5, fillcolor = "rgba(255,255,255,0.65)", line = list(width = 0)))
+  # 미국 → 멕시코가 든 칸 (공용어 다름, 가까움, 이주민 아주 많음)
+  um <- pairs_d2[pairs_d2$source_market == "US" & pairs_d2$target_market == "MX", ]
+  um_row <- switch(split, none = 1, lang = 2, both = 2)
+  plot_ly() %>%
+    add_trace(type = "heatmap", x = 1:5, y = ys, z = z, text = hov, hoverinfo = "text", xgap = 3, ygap = 3,
+              zmin = -1.5, zmax = 1.5, colorscale = list(c(0, "#2166AC"), c(0.5, "#F7F7F7"), c(1, "#B2182B")),
+              colorbar = list(title = "Songs vs<br>expected", tickvals = c(-1, 0, 1), ticktext = c("½×", "1×", "2×"), len = 0.9)) %>%
+    add_trace(type = "scatter", mode = "text", x = cell$c, y = ys[cell$r], hoverinfo = "skip", showlegend = FALSE,
+              text = ifelse(faint, sprintf("(%.1f)", val[as.matrix(cell)]), sprintf("%.1f", val[as.matrix(cell)])),
+              textfont = list(size = 15, color = ifelse(faint, "#9A9A9A", "#111"))) %>%
+    layout(shapes = shapes, margin = list(t = 10, l = 10),
+           annotations = list(list(x = 5, y = ys[um_row] - 0.3, xref = "x", yref = "y", showarrow = FALSE, font = list(size = 11, color = "#111"),
+                                   text = sprintf("◆ US→Mexico %.2f×", um$observed_expected_ratio))),
+           xaxis = list(title = "Migrants between the two countries →", tickvals = 1:5, ticktext = sprintf("%s<br>%s–%s", MIGRATION_LEVELS_EN, fmt_int(lo), fmt_int(hi)),
+                        fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE),
+           yaxis = list(title = "", tickvals = ys, ticktext = names(rows), fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE, automargin = TRUE))
 }
 
-# ---- 비슷한 나라쌍끼리만 비교하기 -----------------------------------------------------
-# 결과 파일의 나라쌍 표를 이주민 수 다섯 묶음으로 나눠 가운데 값을 구한다 (새 모형 없음).
-match_subset <- function(band, lang) {
-  s <- pairs_d2
-  if (band != "전체") s <- s[s$distance_band == band, , drop = FALSE]
-  if (lang != "any") s <- s[s$shared_official_language == as.integer(lang), , drop = FALSE]
-  s
+# ---- ④ 이주민 길로 넘어가는 건 출발 나라에서 먼저 뜬 곡일까? ------------------------------------------
+# build/build_data2_hidden.py가 만든 자료 (차트 시작일 기록을 뺀 '곡이 넘어감').
+#  pair_home.csv: 모든 방향 나라쌍의 넘어간 곡 수(obs_c)와 그중 출발 나라에서 먼저 뜬 곡 수(home_c)
+#  hidden_routes.csv: 공용어 다름 + 이주민 상위 40% + 곡이 예상의 2배 이상인 길 (슬라이더로 기준 배수)
+# 먼저 뜬 곡 = 맨 처음 한 나라에서만 차트에 오른 곡. 이주민이 곡을 옮긴다면 이주민 길에는 이런 곡이 많아야 한다.
+HOME_COLOR <- "#0B5D7A"
+HIDDEN_ROUTES <- if (file.exists(file.path("data2", "hidden_routes.csv"))) read.csv(file.path("data2", "hidden_routes.csv"), stringsAsFactors = FALSE, encoding = "UTF-8") else NULL
+if (!is.null(HIDDEN_ROUTES)) HIDDEN_ROUTES$examples[is.na(HIDDEN_ROUTES$examples)] <- ""
+PAIR_HOME <- if (file.exists(file.path("data2", "pair_home.csv"))) read.csv(file.path("data2", "pair_home.csv"), stringsAsFactors = FALSE) else NULL
+if (!is.null(PAIR_HOME) && lang_ready) {
+  k <- match(paste(pairs_d2$source_market, pairs_d2$target_market), paste(PAIR_HOME$source_market, PAIR_HOME$target_market))
+  pairs_d2$obs_c <- PAIR_HOME$obs_c[k]; pairs_d2$home_c <- PAIR_HOME$home_c[k]
 }
-match_medians <- function(d) {
-  q <- factor(d$migration_quintile, levels = 1:5)
-  data.frame(q = 1:5, y = as.numeric(tapply(d$observed_expected_ratio, q, median)), n = as.integer(table(q)))
+# 히트맵: 가로 이주민 수 5묶음, 세로 = 공용어 같음(비교용) + 공용어 다름 × 거리 3줄. 칸 = 넘어간 곡 100곡 중 먼저 뜬 곡 수
+home_rows <- function() {
+  same <- pairs_d2$shared_official_language == 1
+  list("Same language (all distances)" = same,
+       "Different language · Near" = !same & pairs_d2$distance_band == "가까움",
+       "Different language · Mid" = !same & pairs_d2$distance_band == "중간",
+       "Different language · Far" = !same & pairs_d2$distance_band == "멂")
 }
-match_chart <- function(band, lang) {
-  all <- match_medians(pairs_d2)
-  sel <- match_medians(match_subset(band, lang))
-  lo <- tapply(pairs_d2$migration_flow_estimate, pairs_d2$migration_quintile, min); hi <- tapply(pairs_d2$migration_flow_estimate, pairs_d2$migration_quintile, max)
-  ticks <- sprintf("%s<br>%s–%s명", MIGRATION_LEVELS, fmt_int(lo), fmt_int(hi))
-  col <- if (lang == "1") LANG_COLORS[2] else if (lang == "0") LANG_COLORS[1] else SONG_COLOR
-  fig <- plot_ly() %>%
-    add_trace(type = "scatter", mode = "lines+markers", x = all$q, y = all$y, name = sprintf("아무 조건 없이 (나라쌍 %s개)", fmt_int(sum(all$n))),
-              line = list(color = "#B8BEC6", width = 3, dash = "dot"), marker = list(size = 9, color = "#B8BEC6"),
-              text = sprintf("아무 조건 없이<br>예상의 %.2f배 · 나라쌍 %d개", all$y, all$n), hoverinfo = "text")
-  if (band != "전체" || lang != "any") {
-    fig <- fig %>% add_trace(type = "scatter", mode = "lines+markers", x = sel$q, y = sel$y, name = sprintf("고른 나라쌍 (%s개)", fmt_int(sum(sel$n))),
-                             line = list(color = col, width = 5), marker = list(size = 14, color = col, opacity = ifelse(sel$n >= 20, 1, 0.3)),
-                             text = sprintf("고른 나라쌍<br>예상의 %.2f배 · 나라쌍 %d개%s", sel$y, sel$n, ifelse(sel$n < 20, " (적어서 흐리게)", "")), hoverinfo = "text")
+home_figure <- function() {
+  rows <- home_rows(); k <- length(rows); q <- pairs_d2$migration_quintile
+  val <- hov <- matrix(NA, k, 5); n <- matrix(0L, k, 5)
+  for (r in seq_len(k)) for (c in 1:5) {
+    s <- pairs_d2[rows[[r]] & q == c, , drop = FALSE]
+    n[r, c] <- nrow(s); if (!nrow(s) || sum(s$obs_c) == 0) next
+    v <- 100 * sum(s$home_c) / sum(s$obs_c); val[r, c] <- v
+    top <- head(s[order(s$home_c, decreasing = TRUE), , drop = FALSE], 2)
+    hov[r, c] <- sprintf("%s · migrants: %s<br>%.1f of every 100 songs that crossed<br>hit first in the start country<br>(%s of %s songs, %d country pairs)%s<br>e.g. %s",
+                         names(rows)[r], MIGRATION_LEVELS_EN[c], v, fmt_int(sum(s$home_c)), fmt_int(sum(s$obs_c)), nrow(s),
+                         if (nrow(s) < GRID_MIN_PAIRS) " · few pairs, faded" else "", paste(en(top$source_market), "→", en(top$target_market), collapse = ", "))
   }
-  if (band %in% c("전체", "가까움") && lang %in% c("any", "0")) {
-    um <- pairs_d2[paste(pairs_d2$source_market, pairs_d2$target_market) %in% c("MX US", "US MX"), ]
-    fig <- fig %>% add_trace(type = "scatter", mode = "markers+text", x = c(5.15, 5.15), y = um$observed_expected_ratio,
-                             text = paste(ko(um$source_market), "→", ko(um$target_market)), textposition = "middle right",
-                             marker = list(size = 11, color = "#111", symbol = "diamond"), name = "미국–멕시코",
-                             hovertext = sprintf("%s → %s<br>이주민 %s명<br>곡: 예상의 %.2f배", ko(um$source_market), ko(um$target_market),
-                                                 fmt_int(um$migration_flow_estimate), um$observed_expected_ratio), hoverinfo = "text")
+  ys <- k:1
+  cell <- expand.grid(r = seq_len(k), c = 1:5); cell <- cell[!is.na(val[as.matrix(cell)]), ]
+  faint <- n[as.matrix(cell)] < GRID_MIN_PAIRS
+  shapes <- c(lapply(which(faint), function(i) list(type = "rect", xref = "x", yref = "y", x0 = cell$c[i] - 0.5, x1 = cell$c[i] + 0.5,
+                                                    y0 = ys[cell$r[i]] - 0.5, y1 = ys[cell$r[i]] + 0.5, fillcolor = "rgba(255,255,255,0.65)", line = list(width = 0))),
+              # 비교용 줄과 공용어 다름 줄 사이 구분선
+              list(list(type = "line", xref = "paper", x0 = 0, x1 = 1, yref = "y", y0 = k - 0.5, y1 = k - 0.5, line = list(color = "#333", width = 2))))
+  lo <- tapply(pairs_d2$migration_flow_estimate, q, min); hi <- tapply(pairs_d2$migration_flow_estimate, q, max)
+  v <- val[as.matrix(cell)]
+  plot_ly() %>%
+    add_trace(type = "heatmap", x = 1:5, y = ys, z = pmin(val, 10), text = hov, hoverinfo = "text", xgap = 3, ygap = 3, zmin = 0, zmax = 10,
+              colorscale = list(c(0, "#F7F7F7"), c(1, HOME_COLOR)),
+              colorbar = list(title = "of 100<br>songs", tickvals = c(0, 5, 10), ticktext = c("0", "5", "10+"), len = 0.9)) %>%
+    add_trace(type = "scatter", mode = "text", x = cell$c, y = ys[cell$r], hoverinfo = "skip", showlegend = FALSE,
+              text = ifelse(faint, sprintf("(%.1f)", v), sprintf("%.1f", v)),
+              textfont = list(size = 15, color = ifelse(faint, "#9A9A9A", ifelse(v > 6, "white", "#111")))) %>%
+    layout(shapes = shapes, margin = list(t = 10, l = 10),
+           xaxis = list(title = "Migrants between the two countries →", tickvals = 1:5, ticktext = sprintf("%s<br>%s–%s", MIGRATION_LEVELS_EN, fmt_int(lo), fmt_int(hi)),
+                        fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE),
+           yaxis = list(title = "", tickvals = ys, ticktext = names(rows), fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE, automargin = TRUE))
+}
+
+# 지도: 가장 강한 길(공용어 다름 · 이주민 많음 · 곡이 예상의 N배 이상) 전부. 선 색 = 먼저 뜬 곡 비율 (해석 없이 데이터로)
+HOME_BINS <- list(list(min = 0.5, color = HOME_COLOR, name = "Mostly songs that hit first in the start country (50%+)"),
+                  list(min = 0.2, color = "#6FA8C0", name = "Some (20–50%)"),
+                  list(min = 0, color = "#C3CCD3", name = "Mostly hits passing through (<20%)"))
+home_bin <- function(x) vapply(x, function(v) which(vapply(HOME_BINS, function(b) v >= b$min, TRUE))[1], 1L)
+hidden_routes <- function(min_low) HIDDEN_ROUTES[HIDDEN_ROUTES$low >= min_low, , drop = FALSE]
+hidden_map <- function(min_low) {
+  h <- hidden_routes(min_low); h <- h[order(h$home_share), ]   # 진한 선을 위에
+  b <- home_bin(h$home_share)
+  fig <- plot_ly(source = "hidden_map")
+  for (i in seq_len(nrow(h))) {
+    ex <- if (nzchar(h$examples[i])) paste0("<br>e.g. ", gsub(" \\| ", "<br>e.g. ", h$examples[i])) else ""
+    fig <- add_geo_route(fig, h$source[i], h$target[i], HOME_BINS[[b[i]]]$color, 1 + 0.5 * h$low[i], 0.9,
+                         sprintf("<b>%s → %s</b><br>%s / %s<br>Migrants: %s<br>Songs: %.1f× expected<br><b>%.0f%%</b> hit first in %s (%d of %d)%s",
+                                 en(h$source[i]), en(h$target[i]), lang_name(h$source_official_languages[i]), lang_name(h$target_official_languages[i]),
+                                 fmt_int(h$migration[i]), h$low[i], 100 * h$home_share[i], en(h$source[i]), h$home_c[i], h$obs_c[i], ex), arrow = TRUE)
   }
-  fig %>% layout(margin = list(t = 20), xaxis = list(title = "두 나라 사이 이주민 수", tickvals = 1:5, ticktext = ticks, range = c(0.6, 6)),
-                 yaxis = list(title = "넘어간 곡 (예상의 몇 배)", range = c(0, 3)), shapes = list(dotted_hline(1)),
-                 legend = list(orientation = "h", y = 1.02, x = 0, yanchor = "bottom"))
+  for (j in seq_along(HOME_BINS)) fig <- fig %>% add_trace(inherit = FALSE, type = "scattergeo", mode = "lines", lon = c(NA, NA), lat = c(NA, NA),
+                                                           line = list(color = HOME_BINS[[j]]$color, width = 5), hoverinfo = "skip",
+                                                           name = sprintf("%s · %d", HOME_BINS[[j]]$name, sum(b == j)))
+  ends <- unique(c(h$source, h$target))
+  fig %>%
+    add_trace(inherit = FALSE, type = "scattergeo", mode = "markers+text", locations = I(unname(iso3_of[ends])), locationmode = "ISO-3",
+              text = en(ends), textposition = ifelse(ends %in% c("LV", "SK", "SA"), "bottom center", "top center"),
+              textfont = list(size = 11, color = "#333"), marker = list(size = 6, color = "#444"), hoverinfo = "skip", showlegend = FALSE) %>%
+    layout(geo = modifyList(GEO_LAYOUT, list(fitbounds = "locations", showframe = FALSE)), margin = list(l = 0, r = 0, t = 10, b = 0),
+           legend = list(orientation = "h", y = 1.02, x = 0, yanchor = "bottom"))
 }
-# 이주민이 아주 적은 나라쌍과 아주 많은 나라쌍은 원래 얼마나 다른가
-match_why <- function() {
-  q <- pairs_d2$migration_quintile
-  f <- function(k) c(lang = mean(pairs_d2$shared_official_language[q == k]), km = median(pairs_d2$distance_km[q == k]))
-  rbind(low = f(1), high = f(5))
-}
+if (!exists("%||%")) `%||%` <- function(a, b) if (is.null(a)) b else a
 
 # 장면 아래 한 줄 결론
 takeaway <- function(text) div(class = "alert alert-success", style = "margin-top: 10px; font-size: 16px;", strong(text))
@@ -687,66 +875,56 @@ bridge <- function(text) takeaway(text)
 
 D2 <- if (lang_ready) d2_prepare_links(pairs_d2) else NULL
 
-# Data 2 화면: ① 곡 하나 → ② 네트워크 → ③ 대륙 vs 언어권 → ④ 비슷한 나라쌍끼리 → ⑤ 이주민이 길을 낼 때
+# Data 2 화면: ① 곡 하나 → ② 이주민 길과 곡 길 → ③ 이주민 수 × 조건 히트맵 → ④ 이주민이 길을 낼 때
 data2_ui <- function() {
-  base <- switch_row(TRUE, TRUE, TRUE, FALSE)
-  full <- switch_row(TRUE, TRUE, TRUE, TRUE)
-  why <- match_why()
   muted <- function(...) p(class = "text-muted", ...)
-  why_card <- function(title, v) column(6, wellPanel(h5(title), h3(sprintf("공용어 같음 %.0f%%", 100 * v[["lang"]])), p(sprintf("두 나라 거리 가운데 값 %skm", fmt_int(v[["km"]])))))
   tagList(
-    h2("Data 2 · 곡은 어느 나라로 넘어갈까?"),
-    div(class = "alert alert-light", style = "border:1px solid #ddd; font-size:16px;",
-        "Data 1에서는 곡이 다른 나라로 퍼지는지를 봤습니다. Data 2는 퍼진다면 ", strong("어느 나라로"), " 가는지 봅니다. 이주민이 많이 오가는 나라일까요, 같은 언어를 쓰는 나라일까요?"),
-    muted(TXT_SAMPLE, " · 곡이 넘어갔다 = A나라 차트에 오른 곡이 그 뒤 B나라 차트에도 처음 올랐다."),
+    h2("Data 2 · Where does a song go next?"),
+    h4(HTML(sprintf("To countries with <span style='color:%s'>many migrants</span>, or countries that <span style='color:%s'>speak the same language</span>?", RING_MIGRANT, LANG_COLORS[2]))),
+    muted("Data: Spotify daily national charts 2017–2022 · 70 countries · migrant numbers are estimates per country pair · ",
+          "A song moves A → B = it charted in A, then later charted in B for the first time."),
 
     hr(),
-    h3("① 이 곡은 어느 쪽으로 갈까?"),
-    fluidRow(column(6, selectInput("journey_song", "곡 고르기 (첫 곡 말고는 규칙에 맞는 곡 331개 중 무작위 20곡)", journey_choices, width = "100%"))),
+    h3("① Where does this song go?"),
+    fluidRow(column(5, selectInput("journey_song", "Song (first two picked by us · the rest: 20 random of 331)", journey_choices, width = "100%")),
+             column(4, checkboxGroupInput("journey_show", "Outlines", c("Top migrant partners" = "migrant", "Same-language countries" = "lang"), selected = "migrant", inline = TRUE)),
+             column(3, sliderInput("journey_k", "Migrant partners", min = 3, max = 10, value = 5, step = 1))),
     uiOutput("journey_summary"),
     fluidRow(column(8, plotlyOutput("journey_map", height = "470px")), column(4, plotlyOutput("journey_steps", height = "470px"))),
-    takeaway("▶ 재생을 눌러 보세요. 두 테두리가 겹치는 나라(스페인·멕시코·칠레·에콰도르)에는 모두 올랐습니다. 둘이 갈라지는 미국, 곧 이주민은 많지만 스페인어가 공용어가 아닌 나라에는 끝내 오르지 않았습니다. 이주민 길과 언어 길은 대부분 겹치니, 둘을 떼어 봐야 합니다."),
 
     hr(),
-    h3("② 다른 곡들은? 강한 길만 모아 보기"),
-    fluidRow(column(5, radioButtons("net_layer", NULL, c("이주민 길" = "people", "곡 길" = "songs", "둘 다 강한 길" = "both"), selected = "people", inline = TRUE)),
-             column(3, sliderInput("net_n", "강한 길 몇 개", 20, 120, 60, step = 10)),
-             column(4, selectInput("net_focus", "나라 하나만 보기 (지도의 점을 눌러도 됨)", c("전체" = "", d2_market_choices)))),
+    h3("② Do songs follow migrant routes?"),
+    fluidRow(column(4, sliderInput("circle_n", "Routes", min = 10, max = 60, value = D2_CIRCLE_N, step = 5))),
+    plotlyOutput("net_circles", height = "620px"),
+    fluidRow(column(4, selectInput("net_focus", "Country (or click a dot)", c("All countries" = D2_ALL, d2_market_choices), selected = "MX")),
+             column(3, sliderInput("focus_n", "Routes", min = 3, max = 10, value = D2_FOCUS_N, step = 1)),
+             column(5, uiOutput("net_title"))),
     plotlyOutput("net_map", height = "520px"),
-    uiOutput("net_cards"),
 
     hr(),
-    h3("③ 거리 때문일까, 언어 때문일까?"),
-    radioButtons("heat_grouping", NULL, c("대륙별" = "un_region", "언어권별" = "language_bloc"), inline = TRUE),
-    uiOutput("heat_cards"),
-    fluidRow(column(6, plotlyOutput("heat_people", height = "460px")), column(6, plotlyOutput("heat_songs", height = "460px"))),
-    uiOutput("heat_cell_ui"),
-    takeaway("대륙에서 언어권으로 바꾸면 이주민 대각선은 옅어지고, 곡 대각선은 진해집니다. 이주민은 거리를, 곡은 언어를 따릅니다."),
+    h3("③ More migrants, more songs?"),
+    radioButtons("grid_split", NULL, GRID_SPLITS, inline = TRUE),
+    uiOutput("grid_ui"),
 
     hr(),
-    h3("④ 비슷한 나라쌍끼리만 비교하면?"),
-    p("이주민이 많은 나라쌍은 원래 가깝고 말이 통하는 경우가 많습니다. 그대로 비교하면 이주민 몫이 부풀려집니다."),
-    fluidRow(why_card("이주민이 아주 적은 나라쌍", why["low", ]), why_card("이주민이 아주 많은 나라쌍", why["high", ])),
-    p(strong("거리와 공용어를 골라, 조건이 같은 나라쌍끼리만 비교해 보세요.")),
-    fluidRow(column(6, radioButtons("match_band", "거리", c("전체", "가까움", "중간", "멂"), selected = "가까움", inline = TRUE)),
-             column(6, radioButtons("match_lang", "공용어", c("상관없이" = "any", "같음" = "1", "다름" = "0"), selected = "0", inline = TRUE))),
-    uiOutput("match_text"),
-    plotlyOutput("match_chart", height = "440px"),
-    muted("세로축 '예상의 몇 배'는 두 나라 크기만 보고 예상한 곡 수와 비교한 값이라, 나라 크기는 이미 맞춰져 있습니다."),
-    takeaway(sprintf("나라 크기·거리·대륙·공용어를 한꺼번에 맞춰 계산하면, 이주민이 10배 많을 때 곡은 %s → %s. 줄지만 남습니다.",
-                     times(base$transitions_multiplier_for_10x_migration), times(full$transitions_multiplier_for_10x_migration))),
-
-    hr(),
-    h3("⑤ 이주민이 길을 낼 때"),
-    p("미국에서 시작한 스페인어 곡입니다. 부른 사람은 미국의 멕시코계 밴드 Eslabon Armado. 미국 공용어는 영어라서 '공용어'로만 보면 언어 길이 없는 곳이고, ④에서도 미국 → 멕시코는 예상의 절반쯤밖에 곡이 넘어가지 않는 길이었습니다."),
-    uiOutput("journey_end_summary"),
-    fluidRow(column(8, plotlyOutput("journey_end_map", height = "470px")), column(4, plotlyOutput("journey_end_steps", height = "470px"))),
-    takeaway("미국 공용어는 영어지만, 미국에 사는 멕시코계 이주민은 스페인어를 씁니다. 그 사람들이 만든 스페인어 곡은 다음 날 멕시코로, 이어서 스페인어 나라들로 갔습니다. 이주민이 공용어로는 보이지 않는 언어 길을 만든 셈입니다."),
+    h3("④ Do migrant routes carry songs that hit first in the start country?"),
+    plotlyOutput("home_plot", height = "420px"),
+    h4(style = "margin-top: 26px;", "The strongest routes official languages can't explain"),
+    fluidRow(column(4, sliderInput("hidden_min", "Songs at least … × expected", min = 2, max = 5, value = 2.5, step = 0.5))),
+    plotlyOutput("hidden_map", height = "520px"),
+    tags$details(style = "margin-top: 10px; color: #777;", tags$summary("Definitions"),
+      p("Hit first in the start country = the song charted in that country alone before any other chart. ",
+        "If migrants carry songs, the routes they use should carry more of these songs."),
+      p("Each cell pools every song that crossed between its country pairs, so busy routes weigh more. ",
+        "The pattern holds without Ukraine (near row: 1.6 → 6.3) and when countries are resampled (95% range of the near-row gap: 2.8–8.7)."),
+      p("Counts drop entries from each chart's first day (countries whose charts started late) and from 1 Jan 2017."),
+      p("Map: different official languages · migrant numbers in the top 40% · at least 20 songs crossed · songs at least the chosen multiple of expected ",
+        "(before and after dropping first-day entries). All routes that meet the rule are drawn.")),
 
     hr(),
     div(class = "alert alert-info", style = "font-size: 17px;",
-        strong("곡이 넘어가는 길은 언어가 먼저 정하고, 이주민은 그 길을 조금 넓힙니다.")),
-    muted(TXT_CAUSAL, " 차트가 늦게 생긴 나라를 빼고 다시 계산해도 결론은 같습니다.")
+        strong("Language sets the routes songs travel. Between neighbours that speak different languages, more migrants means more songs that hit first in the start country cross over (about 2 → 7 of every 100).")),
+    muted("These are patterns that move together, not proof that migrants spread songs. The result holds after removing countries whose charts started late.")
   )
 }
 
@@ -919,8 +1097,8 @@ ui <- navbarPage(
   tabPanel(
     "Data 2 · Migration & Language",
     if (lang_ready) data2_ui() else tagList(
-      h3("Data 2 결과 파일을 찾을 수 없습니다."),
-      p("analysis_data/02_derived/migration_network/language_analysis/의 CSV와 chart_similarity/country_pair_chart_similarity_summary.csv가 필요합니다.")),
+      h3("Data 2 result files not found."),
+      p("Needs the CSVs in analysis_data/02_derived/migration_network/language_analysis/ and chart_similarity/country_pair_chart_similarity_summary.csv.")),
   ),
 
   # [최상위 탭 4] AI 사용 내역, 윤리 문구, 팀원별 성찰을 표시한다.
@@ -1432,74 +1610,43 @@ server <- function(input, output, session) {
 
   # ---- Data 2: 곡은 어느 나라로 넘어갈까? ---------------------------------------------
   # ① 곡 하나 따라가기
-  output$journey_summary <- renderUI({ req(lang_ready, input$journey_song); journey_summary(input$journey_song) })
-  output$journey_map <- renderPlotly({ req(lang_ready, input$journey_song); journey_map(input$journey_song) })
-  output$journey_steps <- renderPlotly({ req(lang_ready, input$journey_song); journey_steps(input$journey_song) })
+  output$journey_summary <- renderUI({ req(lang_ready, input$journey_song, input$journey_k); journey_summary(input$journey_song, input$journey_k) })
+  output$journey_map <- renderPlotly({ req(lang_ready, input$journey_song, input$journey_k); journey_map(input$journey_song, input$journey_k, input$journey_show %||% character(0)) })
+  output$journey_steps <- renderPlotly({ req(lang_ready, input$journey_song, input$journey_k); journey_steps(input$journey_song, input$journey_k) })
 
-  # ② 네트워크
-  output$net_map <- renderPlotly({
-    req(lang_ready, input$net_layer, input$net_n)
-    d2_network(D2, input$net_layer, input$net_n, if (is.null(input$net_focus)) "" else input$net_focus)
+  # ② 이주민 길 위에 곡 길
+  net_focus <- reactive(if (isTruthy(input$net_focus)) input$net_focus else D2_ALL)
+  output$net_map <- renderPlotly({ req(lang_ready, input$focus_n); d2_network(D2, net_focus(), input$focus_n) })
+  output$net_circles <- renderPlotly({ req(lang_ready, input$circle_n); d2_circles(D2, input$circle_n) })
+  observeEvent(event_data("plotly_click", source = "circles"), {
+    e <- event_data("plotly_click", source = "circles")
+    if (!is.null(e$customdata) && e$customdata[[1]] %in% d2_markets) updateSelectInput(session, "net_focus", selected = e$customdata[[1]])
   })
   observeEvent(event_data("plotly_click", source = "net_map"), {
     e <- event_data("plotly_click", source = "net_map")
     if (!is.null(e$customdata) && e$customdata[[1]] %in% d2_markets)
-      updateSelectInput(session, "net_focus", selected = if (identical(input$net_focus, e$customdata[[1]])) "" else e$customdata[[1]])
+      updateSelectInput(session, "net_focus", selected = if (identical(net_focus(), e$customdata[[1]])) D2_ALL else e$customdata[[1]])
   })
-  output$net_cards <- renderUI({
-    f <- input$net_focus
-    if (!isTruthy(f)) return(p(class = "text-muted", "버튼으로 이주민 길과 곡 길을 바꿔 보고, 나라 점을 눌러 보세요. 예: 멕시코"))
-    near <- function(layer) { d <- d2_focus_links(D2, layer, f); paste(sprintf("%s%s", ko(ifelse(d$a == f, d$b, d$a)), ifelse(d$shared_official_language == 1, "*", "")), collapse = ", ") }
-    div(class = "alert alert-light", style = "border:1px solid #ddd;",
-        HTML(sprintf("<b>%s</b>의 강한 길 %d개씩 (* = 공용어 같음)<br>이주민: %s<br>곡: %s", ko(f), D2_FOCUS_N, near("people"), near("songs"))))
-  })
-
-  # ③ 대륙별 / 언어권별 히트맵 (칸을 누르면 그 칸의 길을 지도로)
-  heat_cell <- reactiveVal(NULL)
-  heat_data <- reactive({
-    req(lang_ready, input$heat_grouping)
-    L$heat[L$heat$grouping == input$heat_grouping & !L$heat$shared_language_pairs_excluded, , drop = FALSE]
-  })
-  output$heat_people <- renderPlotly(heat_figure(heat_data(), "people", heat_order(input$heat_grouping), "이주민", "heat_people"))
-  output$heat_songs <- renderPlotly(heat_figure(heat_data(), "songs", heat_order(input$heat_grouping), "곡", "heat_songs"))
-  output$heat_cards <- renderUI({
-    h <- heat_data(); pe <- heat_diag(h, "people"); so <- heat_diag(h, "songs")
-    unit <- if (input$heat_grouping == "un_region") "대륙" else "언어권"
-    card <- function(title, color, v) column(6, wellPanel(
-      h5(span(style = sprintf("color:%s; font-weight:700;", color), "■ "), title),
-      h3(sprintf("같은 %s끼리 %.1f배", unit, v[["same"]])), p(class = "text-muted", sprintf("다른 %s 사이 %.1f배 · 차이 %.1f배", unit, v[["other"]], v[["same"]] / v[["other"]]))))
-    fluidRow(card("이주민", PEOPLE_COLOR, pe), card("곡", SONG_COLOR, so))
-  })
-  for (src in c("heat_people", "heat_songs")) local({
-    s <- src
-    observeEvent(event_data("plotly_click", source = s), {
-      e <- event_data("plotly_click", source = s)
-      if (is.null(e$customdata)) return()
-      parts <- strsplit(e$customdata[[1]], "|", fixed = TRUE)[[1]]
-      heat_cell(list(grouping = input$heat_grouping, source = parts[1], target = parts[2]))
-    })
-  })
-  output$heat_cell_ui <- renderUI({
-    cell <- heat_cell()
-    if (is.null(cell) || cell$grouping != input$heat_grouping) return(p(class = "text-muted", "칸을 누르면 그 칸에 든 길이 지도에 나옵니다."))
-    plotlyOutput("heat_cell_map", height = "420px")
-  })
-  output$heat_cell_map <- renderPlotly({ cell <- heat_cell(); req(cell); heat_cell_map(cell) })
-
-  # ④ 비슷한 나라쌍끼리만 비교
-  output$match_chart <- renderPlotly({ req(lang_ready, input$match_band, input$match_lang); match_chart(input$match_band, input$match_lang) })
-  output$match_text <- renderUI({
-    req(lang_ready, input$match_band, input$match_lang)
-    a <- match_medians(pairs_d2); s <- match_medians(match_subset(input$match_band, input$match_lang))
-    if (input$match_band == "전체" && input$match_lang == "any")
-      return(h4(HTML(sprintf("아무 조건 없이: 이주민이 아주 적은 나라쌍 <b>%.2f배</b> → 아주 많은 나라쌍 <b>%.2f배</b>", a$y[1], a$y[5]))))
-    h4(HTML(sprintf("고른 나라쌍: <b>%.2f배 → %.2f배</b> <span class='text-muted' style='font-size:14px;'>(아무 조건 없이 %.2f배 → %.2f배)</span>", s$y[1], s$y[5], a$y[1], a$y[5])))
+  output$net_title <- renderUI({
+    f <- net_focus()
+    txt <- if (f == D2_ALL) "All countries"
+           else {
+             k <- input$focus_n %||% D2_FOCUS_N
+             n_both <- length(intersect(d2_focus_links(D2, "people", f, k)$key, d2_focus_links(D2, "songs", f, k)$key))
+             n_partner <- length(unique(c(D2$a[D2$b == f], D2$b[D2$a == f])))
+             sprintf("<b>%s</b> <span style='border:2px solid #111; border-radius:6px; padding:2px 8px; margin-left:8px;'><b>%d/%d</b> overlapping routes</span> <span style='color:#777; font-size:14px;'>by chance ≈ %.1f</span>",
+                     en(f), n_both, k, k * k / n_partner)
+           }
+    div(style = "margin-top: 28px; font-size: 17px;", HTML(txt))
   })
 
-  # ⑤ 이주민이 길을 낼 때
-  output$journey_end_summary <- renderUI({ req(lang_ready); journey_summary(JOURNEY_END) })
-  output$journey_end_map <- renderPlotly({ req(lang_ready); journey_map(JOURNEY_END) })
-  output$journey_end_steps <- renderPlotly({ req(lang_ready); journey_steps(JOURNEY_END) })
+  # ③ 이주민 수 × 나라쌍 조건 히트맵
+  output$grid_ui <- renderUI({ req(input$grid_split); plotlyOutput("grid_plot", height = sprintf("%dpx", 170 + 62 * length(grid_rows(input$grid_split)))) })
+  output$grid_plot <- renderPlotly({ req(lang_ready, input$grid_split); grid_figure(input$grid_split) })
+
+  # ④ 이주민이 길을 낼 때
+  output$home_plot <- renderPlotly({ req(lang_ready); home_figure() })
+  output$hidden_map <- renderPlotly({ req(lang_ready, input$hidden_min); hidden_map(input$hidden_min) })
 
   # ---- AI 탭의 정적 표 ------------------------------------------------------
   # 팀이 실제로 수행한 AI 활용과 검토 내용을 표로 표시한다.

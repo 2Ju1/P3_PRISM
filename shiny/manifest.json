@@ -2202,7 +2202,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "99f6f2022d7d3674ed4d3cae6b130a77"
+      "checksum": "a5fbd24551a94d314ccbe6233b4f9c1b"
     },
     "cache/catalog_loo_accuracy.rds": {
       "checksum": "058eb66e8bf2596f1e99a1a167532f57"
@@ -2581,6 +2581,12 @@
     },
     "data1/data1_story.rds": {
       "checksum": "c345342bdc2d7e715ce38d10194a673f"
+    },
+    "data2/hidden_routes.csv": {
+      "checksum": "34f37b64951dae7b6354ee28ef73a947"
+    },
+    "data2/pair_home.csv": {
+      "checksum": "bf0060670de2d8bcd65b03184e0bb6d5"
     },
     "data2/song_journeys.csv": {
       "checksum": "e364df9a78062d123cb6ece8c59bbc47"
