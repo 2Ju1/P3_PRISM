@@ -79,7 +79,7 @@ data1_ui<-function(){
    column(6,d1r_block(c$evidence_titles[[1]],plotlyOutput('d1r_result_models',height='350px'),p(c$findings[[1]]$text))),
    column(6,d1r_block(c$evidence_titles[[2]],plotlyOutput('d1r_result_quiet',height='350px'),p(c$findings[[2]]$text)))),
   d1r_block(c$evidence_titles[[3]],plotlyOutput('d1r_result_auc',height='310px'),
-   helpText(paste(sprintf('%s: AUC gain %+.4f (95%% CI %+.4f to %+.4f)',c('Day-one information','Day one + diffusion on days 2–7'),W$gain$diff,W$gain$lo,W$gain$hi),collapse=' / ')),p(c$findings[[3]]$text)),
+   p(c$findings[[3]]$text)),
   d1r_block('What Can We Conclude?',
    p(strong('Persistence alone does not account for cross-market diffusion.')),
    p('Longer-charting tracks reached more countries in the descriptive comparison. A positive association remained after adjustment for starting conditions, and it was smaller in the separate subgroup with no diffusion on days 2–7.'),

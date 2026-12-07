@@ -66,12 +66,12 @@
       {
         "title": "RQ1 · The association remains after adjustment.",
         "value": "+0.054 countries per extra day",
-        "text": "The adjusted estimate accounts for first-day streams, the initial market, prior artist activity and label. The 95% confidence interval is 0.033–0.076 additional countries per extra first-week day. This is an association, not a causal effect."
+        "text": "After adjusting for first-day streams, first market, artist history and label, each extra first-week day is linked to 0.033–0.076 more countries (95% CI)."
       },
       {
         "title": "RQ2 · The association overlaps with early diffusion.",
         "value": "+0.054 → +0.013 countries",
-        "text": "Among 11,134 tracks with no new-country entry on days 2–7, the estimated association is smaller. These are different populations; the reduction does not establish a causal mediation effect."
+        "text": "Among 11,134 tracks with no new-country entry on days 2–7, the estimated association is smaller."
       },
       {
         "title": "RQ3 · Persistence adds predictive information.",

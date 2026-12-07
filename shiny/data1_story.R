@@ -132,8 +132,8 @@ data1_ui <- function() {
       d1_key(sprintf("곡당 평균 진입 국가: 첫날 %.2f곳 → 7일 %.2f곳 → 90일 %.2f곳", sp[1], sp[2], sp[3])),
       d1_note(sprintf("전체 곡 %s곡(팀 분석) · 아래 RQ 1–3은 신곡의 첫 7일과 8–90일을 비교", all_n))),
 
-    d1_block("RQ 1 · Do songs that stay longer on one country's chart in the first week also reach more other countries?",
-      h3("Songs that stayed 1–3 days vs 4–7 days on one country's chart in the first week", style = "margin-top:0"),
+    d1_block("RQ 1 · Do songs that stay longer on their first country's chart in the first week also reach more other countries?",
+      h3("Songs that stayed 1–3 days vs 4–7 days on their first country's chart in the first week", style = "margin-top:0"),
       plotlyOutput("d1w_group_mean", height = "400px"),
       d1_key(sprintf("Average new countries: %.2f → %.2f", g$mean[1], g$mean[2])),
       d1_note(sprintf("%s new releases", fmt_int(W$n))),

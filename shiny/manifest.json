@@ -2255,7 +2255,7 @@
       "checksum": "e6a0632207addf392492872bad758390"
     },
     "data1_en.json": {
-      "checksum": "ba06ee09a9fdc3b0256ca41eb2b4cc3d"
+      "checksum": "fb6a2c53c50c85092444ca40156a5bf1"
     },
     "data1_english.R": {
       "checksum": "1ea4df45dfbb8777d24c2cb306eabdbb"
@@ -2264,7 +2264,7 @@
       "checksum": "6439c81a3b5da545bdfa680c9ca23814"
     },
     "data1_research.R": {
-      "checksum": "8a5bfa74f98dfb705ef5f17b0e767900"
+      "checksum": "52246018c6cbae7db00431318a3858db"
     },
     "data1_research/calendar.csv.gz": {
       "checksum": "479e339c65c821bdf869f31a70bca77d"
@@ -2582,7 +2582,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "d049e86c5a7ce421f07846f02e0493ed"
+      "checksum": "d55b57289304cbf48c78870e77980ae5"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"
