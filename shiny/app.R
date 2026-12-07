@@ -1113,7 +1113,9 @@ ui <- navbarPage(
     tableOutput("ai_table"),
     h3("Reflection"),
     p("The app was developed collaboratively through continuous team feedback and revision. During the second feedback stage, we discussed ideas in real-time meetings, divided the agreed changes among team members, and reviewed the updated results together."),
-    tableOutput("ai_reflection")
+    tableOutput("ai_reflection"),
+    h3("Contribution"),
+    tableOutput("ai_contribution")
   )
 )
 
@@ -1656,17 +1658,28 @@ server <- function(input, output, session) {
       "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching, and category prediction.",
       "AI generated the code for the required PCA visualizations in Steps 1–6 and the additional cumulative explained variance graph.",
       "AI generated the code for image preprocessing, PCA-based similarity search, Top 5 matching, category prediction, and team test accuracy visualization.",
-      "AI reorganised the saved Data 1 results around three research questions (first-week stay and later spread, adjusted and early-spread-excluded comparisons, prediction scores), added supporting views (an audio PCA map) and wrote the bundling scripts.",
+      "AI implemented code for data preprocessing, PCA, regression analysis, and predictive modelling, and reorganised the Data 1 results around three research questions. It also implemented visualisations, including audio feature PCA scatter plots, and wrote scripts to integrate the analysis results into the app.",
       "AI implemented the side-by-side people/song flow maps, the control-switch partial-regression plot whose regression line changes with the selected controls, the migration × official-language line chart, clickable people-vs-song heatmaps by region and language bloc, the stream-group comparison and the chart-similarity control ladder."
     ),
     `What we did` = c(
       "We unpacked the end-to-end PCA code using the concepts learned in class and verified each stage. To make the prediction process easier to understand, we added Top 5 images, category-vote and tie-break explanations, reorganized the results, and compared K values using our team photos before choosing K=42 as the default.",
       "We followed the instructor’s requirements for Steps 1–6. After discussing visualization options with our teammates, we chose to add a cumulative explained variance graph to help users understand how much variation is retained as K increases.",
       "We collected 12 real shoe photos and tested K values from 1 to 100. Although K=42 achieved the highest category classification accuracy (83.3%), we discovered that some Best Matches looked visually different from the input shoes. Through this observation, we identified a limitation of the model, as classification accuracy alone does not fully reflect visual similarity.",
-      "We chose the question of how songs appear across country charts and reviewed first-entry dates and simultaneous arrivals as the event definition.",
+      "We formulated research questions on songs’ entry into country charts, international diffusion, and audio features, selected datasets, defined diffusion events, and designed statistical analysis methods. We also analysed the audio dataset, selected appropriate visualisations, derived key insights, and refined the app’s UI design.",
       "We questioned the first result, checked whether the yearly rise was caused by markets without charts, added shared official language as a control, chose controlled figures, and interpreted QAP as an association, not a causal effect."
     ), check.names = FALSE
   ))
+  # Individual contributions summarised from the members' existing reflections.
+  output$ai_contribution <- renderTable({
+    contributions <- c(
+      "Juwon Lee" = "Reviewed the PCA-based shoe-search code and checked each processing step. Added Top 5 shoe images and category votes, compared different K values using the team photos, and evaluated the difference between category accuracy and visual similarity.",
+      "Jiwon Hyung" = "Developed the Data 1 EDA and research findings pages with AI coding support. Selected the main visualisations, checked filter behaviour and displayed values against stored results, and organised the research storyline. Revised the layout, graph labels, song-pair comparisons and limitations section to make the results easier to follow.",
+      "Seungyeon Yoo" = "Worked on Data 1 research questions and the analysis of high-dimensional audio features. Reviewed PCA, regression and predictive modelling results, assessed the difference between statistical associations and predictive improvement, and interpreted the audio findings.",
+      "Moona Cho" = "Refined the chart-persistence and country-diffusion research questions. Reviewed comparisons with controls for first-day streams, first market, artist history and label; investigated the low-stream subgroup; and checked confounding and the wording used to interpret results.",
+      "Kamelia Daddi" = "Due to illness, I was unable to participate in this assignment."
+    )
+    data.frame(Member = team_members, Contribution = unname(contributions[team_members]), check.names = FALSE)
+  }, rownames = FALSE)
   # 팀원별 AI 사용 성찰을 표로 표시한다.
   output$ai_reflection <- renderTable(data.frame(
     Member = team_members,
@@ -1681,22 +1694,24 @@ server <- function(input, output, session) {
       ifelse(
         team_members == "Moona Cho",
         paste(
-          "AI helped me follow the PCA code and explain the Explain PCA tab. However, at K = 42, Explain PCA Step 7 showed 83.44%, while Our Shoes showed 83.3%, which initially made me question whether there was a calculation error. After reviewing the code, I understood that the first value measured the proportion of total variation retained across the catalogue images, while the second measured prediction accuracy on our team’s photos.",
-          "This experience helped me understand that PCA preserves differences between images, but those differences do not necessarily help distinguish shoe categories. Since variation in background or lighting can also be retained, I learned to interpret explained variance and prediction accuracy separately. I also realized the importance of checking AI explanations against the code and course concepts, rather than relying on them alone, so that I can explain the results in my own words.",
+          "Our first question was whether songs that stay longer on a chart reach more countries. In Project 2, we compared only the number of countries without considering other variables, and we were told that the answer was too obvious. To address this feedback, we introduced confounding variables: first-day streams, first market, artist history, and label. We then found that the association between the number of days on the chart and spread to other countries was much weaker than it first looked.",
+          "I became curious about the underdogs, songs in the bottom 25% of streams, so I looked at them, and the result showed that they reached other countries 2.4 times more often. I was ready to use it, but it felt wrong that songs with few streams reached other countries so much more often. Based on our earlier experience, I started to wonder whether this result also had confounders. I first suspected that the group was simply small, and then realised that AI had not controlled for confounding variables, so the comparison was not fair.",
+          "AI is not always right, so even an impressive result needs to be checked against the data and what we learned in class. I also noticed that AI often used vague expressions, such as songs that were \"already big\", and I asked what they meant. Turning such expressions into plain wording that other people can understand is an important part of the work.",
           sep = "\n\n"
         ),
         ifelse(
           team_members == "Jiwon Hyung",
           paste(
-            "AI helped me turn my ideas into working graphs quickly, but I still had to review how the results were presented. In the country reach comparison chart, the largest proportion was about 26 percent while the vertical axis extended to 100 percent, so I adjusted the scale to make the differences clearer. AI also added several checks and conditions when a simple install.packages() call would have been enough for our setup. I went through these steps and removed unnecessary code, which taught me that more complicated code is not always better. While preparing the shoe photos, I also noticed that their orientation could affect predictions, although I could not align every photo consistently.",
-            "Working on Data 1 helped me understand why the mean and median should be considered together. Average country reach increased across duration groups, but the median remained one country in every group, showing that a higher average does not necessarily describe the typical song. I also learned that what we display in a chart can differ from what we include in the calculation. We hid songs reaching only one country in the comparison chart but kept them in the denominator so the bars still represented shares of all songs in each group. Through this experience, I learned that AI can make implementation faster, but clear presentation and accurate interpretation still depend on my own judgment.",
+            "AI helped me implement the Data 1 EDA and research findings in R Shiny. I used it to write visualisation code and fix errors, but I had to decide which graphs to show and what to emphasise. Including every explanation and graph suggested by AI made the main message harder to follow, so I revised the pages several times to focus on the research questions.",
+            "Through this process, I learned that presenting results clearly and accurately is just as important as creating graphs. Even with the same data, interpretations can change depending on the observation period and how each measure is defined. Rather than accepting AI explanations as they were, I needed to check the calculations and results. I learned to use AI as a tool for implementation while taking responsibility for understanding and interpreting the analysis myself.",
             sep = "\n\n"
           ),
           ifelse(
             team_members == "Seungyeon Yoo",
           paste(
-            "AI was helpful in developing our R Shiny application, especially for writing code for image preprocessing, shoe search using PCA, and data visualization. However, some of the code generated by AI had errors, so we had to fix them through testing and debugging. I also worked on resolving file path and package compatibility issues. For Data 1, we came up with our own research question, decided how to group the Spotify data, and chose graphs and statistics to make the comparisons clear and meaningful.",
-            "Through this project, I learned that getting the code to run successfully does not necessarily mean the model performs well. We tested different K values from 1 to 100 using 12 shoe photos and found that K=42 correctly classified 10 of them. This showed me that classification accuracy alone cannot fully capture visual similarity. Working on Data 1 also taught me that choosing the right visualizations and interpreting the results are just as important as writing code. In the end, I learned the importance of solving problems independently, checking results from AI, and making my own analytical decisions rather than simply trusting the output.",
+            "AI was helpful in developing our application, especially for data preprocessing, PCA, regression analysis, predictive modelling, and data visualisation. However, we had to carefully review whether the analysis methods and visualisations generated by AI were appropriate for our research questions.",
+            "For Data 1, we formulated our own research questions, selected datasets, designed statistical analysis methods, and interpreted the results. While analysing high-dimensional audio features, I learned that variables that explain a large proportion of variance do not necessarily explain a song’s popularity or international diffusion. I also learned that statistically significant relationships do not always lead to better predictive performance.",
+            "Through this project, I realised that meaningful analysis requires more than implementing code or finding significant results. Choosing appropriate analytical methods, interpreting unexpected findings, and connecting different analyses into a coherent storyline are equally important. Ultimately, I learned to use AI as a supporting tool while maintaining independent analytical judgement and critically evaluating its outputs.",
             sep = "\n\n"
           ),
             ifelse(

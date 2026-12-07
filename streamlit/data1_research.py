@@ -148,8 +148,6 @@ def render_firstweek(c,w):
         z=pd.DataFrame(w['models']);labels=['보정 전','첫날 조건 고려','아티스트 이력 추가','레이블 추가']
         st.plotly_chart(ranges(labels,z.est.to_numpy(),z.lo.to_numpy(),z.hi.to_numpy(),'하루 더 머물 때의 차이','추가 국가 수 차이'),width='stretch')
         st.caption('신규 국가 진입 비율: '+ ' / '.join(f"{g['group']} {100*g['any_new']:.2f}%" for g in w['groups']))
-        with st.expander('Methodology · 관련성 분석'):
-            st.write('OLS 회귀 · 아티스트 군집 95% 구간. log(첫날 재생 수)·최초 시장 고정효과 → log(1+직전 90일 곡 수) → 레이블 고정효과.')
         st.caption(f"그룹 비교 {w['n']:,}곡 · 모형의 동일 조정 표본 {w['n_same']:,}곡. 점은 관계 추정치, 선은 95% 구간.")
     elif choice==c['rq_labels'][1]:
         e=pd.DataFrame(w['early']);st.plotly_chart(columns(['2–7일 확산 없음','이미 확산'],100*e.any_new,'8–90일에 새 국가에 간 비율','곡 비율 (%)'),width='stretch')

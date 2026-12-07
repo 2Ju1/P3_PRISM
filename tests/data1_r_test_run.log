@@ -22,6 +22,7 @@ PASS render d1r_market_plot
 PASS render d1r_pop_days 
 PASS render d1r_pop_markets 
 PASS render d1r_longevity 
+PASS render d1r_recon 
 PASS render d1w_models 
 PASS render d1w_auc 
 PASS render d1r_map_spread 
@@ -39,4 +40,5 @@ PASS preserved audio di_global_forest
 PASS preserved audio di_global_onset 
 PASS preserved audio di_expansion_forest 
 PASS preserved audio di_cv 
-PASS Five-section storyline, exact original audio UI nodes, audio filters and event counts
+PASS Four-tab storyline, exact original audio UI nodes, audio filters and event counts
+PASS Overview removed; English EDA/Findings text, chart labels, tables, country names and unchanged numerical results

@@ -2202,7 +2202,7 @@
       "checksum": "7a88dec0b743621c14c8ba20c2bc1ad4"
     },
     "app.R": {
-      "checksum": "a5fbd24551a94d314ccbe6233b4f9c1b"
+      "checksum": "27011dc581ebc07e5f22a8e40aa21164"
     },
     "cache/catalog_loo_accuracy.rds": {
       "checksum": "058eb66e8bf2596f1e99a1a167532f57"
@@ -2211,7 +2211,7 @@
       "checksum": "5d41584accd672bd11e4653a6e15e690"
     },
     "data1_audio_module.R": {
-      "checksum": "0f51bfdd5d7778e93abff5da12837635"
+      "checksum": "fb8856a97ca7b421cf2ffcdce493c1ba"
     },
     "data1_audio/artist_dist_v2.csv": {
       "checksum": "5f396d5b8afe923c9bd22bfabc5ba6c8"
@@ -2252,17 +2252,29 @@
     "data1_audio/variance.csv": {
       "checksum": "e6a0632207addf392492872bad758390"
     },
+    "data1_en.json": {
+      "checksum": "6f44008a44281afd0196ed78e08c04db"
+    },
+    "data1_english.R": {
+      "checksum": "4c7c70729ef7fde611bc67fcc53b03bf"
+    },
     "data1_journey.R": {
-      "checksum": "2a1561ff43f1077f42e33b1a1dc0ce85"
+      "checksum": "6439c81a3b5da545bdfa680c9ca23814"
+    },
+    "data1_pair_explorer/entries.csv.gz": {
+      "checksum": "bba8312fa6dbd58e3569c5aad1be87ae"
+    },
+    "data1_pair_explorer/pairs.csv": {
+      "checksum": "0e78bff2e70c765291dc2892ebc3c4a2"
     },
     "data1_research.R": {
-      "checksum": "09b3bc3f1413a1c708788ed252bf4037"
+      "checksum": "61f1fc64a1d2571285a73c400ca314d2"
     },
     "data1_research/calendar.csv.gz": {
       "checksum": "479e339c65c821bdf869f31a70bca77d"
     },
     "data1_research/content.json": {
-      "checksum": "043a5cf01dc64be853a0b23d108209de"
+      "checksum": "324c4572bf828c051c299448c07fd892"
     },
     "data1_research/definitions.csv.gz": {
       "checksum": "d85eae6c4a5786c63ae67a66a2d9ec2b"
@@ -2574,7 +2586,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "69fcc745304cacebc0e4590155dfa46d"
+      "checksum": "6260de5ce8f6d5d8dd52f4fe8510cd80"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"

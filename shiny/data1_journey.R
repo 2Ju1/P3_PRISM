@@ -1,7 +1,7 @@
 # Narrative and composition only. Original RQ/audio UI nodes and servers are reused.
 D1R_J<-jsonlite::fromJSON(file.path(.d1r_root,'journey.json'),simplifyVector=FALSE)
 d1r_flow<-function(...){div(class='d1r-flow',lapply(list(...),function(x)div(class='d1r-step',x)))}
-d1r_next<-function(x)div(class='d1r-next',strong('다음 질문 · '),x)
+d1r_next<-function(x,label='다음 질문 · ')div(class='d1r-next',strong(label),x)
 d1r_eda_intro<-function(i)tagList(h3(D1R_J$eda[[i]]$question),p(D1R_J$eda[[i]]$why))
 d1r_eda_end<-function(i)tagList(helpText(D1R_J$eda[[i]]$finding),d1r_next(D1R_J$eda[[i]][["next"]]))
 d1r_timeline<-function()d1r_flow('첫날 정보 → 2–90일 성과','첫 7일 정보 → 8–90일 성과')
@@ -19,22 +19,20 @@ d1r_legacy_parts<-function(){
  list(rq=blocks[grepl('^RQ [123] ',labels)],audio=blocks[grepl('^[12]\\. ',labels)],methods=blocks[labels=='분석 대상'],summary=blocks[grepl('^정리:',labels)])
 }
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
- h2('Beyond Popularity: Does the Music Itself Matter?'),p('차트 반응뿐 아니라 음악 자체의 특성도 국가 간 확산에 관한 정보를 제공할까요?'),
- div(class='d1r-cohort',sprintf('음향 매칭 %s곡의 별도 분석입니다. 신곡 RQ %s곡과 표본·검증 방식이 달라 점수를 직접 비교하지 않습니다. 기존 음향 분석·필터·시각화를 그대로 표시합니다.',fmt_int(nrow(audio$songs)),fmt_int(W$n_same))),
- div(class='d1-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
-d1r_design_ui<-function()d1r_block('Research Design · 초기 반응과 이후 성과의 분리',
- d1r_flow('Day 1–7 · 초기 정보','X · 최초 시장에서 등장한 일수 (1–7일)','Day 8–90 · 이후 성과','Y1 · 처음 진입한 신규 국가 수 / Y2 · 신규 진입 여부'),
- p(D1R_J$cohort_definition),helpText('첫 주 체류일은 전체 국가 활동일도, 최장 연속 활동일도 아닙니다. 최초 시장의 첫 7일 중 실제 등장한 날짜 수입니다.'),
- p(sprintf('신곡 %s곡 → 공통 조정·예측 %s곡 / 첫 주 확산 없는 조정 %s곡. 예측 양성 %s곡 (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
+ h2('Beyond Popularity: Does the Music Itself Matter?'),p('Do audio features provide information about international diffusion beyond chart behaviour?'),
+ div(class='d1-page d1-audio-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
+d1r_design_ui<-function()d1r_block('How much does the first week tell us about later spread?',
+ d1r_flow('Day 1–7 · Early information','X · Days in the first market (1–7)','Day 8–90 · Later outcome','Y1 · Number of new countries / Y2 · Whether a new country was entered'),
+  p(sprintf('%s new releases → %s in the common adjusted and prediction sample / %s in the adjusted sample without first-week spread. Prediction positives: %s (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
+D1R_RQ_NEXT<-list('But could this relationship be related to spread that had already started in the first week?','Even if we know day-one conditions and first-week spread, do first-week chart days add predictive information?','Beyond chart behaviour, does the music itself provide information about spread?')
 d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$audio)==2)
  tagList(d1r_design_ui(),div(class='d1-page',tags$style(HTML(D1_CSS)),tabsetPanel(id='d1r_rq',
-  tabPanel('RQ1 · 관련성',value='rq1',z$rq[[1]],
-   p(sprintf('이후 신규 진입 비율: 첫 주 1–3일 %.2f%% / 4–7일 %.2f%%',100*W$groups$any_new[1],100*W$groups$any_new[2])),
-   tags$details(tags$summary('Methodology · 관련성 분석'),p('OLS 회귀 · 아티스트 군집 95% 구간. log(첫날 재생 수)·최초 시장 고정효과 → log(1+아티스트 직전 90일 곡 수) → 레이블 고정효과. 저장된 동일 표본 모형을 표시합니다.')),d1r_next(D1R_J$rq_next[[1]])),
-  tabPanel('RQ2 · 초기 확산',value='rq2',z$rq[[2]],helpText('서로 다른 집단의 비교입니다. 추정치 감소를 특정 비율의 인과적 매개효과로 해석하지 않습니다.'),d1r_next(D1R_J$rq_next[[2]])),
-  tabPanel('RQ3 · 예측 정보',value='rq3',z$rq[[3]],
-   helpText(sprintf('양성 사건 %s / %s곡 (%.2f%%) · 릿지 로지스틱 · 아티스트 분리 5-fold CV. 시간순 외부 테스트가 아닙니다.',fmt_int(W$events),fmt_int(W$n_auc),100*W$events/W$n_auc)),
-   tags$details(tags$summary('실제 AUC 증가분과 부트스트랩 95% 구간'),tableOutput('d1r_gain_table'),p('증가분의 구간이며 각 AUC 자체의 구간이 아닙니다.')),d1r_next(D1R_J$rq_next[[3]])))))
+  tabPanel('RQ1 · Association',value='rq1',z$rq[[1]],
+   p(sprintf('Share entering a new country later: 1–3 days in week 1 %.2f%% / 4–7 days %.2f%%',100*W$groups$any_new[1],100*W$groups$any_new[2])),
+   d1r_next(D1R_RQ_NEXT[[1]],'Next question · ')),
+  tabPanel('RQ2 · Early spread',value='rq2',z$rq[[2]],d1r_next(D1R_RQ_NEXT[[2]],'Next question · ')),
+  tabPanel('RQ3 · Predictive information',value='rq3',z$rq[[3]],
+   d1r_next(D1R_RQ_NEXT[[3]],'Next question · ')))))
 }
 d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
  tagList(h2(j$main_question),p(j$main_ko),d1r_flow('Project 1 · Discovery','Project 2 · Exploration','Project 3 · Data Understanding','RQ → 관련성 → 예측','음향 특성 확장 → 연구 결과'),
@@ -57,9 +55,15 @@ d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
 }
 d1r_audio_finding_ui<-function(){x<-audio$cv
  d1r_block('Finding 4 · Beyond Chart Behavior',
- p(sprintf('음향 매칭 %s곡 · 첫 주 반응 모형 AUC %.3f → 대표 음향 추가 %.3f → 전체 음향 PCA 추가 %.3f',fmt_int(nrow(audio$songs)),x$roc_auc[2],x$roc_auc[3],x$roc_auc[4])),
- p('이 매칭 집단에서는 음향 정보를 더했을 때 ROC-AUC 개선이 관측되지 않았습니다. 개별 특성과의 관련성이 예측 성능 향상을 뜻하지는 않습니다.'),
- helpText('기존 음향 분석 저장 결과의 요약입니다. 신곡 RQ와 별도 표본이며 점수를 직접 비교하지 않습니다. 기존 음향 그래프·필터는 Beyond Chart Behavior에서 확인합니다.'))
+ p(strong(sprintf('음향 매칭 %s곡 · PCA 입력 변수 830개 → 주성분 108개(분산 90%% 보존)',fmt_int(nrow(audio$songs))))),
+ p('PCA 공간에서 확산곡과 미확산곡은 뚜렷하게 구분되지 않았습니다.'),
+ p(strong('소리 시작 빈도 · Global 스트리밍 약 41% 증가')),
+ p('소리 시작 빈도가 1표준편차 높을 때 글로벌 스트리밍 성과가 높았으며, 다중검정 보정 이후에도 유의미한 양의 관계를 보였습니다(FDR q=0.028).'),
+ p(strong('소리의 밝기 · 추가 진입 국가 수 약 28% 감소')),
+ p('첫 주 차트 반응을 보정한 결과, 새로운 국가에 진입한 곡 중 소리의 밝기가 높을수록 추가 진입 국가 수가 적었습니다.'),
+ p(strong(sprintf('예측 성능(ROC-AUC) · 첫 주 반응 %.3f → 대표 음향 추가 %.3f → 전체 음향 PCA 추가 %.3f',x$roc_auc[2],x$roc_auc[3],x$roc_auc[4]))),
+ p('일부 음향 특성에서 유의미한 관계가 나타났지만, 음향 정보를 추가하더라도 새로운 국가 진입에 대한 예측 성능은 개선되지 않았습니다.'),
+ p('음악을 구성하는 핵심 요소가 반드시 음악의 인기와 국가 간 확산을 설명하는 핵심 요소는 아니었습니다.'))
 }
 d1r_findings_end<-function()tagList(
  tags$details(tags$summary('분석 요약 자세히 보기'),d1r_legacy_parts()$summary,helpText('위 수치는 서로 다른 집단의 조건부 관련성을 비교한 것입니다. 원인이나 인과적 매개 비율로 해석하지 않습니다.')),

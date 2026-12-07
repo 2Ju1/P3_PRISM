@@ -28,6 +28,4 @@ The following object is masked from ‘package:graphics’:
     layout
 
 Loading required package: Matrix
-Reading 2,000 catalogue images...
-Computing the first 100 principal components...
 PASS All integrated UI IDs, controls/options/defaults and Data1 subtree unchanged; PCA/Data2/AI presentation adapted
