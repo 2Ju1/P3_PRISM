@@ -25,3 +25,7 @@ Finding 4's content and numbers are unchanged. The four cards use short labels, 
 ## Connected limitations and Data2 transition
 
 The limitations disclosure and Data2 transition share one panel: Research limitations & the next question. The four limitation cards remain available above a visible three-part flow: Data1 track-level findings → where diffusion goes → Data2 country relationships, migration and language. The duplicate lower caution strip was removed at the user’s request; the four limitation cards retain association/causality and validation boundaries. Data2 is presented as extending the unit of analysis. Finding 4 is preserved. Browser verified both the disclosure and connection diagram; Data1 tests and protected-file checks pass.
+
+## Presentation flow: concise conclusions
+
+Updated the three Research Findings card headings to answer the corresponding questions directly: association after adjustment, a smaller association in the separate subgroup without early diffusion, and a small prediction gain from adding persistence. The closing takeaway now states that persistence adds information with limits. Numerical estimates, plots, EDA structure, RQ analysis and Finding 4 remain unchanged. EDA transition explanations stay in the presentation rather than adding more screen text.
