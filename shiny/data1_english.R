@@ -39,9 +39,5 @@ d1r_audio_finding_ui<-function(){x<-audio$cv
  helpText('These are the existing audio results, translated without refitting. The audio-matched and new-release RQ samples differ; their performance scores are not directly comparable.'))
 }
 d1r_findings_end<-function()tagList(
- tags$details(tags$summary('Detailed findings summary'),
-  p(sprintf('After adjustment, each extra first-week day was associated with %+.3f additional countries. In the separate sample without diffusion on days 2–7, the estimate was %+.3f.',W$models$est[4],W$quiet_fit$est)),
-  p(sprintf('Adding persistence to day-one information increased ROC-AUC by %.4f. When early diffusion was already known, the increase was %.4f.',W$gain$diff[1],W$gain$diff[2])),
-  helpText('The subgroup comparison does not identify a causal effect or a causal mediation percentage.')),
  d1r_audio_finding_ui(),tags$details(tags$summary('Research limitations'),tags$ul(lapply(D1R_EN$limits,tags$li))),
- d1r_block('From Data1 to Data2',d1r_flow('Data1 · What & Whether / Which tracks spread?','Data2 · Where & How / Which countries and connections?'),p(D1R_EN$transition)))
+ d1r_block('From Data1 to Data2',d1r_flow('Data1 · Which tracks spread?','Data2 · Where do they go?'),tags$details(class='d1r-eda-detail',tags$summary('How the analyses connect'),p(D1R_EN$transition))))

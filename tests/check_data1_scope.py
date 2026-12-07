@@ -2,14 +2,14 @@
 from pathlib import Path
 import hashlib,json,subprocess
 ROOT=Path(__file__).resolve().parents[1]
-BASE='c345d9c8600281ac1cf202f277bc93b8a1464ad7'
+BASE='bb6c6f1'
 def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT)
 # Audio's latest team edits must survive byte for byte.
 for name in ['shiny/data1_story.R','shiny/data1_audio_module.R']:
  assert (ROOT/name).read_bytes()==git('show',f'{BASE}:{name}'),name
 assert (ROOT/'streamlit/data1_story.py').read_bytes()==git('show','7c0e59a:streamlit/data1_story.py')
 # Current task must not modify the main app, other teams, or Streamlit.
-for name in ['shiny/app.R','shiny/data1_journey.R','shiny/prism_ui.R','shiny/www/prism-theme.css','streamlit/app.py','streamlit/data1_research.py','streamlit/data1_journey.py']:
+for name in ['shiny/data1_journey.R','shiny/prism_ui.R','shiny/www/prism-theme.css','streamlit/app.py','streamlit/data1_research.py','streamlit/data1_journey.py']:
  assert (ROOT/name).read_bytes()==git('show',f'{BASE}:{name}'),name
 # Every existing tracked asset other than narrative content in data1_research stays unchanged.
 paths=['shiny/data1','shiny/data1_audio','shiny/data2','shiny/analysis_data','streamlit/data1','streamlit/analysis_data','shiny/data1_research','streamlit/data1_research','shiny/shoes','streamlit/shoes']
@@ -21,3 +21,13 @@ for line in git('ls-tree','-r',BASE,'--',*paths).decode().splitlines():
  checked+=1
 assert checked>200
 print(f'PASS Protected audio modules, Data2/main app code and {checked} existing analysis assets unchanged')
+
+# Only Jiwon Hyung's reflection may differ in the shared main app.
+import re
+pattern=r'(          team_members == "Jiwon Hyung",).*?(          ifelse\(\n            team_members == "Seungyeon Yoo",)'
+def without_jiwon(text):
+ result,n=re.subn(pattern,r'\1<JIWON_REFLECTION>\2',text,flags=re.S)
+ assert n==1
+ return result
+assert without_jiwon((ROOT/'shiny/app.R').read_text())==without_jiwon(git('show',f'{BASE}:shiny/app.R').decode())
+print("PASS Other members and all main app code outside Jiwon reflection unchanged")

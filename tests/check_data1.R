@@ -111,3 +111,14 @@ testServer(data1_server,{
  session$setInputs(d1r_market=character());stopifnot(inherits(tryCatch(output$d1r_market_plot,error=identity),'shiny.silent.error'))
 })
 cat('PASS Overview removed; English EDA/Findings text, chart labels, tables, country names and unchanged numerical results\n')
+# The EDA takeaway must follow the selected observation window and stored bins.
+testServer(data1_server,{
+ for(window in c('1','7')){
+  session$setInputs(d1r_initial=window)
+  x<-early();best<-x[which.min(x$popularity_bin),];weak<-x[which.max(x$popularity_bin),]
+  msg<-output$d1r_early_message$html
+  stopifnot(grepl(sprintf('%.1f later active days',best$mean_future_days),msg,fixed=TRUE),
+   grepl(sprintf('lowest-rank bin: %.1f',weak$mean_future_days),msg,fixed=TRUE))
+ }
+})
+cat('PASS EDA takeaway uses selected-window data\n')
