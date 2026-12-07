@@ -64,25 +64,25 @@
     "cohort_note": "The EDA uses 34,008 tracks with the same 90-day follow-up. RQ1–3 use a separately defined new-release cohort of 12,788 tracks; adjusted and prediction comparisons use 11,632. These populations should not be compared directly.",
     "findings": [
       {
-        "title": "RQ1 · The association remains after adjustment.",
+        "title": "RQ1: The association remains after adjustment.",
         "value": "+0.054 countries per extra day",
         "text": "After adjusting for first-day streams, first market, artist history and label, each extra first-week day is linked to 0.033–0.076 more countries (95% CI)."
       },
       {
-        "title": "RQ2 · The association overlaps with early diffusion.",
+        "title": "RQ2: The association overlaps with early diffusion.",
         "value": "+0.054 → +0.013 countries",
         "text": "Among 11,134 tracks with no new-country entry on days 2–7, the estimated association is smaller."
       },
       {
-        "title": "RQ3 · Persistence adds predictive information.",
+        "title": "RQ3: Persistence adds predictive information.",
         "value": "AUC 0.745 → 0.766",
         "text": "When diffusion on days 2–7 is already known, AUC also rises from 0.794 to 0.802. These are artist-grouped cross-validation results for new releases, not performance on a later external test set."
       }
     ],
     "evidence_titles": [
-      "RQ1 · Does the association remain after adjustment?",
-      "RQ2 · What changes without first-week diffusion?",
-      "RQ3 · Does persistence improve prediction?"
+      "RQ1: Does the association remain after adjustment?",
+      "RQ2: What changes without first-week diffusion?",
+      "RQ3: Does persistence improve prediction?"
     ],
     "evidence_notes": [
       "The same 11,632-track adjusted sample. Points show the estimated association per extra day in the first week; lines show 95% confidence intervals.",

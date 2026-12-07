@@ -24,7 +24,7 @@ for(s in c('EDA','RQ1 · RQ2 · RQ3','Audio Features','Research Findings','RQ1',
 position<-function(marker)max(gregexpr(marker,html,fixed=TRUE)[[1]])
 stopifnot(!grepl('data-value="maps"',html,fixed=TRUE),
  position('id="d1r_pair"')>position('data-value="Longevity &amp; Spread"'),
- position('id="d1r_pair"')<position('data-value="analysis"'),grepl(D1R_EN$copy$pair_transition,html,fixed=TRUE))
+ position('id="d1r_pair"')<position('data-value="analysis"'),grepl('Same first market',html,fixed=TRUE))
 ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
 stopifnot(!anyDuplicated(ids))
 D1R_FIGURES<-read.csv('data1_research/figures.csv')
@@ -97,7 +97,7 @@ find_pane<-function(node,value){
 }
 for(v in c('eda','results')){
  text<-as.character(find_pane(data1_ui(),v)[[1]])
- stopifnot(!grepl('[가-힣]',text,perl=TRUE))
+ stopifnot(!grepl('[가-힣]',text,perl=TRUE),!grepl('·',text,fixed=TRUE))
 }
 stopifnot(identical(unname(d1r_country(c('US','gb','jp'))),c('United States','United Kingdom','Japan')))
 testServer(data1_server,{
@@ -117,8 +117,30 @@ testServer(data1_server,{
   session$setInputs(d1r_initial=window)
   x<-early();best<-x[which.min(x$popularity_bin),];weak<-x[which.max(x$popularity_bin),]
   msg<-output$d1r_early_message$html
-  stopifnot(grepl(sprintf('%.1f later active days',best$mean_future_days),msg,fixed=TRUE),
-   grepl(sprintf('lowest-rank bin: %.1f',weak$mean_future_days),msg,fixed=TRUE))
+  stopifnot(grepl(sprintf('>%.1f<',best$mean_future_days),msg,fixed=TRUE),
+   grepl(sprintf('>%.1f<',weak$mean_future_days),msg,fixed=TRUE))
  }
 })
 cat('PASS EDA takeaway uses selected-window data\n')
+# Expanded pair examples use real stored market-entry histories and explicit rules.
+stopifnot(nrow(d1r_pairs)==8L,isTRUE(all.equal(d1r_pairs[1:2,],D1$pairs,check.attributes=FALSE)))
+for(i in seq_len(nrow(d1r_pairs))){
+ ids<-unlist(d1r_pairs[i,c('spread','stay')],use.names=FALSE)
+ z<-D1$songs[match(ids,D1$songs$id),]
+ stopifnot(all(z$markets1==1),length(unique(z$first_country))==1L)
+ for(j in 1:2){e<-d1r_pair_entries[d1r_pair_entries$song_id==ids[j],];stopifnot(nrow(e)==z$new_after[j]+1L,all(e$lag_day>=0 & e$lag_day<=89),sum(e$lag_day==0)==1L)}
+ if(i>2)stopifnot(abs(diff(z$first_rank))<=10,abs(diff(z$days_after))<=15,all(z$days_after>=60),z$new_after[1]>=10,z$new_after[2]==0)
+}
+testServer(data1_server,{
+ for(i in seq_len(nrow(d1r_pairs))){session$setInputs(d1r_pair=as.character(i),d1r_map_day=89)
+  for(id in c('d1r_pair_start','d1r_map_spread','d1r_map_stay','d1r_pair_curve'))stopifnot(nchar(output[[id]])>100)
+ }
+})
+cat('PASS Eight pairs, original cases, source counts, matching rules and map outputs\n')
+
+# No middle-dot separators in dynamic EDA/Findings plots, summaries or map tooltips.
+testServer(data1_server,{
+ session$setInputs(d1r_countries=c('us','gb'),d1r_dates=as.Date(c('2017-01-01','2018-12-31')),d1r_market=c('us','jp'),d1r_metric='mean_streams',d1r_initial='1',d1r_pair='3',d1r_map_day=89)
+ for(id in c('d1r_calendar_meta','d1r_pop_meta','d1r_early_message','d1r_pop_days','d1r_pop_markets','d1r_result_auc','d1r_map_spread','d1r_map_stay','d1r_pair_curve'))stopifnot(!grepl('·',paste(unlist(output[[id]]),collapse=''),fixed=TRUE))
+})
+cat('PASS EDA and Findings contain no middle-dot separators\n')
