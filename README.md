@@ -13,13 +13,18 @@ P3_PRISM/
 │  ├─ analysis_data/      Data 2 결과 CSV (이주·언어·차트 겹침)
 │  ├─ shoes/ shoes_meta.csv selfcheck/ our_shoes/   PCA(신발) 사진
 │  └─ manifest.json       Posit Connect 배포용 (파일을 추가·삭제하면 다시 만들기)
-├─ streamlit/             Streamlit 앱 (같은 4개 탭)
-│  ├─ app.py              앱 본체: PCA, Data 2, AI 탭 + Data 1 불러오기
-│  ├─ data1_research.py   Data 1 연구 개요·EDA·동일 신곡 RQ·결과
-│  ├─ data1_story.py      기존 지도·곡 비교·확장 탐색 (보존)
-│  ├─ data1/              Data 1 결과 (CSV/JSON)
+├─ streamlit/             Streamlit 앱 (같은 4개 탭, Shiny 화면을 그대로 옮김)
+│  ├─ app.py              네 탭을 묶는 본체
+│  ├─ pca_tab.py          PCA: Shoe Search · Explain PCA · Our Shoes
+│  ├─ data1_tab.py        Data 1: EDA · RQ1–3 · Audio Features · Research Findings
+│  ├─ data2_tab.py        Data 2: ①곡 하나 ②원 두 개+나라 지도 ③히트맵 ④먼저 뜬 곡 히트맵
+│  ├─ ai_tab.py           AI 탭 문구 (app.R의 ai_table·ai_reflection·ai_contribution과 같음)
+│  ├─ pca_cache/          Shiny PCA 모델을 내보낸 파일 (build/export_pca_for_streamlit.R)
+│  ├─ data1_shiny/        Shiny Data 1 결과를 내보낸 파일 (build/export_data1_for_streamlit.R)
+│  ├─ data1_research/     Data 1 결과 (shiny/와 같은 파일)
+│  ├─ data2/              Data 2 결과 (shiny/data2와 같은 파일)
 │  ├─ analysis_data/      Data 2 결과 CSV (shiny/와 같은 파일)
-│  ├─ PRISM_Project2_deploy/   신발 사진 (app.py가 이 폴더 이름으로 찾음)
+│  ├─ data1_research.py · data1_story.py · data1_journey.py · data1/ · PRISM_Project2_deploy/   예전 화면 (app.py가 더 이상 쓰지 않음)
 │  └─ requirements.txt
 └─ build/                      Data 1 결과 묶음을 다시 만드는 코드
 ```
@@ -44,10 +49,10 @@ R 패키지: shiny, magick, ggplot2, dplyr, plotly, irlba, scales
 
 | 고칠 것 | R Shiny | Streamlit |
 |---|---|---|
-| PCA (신발) | `shiny/app.R` | `streamlit/app.py` |
-| Data 1 | `shiny/data1_research.R` + 기존 `data1_story.R` | `streamlit/data1_research.py` + 기존 `data1_story.py` |
-| Data 2 | `shiny/app.R` (`data2_ui()`, Data 2 서버 부분) | `streamlit/app.py` (`with tab2:`) |
-| AI 탭 | `shiny/app.R` (`output$ai_table`, `output$ai_reflection`) | `streamlit/app.py` (`with tab_ai:`) |
+| PCA (신발) | `shiny/app.R` | `streamlit/pca_tab.py` (모델을 바꾸면 `shiny/`에서 `Rscript ../build/export_pca_for_streamlit.R`) |
+| Data 1 | `shiny/data1_research.R` + `data1_story.R`·`data1_audio_module.R`·`data1_english.R` | `streamlit/data1_tab.py` (rds·음향 결과를 바꾸면 `shiny/`에서 `Rscript ../build/export_data1_for_streamlit.R`) |
+| Data 2 | `shiny/app.R` (`data2_ui()`, Data 2 서버 부분) | `streamlit/data2_tab.py` |
+| AI 탭 | `shiny/app.R` (`output$ai_table`, `output$ai_reflection`, `output$ai_contribution`) | `streamlit/ai_tab.py` |
 
 - Data 1은 연구 개요 → EDA → 기존 신곡 RQ1–3 → 연구 결과로 구성했습니다. 두 앱이 같은 신곡 결과와 결과 요약 그림 3개를 사용합니다. EDA에는 주제별 핵심 그래프를 배치하며 전체 그림 목록 탭은 제공하지 않습니다. 두 곡 비교는 EDA의 지속성과 확산 마지막에 배치합니다. Data1의 국가 지도는 이 두 곡 비교에만 남기며, 다른 경로 지도는 Data2에서 다룹니다. [통합 설명·필터·검증](DATA1_INTEGRATION.md)을 참고하세요.
 - 두 앱은 같은 내용을 보여줘야 합니다. 한쪽 문구·숫자를 고치면 다른 쪽도 같이 고치세요.
