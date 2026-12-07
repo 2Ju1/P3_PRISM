@@ -1,7 +1,7 @@
 # Narrative and composition only. Original RQ/audio UI nodes and servers are reused.
 D1R_J<-jsonlite::fromJSON(file.path(.d1r_root,'journey.json'),simplifyVector=FALSE)
 d1r_flow<-function(...){div(class='d1r-flow',lapply(list(...),function(x)div(class='d1r-step',x)))}
-d1r_next<-function(x)div(class='d1r-next',strong('다음 질문 · '),x)
+d1r_next<-function(x,label='다음 질문 · ')div(class='d1r-next',strong(label),x)
 d1r_eda_intro<-function(i)tagList(h3(D1R_J$eda[[i]]$question),p(D1R_J$eda[[i]]$why))
 d1r_eda_end<-function(i)tagList(helpText(D1R_J$eda[[i]]$finding),d1r_next(D1R_J$eda[[i]][["next"]]))
 d1r_timeline<-function()d1r_flow('첫날 정보 → 2–90일 성과','첫 7일 정보 → 8–90일 성과')
@@ -21,17 +21,18 @@ d1r_legacy_parts<-function(){
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
  h2('Beyond Popularity: Does the Music Itself Matter?'),p('Do audio features provide information about international diffusion beyond chart behaviour?'),
  div(class='d1-page d1-audio-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
-d1r_design_ui<-function()d1r_block('첫 주의 기록은 그 뒤의 확산을 얼마나 알려 줄까?',
- d1r_flow('Day 1–7 · 초기 정보','X · 최초 시장에서 등장한 일수 (1–7일)','Day 8–90 · 이후 성과','Y1 · 처음 진입한 신규 국가 수 / Y2 · 신규 진입 여부'),
-  p(sprintf('신곡 %s곡 → 공통 조정·예측 %s곡 / 첫 주 확산 없는 조정 %s곡. 예측 양성 %s곡 (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
+d1r_design_ui<-function()d1r_block('How much does the first week tell us about later spread?',
+ d1r_flow('Day 1–7 · Early information','X · Days in the first market (1–7)','Day 8–90 · Later outcome','Y1 · Number of new countries / Y2 · Whether a new country was entered'),
+  p(sprintf('%s new releases → %s in the common adjusted and prediction sample / %s in the adjusted sample without first-week spread. Prediction positives: %s (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
+D1R_RQ_NEXT<-list('But could this relationship be related to spread that had already started in the first week?','Even if we know day-one conditions and first-week spread, do first-week chart days add predictive information?','Beyond chart behaviour, does the music itself provide information about spread?')
 d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$audio)==2)
  tagList(d1r_design_ui(),div(class='d1-page',tags$style(HTML(D1_CSS)),tabsetPanel(id='d1r_rq',
-  tabPanel('RQ1 · 관련성',value='rq1',z$rq[[1]],
-   p(sprintf('이후 신규 진입 비율: 첫 주 1–3일 %.2f%% / 4–7일 %.2f%%',100*W$groups$any_new[1],100*W$groups$any_new[2])),
-   d1r_next(D1R_J$rq_next[[1]])),
-  tabPanel('RQ2 · 초기 확산',value='rq2',z$rq[[2]],d1r_next(D1R_J$rq_next[[2]])),
-  tabPanel('RQ3 · 예측 정보',value='rq3',z$rq[[3]],
-   d1r_next(D1R_J$rq_next[[3]])))))
+  tabPanel('RQ1 · Association',value='rq1',z$rq[[1]],
+   p(sprintf('Share entering a new country later: 1–3 days in week 1 %.2f%% / 4–7 days %.2f%%',100*W$groups$any_new[1],100*W$groups$any_new[2])),
+   d1r_next(D1R_RQ_NEXT[[1]],'Next question · ')),
+  tabPanel('RQ2 · Early spread',value='rq2',z$rq[[2]],d1r_next(D1R_RQ_NEXT[[2]],'Next question · ')),
+  tabPanel('RQ3 · Predictive information',value='rq3',z$rq[[3]],
+   d1r_next(D1R_RQ_NEXT[[3]],'Next question · ')))))
 }
 d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
  tagList(h2(j$main_question),p(j$main_ko),d1r_flow('Project 1 · Discovery','Project 2 · Exploration','Project 3 · Data Understanding','RQ → 관련성 → 예측','음향 특성 확장 → 연구 결과'),

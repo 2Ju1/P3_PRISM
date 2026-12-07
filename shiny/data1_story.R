@@ -34,7 +34,7 @@ d1_score_bars <- function(labels, scores, colors, title) {
   plot_ly(y = f, x = 100 * scores - 50, base = 50, type = "bar", orientation = "h", marker = list(color = colors),
           text = sprintf("%.3f", scores), textposition = "outside", cliponaxis = FALSE,
           hovertext = sprintf("%s<br>ROC-AUC %.3f", labels, scores), hoverinfo = "text") %>%
-    layout(title = title, margin = list(t = 60, l = 10), xaxis = list(title = "점수 (0.5 = 상관관계가 없는 수준)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")),
+    layout(title = title, margin = list(t = 60, l = 10), xaxis = list(title = "Score (0.5 = no relationship)", range = c(50, 100), tickvals = c(50, 60, 70, 80, 90, 100), ticktext = c("0.5", "0.6", "0.7", "0.8", "0.9", "1.0")),
            yaxis = list(title = "", automargin = TRUE))
 }
 
@@ -55,16 +55,16 @@ d1_range <- function(labels, est, lo, hi, fmt, title, xtitle) {
   plot_ly(y = f, x = est, type = "scatter", mode = "markers+text", marker = list(size = 13, color = D1_SPREAD),
           error_x = list(type = "data", symmetric = FALSE, array = hi - est, arrayminus = est - lo, color = "#A9CDB8", thickness = 3),
           text = sprintf(fmt, est), textposition = "top center", cliponaxis = FALSE,
-          hovertext = sprintf(paste0("%s<br>차이 ", fmt, " (그럴듯한 범위 ", fmt, " ~ ", fmt, ")"), labels, est, lo, hi), hoverinfo = "text") %>%
+          hovertext = sprintf(paste0("%s<br>Difference ", fmt, " (range ", fmt, " to ", fmt, ")"), labels, est, lo, hi), hoverinfo = "text") %>%
     layout(title = title, margin = list(t = 60, l = 10),
            xaxis = list(title = xtitle, range = c(min(0, lo), max(hi)) + c(-0.12, 0.12) * (max(hi) - min(0, lo)), zeroline = FALSE),
            yaxis = list(title = "", automargin = TRUE),
            shapes = list(list(type = "line", x0 = 0, x1 = 0, yref = "paper", y0 = 0, y1 = 1, line = list(dash = "dot", color = "#888"))))
 }
 
-d1w_model_labels <- c("아무 조건도 안 맞춤", "+ 첫날 재생 수·시작 나라", "+ 아티스트의 직전 곡 수", "+ 음반사(레이블)")
-d1w_auc_labels <- c("첫 주에 차트에 있던 날 수만", "첫날 조건 (재생 수·나라·아티스트·음반사)", "+ 첫 주에 차트에 있던 날 수",
-                    "첫날 조건 + 2–7일에 새로 간 나라", "위 정보 + 첫 주에 차트에 있던 날 수")
+d1w_model_labels <- c("No conditions held equal", "+ First-day streams and first market", "+ Artist's previous songs", "+ Label")
+d1w_auc_labels <- c("First-week chart days only", "Day-one conditions (streams, market, artist, label)", "+ First-week chart days",
+                    "Day-one conditions + new countries on days 2–7", "All of the above + first-week chart days")
 
 # Data 1 탭에만 적용하는 양식 (다른 탭에는 영향 없음)
 D1_CSS <- "
@@ -132,26 +132,26 @@ data1_ui <- function() {
       d1_key(sprintf("곡당 평균 진입 국가: 첫날 %.2f곳 → 7일 %.2f곳 → 90일 %.2f곳", sp[1], sp[2], sp[3])),
       d1_note(sprintf("전체 곡 %s곡(팀 분석) · 아래 RQ 1–3은 신곡의 첫 7일과 8–90일을 비교", all_n))),
 
-    d1_block("RQ 1 · 첫 주에 한 나라 차트에 오래 머문 곡은 다른 나라 차트에도 더 많이 갈까?",
-      h3("첫 주에 특정 나라의 차트에 1–3일 머문 곡과 4–7일 머문 곡", style = "margin-top:0"),
+    d1_block("RQ 1 · Do songs that stay longer on one country's chart in the first week also reach more other countries?",
+      h3("Songs that stayed 1–3 days vs 4–7 days on one country's chart in the first week", style = "margin-top:0"),
       plotlyOutput("d1w_group_mean", height = "400px"),
-      d1_key(sprintf("새 나라 수 평균 %.2f곳 → %.2f곳", g$mean[1], g$mean[2])),
-      d1_note(sprintf("신곡 %s곡", fmt_int(W$n))),
-      h3("첫날 출발 조건이 달라서는 아닐까?"),
+      d1_key(sprintf("Average new countries: %.2f → %.2f", g$mean[1], g$mean[2])),
+      d1_note(sprintf("%s new releases", fmt_int(W$n))),
+      h3("Could it be because they started under different conditions?"),
       plotlyOutput("d1w_models", height = "380px"),
-      d1_key(sprintf("비슷한 곡끼리 비교해도 차이가 남음: 하루당 %+.3f곳 → %+.3f곳", W$models$est[1], m4$est))),
+      d1_key(sprintf("Even among similar songs the difference remains: %+.3f → %+.3f countries per day", W$models$est[1], m4$est))),
 
-    d1_block("RQ 2 · 오래 머물러서가 아니라, 원래 다른 나라로 잘 퍼지는 곡이라서는 아닐까?",
-      p("첫 주에 이미 다른 나라 차트에 오른 곡을 빼고 다시 비교합니다."),
+    d1_block("RQ 2 · Not because they stayed longer, but because they were songs that spread widely anyway?",
+      p("We compare again after removing songs that had already entered another country's chart in the first week."),
       fluidRow(column(5, plotlyOutput("d1w_early", height = "380px")), column(7, plotlyOutput("d1w_quiet", height = "380px"))),
-      d1_key(sprintf("2–7일에 퍼지지 않은 곡만 보면 차이는 %+.3f곳에서 %+.3f곳으로", m4$est, q$est)),
-      p(sprintf("첫 주에 이미 퍼진 곡은 %s곡(%.0f%%)뿐이지만, 이 중 %.0f%%가 8–90일에도 새 나라에 갔습니다. 나머지 곡은 %.1f%%입니다.",
+      d1_key(sprintf("Looking only at songs that had not spread on days 2–7, the difference goes from %+.3f to %+.3f countries", m4$est, q$est)),
+      p(sprintf("Only %s songs (%.0f%%) had already spread in the first week, but %.0f%% of them also entered a new country on days 8–90. For the other songs it was %.1f%%.",
                 fmt_int(W$early$n[2]), 100 * W$early$n[2] / sum(W$early$n), 100 * W$early$any_new[2], 100 * W$early$any_new[1])),
-      p(sprintf("이 곡들을 빼면 차이는 약 %s로 줄지만 0이 되지는 않았습니다. 오래 머문 곡이 더 퍼진 차이의 상당 부분은 원래 잘 퍼지는 곡과 겹치고, 나머지는 남았습니다.", d1_pct(q$est / m4$est)))),
+      p(sprintf("Without these songs the difference falls to about %s but does not reach zero. Much of the extra spread seen for songs that stayed longer overlaps with songs that spread widely anyway, and the rest remains.", d1_pct(q$est / m4$est)))),
 
-    d1_block("RQ 3 · 이 조건들을 알면, 첫 주 차트 체류일이 예측에 도움이 될까?",
+    d1_block("RQ 3 · If we know these conditions, do first-week chart days help prediction?",
       fluidRow(column(7, plotlyOutput("d1w_auc", height = "400px")), column(5, plotlyOutput("d1w_gain", height = "400px"))),
-      d1_key(sprintf("ROC-AUC %.3f → %.3f, 2–7일 확산까지 알면 %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5]))),
+      d1_key(sprintf("ROC-AUC %.3f → %.3f; once spread on days 2–7 is also known, %.3f → %.3f", au$auc[2], au$auc[3], au$auc[4], au$auc[5]))),
 
     d1_block("정리: 오래 남는 것은 영향을 덜 주고, 대부분은 처음부터 반응이 컸던 곡에서 나온 결과입니다",
       tags$ul(
@@ -227,11 +227,11 @@ data1_server <- function(input, output, session) {
              yaxis = list(title = "나라 수"),
              shapes = list(list(type = "line", x0 = 7, x1 = 7, yref = "paper", y0 = 0, y1 = 1, line = list(dash = "dot", color = D1_STAY))))
   })
-  d1w_days <- "첫 7일 중 처음 오른 나라 차트에 있던 날"
+  d1w_days <- "Days on the first country's chart in week 1 (of 7)"
   output$d1w_group_mean <- renderPlotly({
     g <- W$groups
-    d1_columns(g$group, g$mean, sprintf("%.2f곳 (%s곡)", g$mean, fmt_int(g$n)), D1_WEEK_COLORS,
-               "8–90일째 새로 들어간 나라 수 (평균)", d1w_days, "나라 수")
+    d1_columns(c("1–3 days", "4–7 days"), g$mean, sprintf("%.2f countries (%s songs)", g$mean, fmt_int(g$n)), D1_WEEK_COLORS,
+               "New countries entered on days 8–90 (average)", d1w_days, "Number of countries")
   })
   output$d1w_recon <- renderPlotly({
     r <- W$recon
@@ -248,28 +248,28 @@ data1_server <- function(input, output, session) {
   # RQ 2
   output$d1w_models <- renderPlotly({
     z <- W$models
-    d1_range(d1w_model_labels, z$est, z$lo, z$hi, "%+.3f", "첫 주에 하루 더 머물 때, 새 나라 수의 차이", "8–90일째 새 나라 수의 차이 (곳)")
+    d1_range(d1w_model_labels, z$est, z$lo, z$hi, "%+.3f", "Difference in new countries per extra day in the first week", "Difference in new countries on days 8–90")
   })
   output$d1w_early <- renderPlotly({
     z <- W$early
-    d1_columns(c("안 퍼짐", "이미 퍼짐"), 100 * z$any_new, sprintf("%.1f%% (%s곡 중)", 100 * z$any_new, fmt_int(z$n)), c(D1_GRAY, D1_SPREAD),
-               "8–90일째 새 나라에 간 곡", "2–7일째에 다른 나라로", "곡 비율 (%)")
+    d1_columns(c("Had not spread", "Already spread"), 100 * z$any_new, sprintf("%.1f%% (of %s songs)", 100 * z$any_new, fmt_int(z$n)), c(D1_GRAY, D1_SPREAD),
+               "Songs that entered a new country on days 8–90", "Entered another country on days 2–7", "Share of songs (%)")
   })
   output$d1w_quiet <- renderPlotly({
     z <- rbind(W$models[4, c("est", "lo", "hi")], W$quiet_fit)
-    d1_range(c(sprintf("전체 (%s곡)", fmt_int(W$n_same)), sprintf("2–7일에 안 퍼진 곡 (%s곡)", fmt_int(W$n_quiet))),
-             z$est, z$lo, z$hi, "%+.3f", "하루 더 머물 때의 차이 (조건 모두 맞춤)", "새 나라 수의 차이 (곳)")
+    d1_range(c(sprintf("All (%s songs)", fmt_int(W$n_same)), sprintf("Not spread on days 2–7 (%s songs)", fmt_int(W$n_quiet))),
+             z$est, z$lo, z$hi, "%+.3f", "Difference per extra day (all conditions held equal)", "Difference in new countries")
   })
 
   # RQ 3
   output$d1w_auc <- renderPlotly({
     d1_score_bars(d1w_auc_labels, W$auc$auc, c(D1_GRAY, D1_GRAY, D1_SPREAD, D1_GRAY, D1_SPREAD),
-                  sprintf("새 나라에 갈 곡을 얼마나 잘 골라낼까? (신곡 %s곡)", fmt_int(W$n_auc)))
+                  sprintf("How well can we pick the songs that reach a new country? (%s new releases)", fmt_int(W$n_auc)))
   })
   output$d1w_gain <- renderPlotly({
     z <- W$gain
-    d1_range(c("첫날 조건에 더할 때", "2–7일 확산까지 알 때"), 100 * z$diff, 100 * z$lo, 100 * z$hi, "%+.1f",
-             "첫 주 차트 체류일을 더하면 점수가 얼마나 오를까?", "오른 점수 (%p)")
+    d1_range(c("Added to day-one conditions", "When early spread is also known"), 100 * z$diff, 100 * z$lo, 100 * z$hi, "%+.1f",
+             "How much does the score rise when first-week chart days are added?", "Score increase (pp)")
   })
 
   # 더 알아보기: 소리 지도
