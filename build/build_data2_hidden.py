@@ -43,7 +43,6 @@ pairs = pd.read_csv(LANG + "language_pair_features.csv")
 keys = list(zip(pairs.source_market, pairs.target_market))
 pairs["obs_c"] = [tot.get(k, 0) for k in keys]
 pairs["home_c"] = [home.get(k, 0) for k in keys]
-pairs[["source_market", "target_market", "obs_c", "home_c"]].to_csv(OUT + "pair_home.csv", index=False)
 
 out_c = pairs.groupby("source_market").obs_c.sum(); in_c = pairs.groupby("target_market").obs_c.sum()
 pairs["ratio_c"] = pairs.obs_c / (pairs.source_market.map(out_c) * pairs.target_market.map(in_c) / pairs.obs_c.sum())
@@ -61,6 +60,10 @@ def examples(s, t):
     u = [x for x in u if x in names.index][:3]
     return " | ".join(f"{names.track_name[x]} — {names.artist_names[x].split('|')[0]}" for x in u)
 r["examples"] = [examples(s, t) for s, t in zip(r.source, r.target)]
+# 모든 나라쌍: 넘어간 곡 수, 먼저 뜬 곡 수, 먼저 뜬 곡 예시 2곡 (앱 ④ 칸 클릭용)
+pairs["examples"] = [examples(s, t).split(" | ")[:2] if h else [] for s, t, h in zip(pairs.source_market, pairs.target_market, pairs.home_c)]
+pairs["examples"] = pairs.examples.str.join(" | ")
+pairs[["source_market", "target_market", "obs_c", "home_c", "examples"]].to_csv(OUT + "pair_home.csv", index=False)
 r = r.sort_values("low", ascending=False)
 r[["source", "target", "migration", "obs", "ratio", "obs_c", "ratio_c", "low", "home_c", "home_share", "examples",
    "source_official_languages", "target_official_languages"]].round(3).to_csv(OUT + "hidden_routes.csv", index=False)

@@ -786,17 +786,24 @@ grid_figure <- function(split) {
 # ---- ④ 이주민 길로 넘어가는 건 출발 나라에서 먼저 뜬 곡일까? ------------------------------------------
 # build/build_data2_hidden.py가 만든 자료 (차트 시작일 기록을 뺀 '곡이 넘어감').
 #  pair_home.csv: 모든 방향 나라쌍의 넘어간 곡 수(obs_c)와 그중 출발 나라에서 먼저 뜬 곡 수(home_c)
-#  hidden_routes.csv: 공용어 다름 + 이주민 상위 40% + 곡이 예상의 2배 이상인 길 (슬라이더로 기준 배수)
 # 먼저 뜬 곡 = 맨 처음 한 나라에서만 차트에 오른 곡. 이주민이 곡을 옮긴다면 이주민 길에는 이런 곡이 많아야 한다.
 HOME_COLOR <- "#0B5D7A"
-HIDDEN_ROUTES <- if (file.exists(file.path("data2", "hidden_routes.csv"))) read.csv(file.path("data2", "hidden_routes.csv"), stringsAsFactors = FALSE, encoding = "UTF-8") else NULL
-if (!is.null(HIDDEN_ROUTES)) HIDDEN_ROUTES$examples[is.na(HIDDEN_ROUTES$examples)] <- ""
 PAIR_HOME <- if (file.exists(file.path("data2", "pair_home.csv"))) read.csv(file.path("data2", "pair_home.csv"), stringsAsFactors = FALSE) else NULL
 if (!is.null(PAIR_HOME) && lang_ready) {
   k <- match(paste(pairs_d2$source_market, pairs_d2$target_market), paste(PAIR_HOME$source_market, PAIR_HOME$target_market))
   pairs_d2$obs_c <- PAIR_HOME$obs_c[k]; pairs_d2$home_c <- PAIR_HOME$home_c[k]
+  pairs_d2$pass_c <- pairs_d2$obs_c - pairs_d2$home_c
+  pairs_d2$home_ex <- if ("examples" %in% names(PAIR_HOME)) ifelse(is.na(PAIR_HOME$examples[k]), "", PAIR_HOME$examples[k]) else ""
+  # 곡 종류마다 '예상' 곡 수: 출발 나라가 내보낸 수 × 도착 나라가 받은 수 / 전체 (③과 같은 계산)
+  for (col in c("obs_c", "home_c", "pass_c")) {
+    out <- tapply(pairs_d2[[col]], pairs_d2$source_market, sum); inn <- tapply(pairs_d2[[col]], pairs_d2$target_market, sum)
+    pairs_d2[[paste0("exp_", col)]] <- out[pairs_d2$source_market] * inn[pairs_d2$target_market] / sum(pairs_d2[[col]])
+  }
 }
-# 히트맵: 가로 이주민 수 5묶음, 세로 = 공용어 같음(비교용) + 공용어 다름 × 거리 3줄. 칸 = 넘어간 곡 100곡 중 먼저 뜬 곡 수
+HOME_MODES <- c("All songs" = "obs_c", "Hits passing through" = "pass_c", "Songs that hit first in the start country" = "home_c")
+HOME_MIN_SONGS <- 30  # 칸의 곡이 이보다 적으면 흐리게
+# 히트맵: 가로 이주민 수 5묶음, 세로 = 공용어 같음(비교용) + 공용어 다름 × 거리 3줄.
+# 칸 = 그 칸 나라쌍들로 넘어간 곡 수 합 / 예상 곡 수 합 (③과 같은 '예상의 몇 배', 곡 종류는 버튼으로)
 home_rows <- function() {
   same <- pairs_d2$shared_official_language == 1
   list("Same language (all distances)" = same,
@@ -804,67 +811,57 @@ home_rows <- function() {
        "Different language · Mid" = !same & pairs_d2$distance_band == "중간",
        "Different language · Far" = !same & pairs_d2$distance_band == "멂")
 }
-home_figure <- function() {
-  rows <- home_rows(); k <- length(rows); q <- pairs_d2$migration_quintile
+home_cell <- function(r, c) { rows <- home_rows(); pairs_d2[rows[[r]] & pairs_d2$migration_quintile == c, , drop = FALSE] }
+home_figure <- function(mode = "obs_c", sel = c(2, 5)) {
+  rows <- home_rows(); k <- length(rows); kind <- names(HOME_MODES)[HOME_MODES == mode]
   val <- hov <- matrix(NA, k, 5); n <- matrix(0L, k, 5)
   for (r in seq_len(k)) for (c in 1:5) {
-    s <- pairs_d2[rows[[r]] & q == c, , drop = FALSE]
-    n[r, c] <- nrow(s); if (!nrow(s) || sum(s$obs_c) == 0) next
-    v <- 100 * sum(s$home_c) / sum(s$obs_c); val[r, c] <- v
-    top <- head(s[order(s$home_c, decreasing = TRUE), , drop = FALSE], 2)
-    hov[r, c] <- sprintf("%s · migrants: %s<br>%.1f of every 100 songs that crossed<br>hit first in the start country<br>(%s of %s songs, %d country pairs)%s<br>e.g. %s",
-                         names(rows)[r], MIGRATION_LEVELS_EN[c], v, fmt_int(sum(s$home_c)), fmt_int(sum(s$obs_c)), nrow(s),
-                         if (nrow(s) < GRID_MIN_PAIRS) " · few pairs, faded" else "", paste(en(top$source_market), "→", en(top$target_market), collapse = ", "))
+    s <- home_cell(r, c); e <- sum(s[[paste0("exp_", mode)]])
+    n[r, c] <- sum(s[[mode]]); if (!nrow(s) || e == 0) next
+    val[r, c] <- sum(s[[mode]]) / e
+    hov[r, c] <- sprintf("%s · migrants: %s<br>%s: %.2f× expected<br>(%s songs, %d country pairs)%s<br><i>click to see the routes</i>",
+                         names(rows)[r], MIGRATION_LEVELS_EN[c], kind, val[r, c], fmt_int(n[r, c]), nrow(s),
+                         if (n[r, c] < HOME_MIN_SONGS) " · few songs, faded" else "")
   }
   ys <- k:1
   cell <- expand.grid(r = seq_len(k), c = 1:5); cell <- cell[!is.na(val[as.matrix(cell)]), ]
-  faint <- n[as.matrix(cell)] < GRID_MIN_PAIRS
+  faint <- n[as.matrix(cell)] < HOME_MIN_SONGS; v <- val[as.matrix(cell)]
   shapes <- c(lapply(which(faint), function(i) list(type = "rect", xref = "x", yref = "y", x0 = cell$c[i] - 0.5, x1 = cell$c[i] + 0.5,
                                                     y0 = ys[cell$r[i]] - 0.5, y1 = ys[cell$r[i]] + 0.5, fillcolor = "rgba(255,255,255,0.65)", line = list(width = 0))),
-              # 비교용 줄과 공용어 다름 줄 사이 구분선
-              list(list(type = "line", xref = "paper", x0 = 0, x1 = 1, yref = "y", y0 = k - 0.5, y1 = k - 0.5, line = list(color = "#333", width = 2))))
-  lo <- tapply(pairs_d2$migration_flow_estimate, q, min); hi <- tapply(pairs_d2$migration_flow_estimate, q, max)
-  v <- val[as.matrix(cell)]
-  plot_ly() %>%
-    add_trace(type = "heatmap", x = 1:5, y = ys, z = pmin(val, 10), text = hov, hoverinfo = "text", xgap = 3, ygap = 3, zmin = 0, zmax = 10,
-              colorscale = list(c(0, "#F7F7F7"), c(1, HOME_COLOR)),
-              colorbar = list(title = "of 100<br>songs", tickvals = c(0, 5, 10), ticktext = c("0", "5", "10+"), len = 0.9)) %>%
-    add_trace(type = "scatter", mode = "text", x = cell$c, y = ys[cell$r], hoverinfo = "skip", showlegend = FALSE,
-              text = ifelse(faint, sprintf("(%.1f)", v), sprintf("%.1f", v)),
-              textfont = list(size = 15, color = ifelse(faint, "#9A9A9A", ifelse(v > 6, "white", "#111")))) %>%
+              list(list(type = "line", xref = "paper", x0 = 0, x1 = 1, yref = "y", y0 = k - 0.5, y1 = k - 0.5, line = list(color = "#333", width = 2)),
+                   # 고른 칸 테두리
+                   list(type = "rect", xref = "x", yref = "y", x0 = sel[2] - 0.48, x1 = sel[2] + 0.48, y0 = ys[sel[1]] - 0.48, y1 = ys[sel[1]] + 0.48,
+                        line = list(color = "#111", width = 3), fillcolor = "rgba(0,0,0,0)")))
+  lo <- tapply(pairs_d2$migration_flow_estimate, pairs_d2$migration_quintile, min); hi <- tapply(pairs_d2$migration_flow_estimate, pairs_d2$migration_quintile, max)
+  plot_ly(source = "home_plot") %>%
+    add_trace(type = "heatmap", x = 1:5, y = ys, z = pmax(pmin(log2(val), 1.5), -1.5), text = hov, hoverinfo = "text", xgap = 3, ygap = 3,
+              zmin = -1.5, zmax = 1.5, colorscale = list(c(0, "#2166AC"), c(0.5, "#F7F7F7"), c(1, "#B2182B")),
+              colorbar = list(title = "Songs vs<br>expected", tickvals = c(-1, 0, 1), ticktext = c("½×", "1×", "2×"), len = 0.9)) %>%
+    # 칸을 누를 수 있게 칸 가운데에 투명한 점 + 숫자
+    add_trace(type = "scatter", mode = "markers+text", x = cell$c, y = ys[cell$r], customdata = paste(cell$r, cell$c, sep = "|"),
+              marker = list(size = 60, symbol = "square", color = "rgba(0,0,0,0)"), hoverinfo = "skip", showlegend = FALSE,
+              text = ifelse(faint, sprintf("(%.2f)", v), sprintf("%.2f", v)),
+              textfont = list(size = 15, color = ifelse(faint, "#9A9A9A", ifelse(abs(log2(v)) > 0.9, "white", "#111")))) %>%
     layout(shapes = shapes, margin = list(t = 10, l = 10),
            xaxis = list(title = "Migrants between the two countries →", tickvals = 1:5, ticktext = sprintf("%s<br>%s–%s", MIGRATION_LEVELS_EN, fmt_int(lo), fmt_int(hi)),
                         fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE),
-           yaxis = list(title = "", tickvals = ys, ticktext = names(rows), fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE, automargin = TRUE))
+           yaxis = list(title = "", tickvals = ys, ticktext = names(rows), fixedrange = TRUE, showgrid = FALSE, zeroline = FALSE, automargin = TRUE)) %>%
+    event_register("plotly_click")
 }
-
-# 지도: 가장 강한 길(공용어 다름 · 이주민 많음 · 곡이 예상의 N배 이상) 전부. 선 색 = 먼저 뜬 곡 비율 (해석 없이 데이터로)
-HOME_BINS <- list(list(min = 0.5, color = HOME_COLOR, name = "Mostly songs that hit first in the start country (50%+)"),
-                  list(min = 0.2, color = "#6FA8C0", name = "Some (20–50%)"),
-                  list(min = 0, color = "#C3CCD3", name = "Mostly hits passing through (<20%)"))
-home_bin <- function(x) vapply(x, function(v) which(vapply(HOME_BINS, function(b) v >= b$min, TRUE))[1], 1L)
-hidden_routes <- function(min_low) HIDDEN_ROUTES[HIDDEN_ROUTES$low >= min_low, , drop = FALSE]
-hidden_map <- function(min_low) {
-  h <- hidden_routes(min_low); h <- h[order(h$home_share), ]   # 진한 선을 위에
-  b <- home_bin(h$home_share)
-  fig <- plot_ly(source = "hidden_map")
-  for (i in seq_len(nrow(h))) {
-    ex <- if (nzchar(h$examples[i])) paste0("<br>e.g. ", gsub(" \\| ", "<br>e.g. ", h$examples[i])) else ""
-    fig <- add_geo_route(fig, h$source[i], h$target[i], HOME_BINS[[b[i]]]$color, 1 + 0.5 * h$low[i], 0.9,
-                         sprintf("<b>%s → %s</b><br>%s / %s<br>Migrants: %s<br>Songs: %.1f× expected<br><b>%.0f%%</b> hit first in %s (%d of %d)%s",
-                                 en(h$source[i]), en(h$target[i]), lang_name(h$source_official_languages[i]), lang_name(h$target_official_languages[i]),
-                                 fmt_int(h$migration[i]), h$low[i], 100 * h$home_share[i], en(h$source[i]), h$home_c[i], h$obs_c[i], ex), arrow = TRUE)
-  }
-  for (j in seq_along(HOME_BINS)) fig <- fig %>% add_trace(inherit = FALSE, type = "scattergeo", mode = "lines", lon = c(NA, NA), lat = c(NA, NA),
-                                                           line = list(color = HOME_BINS[[j]]$color, width = 5), hoverinfo = "skip",
-                                                           name = sprintf("%s · %d", HOME_BINS[[j]]$name, sum(b == j)))
-  ends <- unique(c(h$source, h$target))
-  fig %>%
-    add_trace(inherit = FALSE, type = "scattergeo", mode = "markers+text", locations = I(unname(iso3_of[ends])), locationmode = "ISO-3",
-              text = en(ends), textposition = ifelse(ends %in% c("LV", "SK", "SA"), "bottom center", "top center"),
-              textfont = list(size = 11, color = "#333"), marker = list(size = 6, color = "#444"), hoverinfo = "skip", showlegend = FALSE) %>%
-    layout(geo = modifyList(GEO_LAYOUT, list(fitbounds = "locations", showframe = FALSE)), margin = list(l = 0, r = 0, t = 10, b = 0),
-           legend = list(orientation = "h", y = 1.02, x = 0, yanchor = "bottom"))
+# 고른 칸의 길: 곡이 많이 넘어간 길 8개, 진한 = 출발 나라에서 먼저 뜬 곡, 연한 = 지나간 곡
+home_routes <- function(sel = c(2, 5), n = 8) {
+  s <- home_cell(sel[1], sel[2]); s <- head(s[order(s$obs_c, decreasing = TRUE), , drop = FALSE], n); s <- s[rev(seq_len(nrow(s))), ]
+  lab <- sprintf("%s → %s", en(s$source_market), en(s$target_market))
+  ex <- ifelse(nzchar(s$home_ex), paste0("<br>e.g. ", gsub(" | ", "<br>e.g. ", s$home_ex, fixed = TRUE)), "")
+  plot_ly(y = factor(lab, levels = lab)) %>%
+    add_bars(x = s$home_c, name = "Hit first in the start country", orientation = "h", marker = list(color = HOME_COLOR),
+             hovertext = sprintf("%s<br>%d of %d songs hit first in %s%s", lab, s$home_c, s$obs_c, en(s$source_market), ex), hoverinfo = "text") %>%
+    add_bars(x = s$pass_c, name = "Passing through", orientation = "h", marker = list(color = "#C3CCD3"),
+             hovertext = sprintf("%s<br>%d songs started elsewhere", lab, s$pass_c), hoverinfo = "text") %>%
+    layout(barmode = "stack", margin = list(t = 30, l = 10), xaxis = list(title = "Songs that crossed", fixedrange = TRUE),
+           yaxis = list(title = "", fixedrange = TRUE, automargin = TRUE),
+           title = list(text = sprintf("<b>%s · migrants: %s</b> — busiest routes", names(home_rows())[sel[1]], MIGRATION_LEVELS_EN[sel[2]]), font = list(size = 14), x = 0),
+           legend = list(orientation = "h", y = -0.2, x = 0)) %>% config(displayModeBar = FALSE)
 }
 if (!exists("%||%")) `%||%` <- function(a, b) if (is.null(a)) b else a
 
@@ -908,22 +905,21 @@ data2_ui <- function() {
 
     hr(),
     h3("④ Do migrant routes carry songs that hit first in the start country?"),
+    radioButtons("home_mode", NULL, HOME_MODES, inline = TRUE),
     plotlyOutput("home_plot", height = "420px"),
-    h4(style = "margin-top: 26px;", "The strongest routes official languages can't explain"),
-    fluidRow(column(4, sliderInput("hidden_min", "Songs at least … × expected", min = 2, max = 5, value = 2.5, step = 0.5))),
-    plotlyOutput("hidden_map", height = "520px"),
+    plotlyOutput("home_routes", height = "330px"),
     tags$details(style = "margin-top: 10px; color: #777;", tags$summary("Definitions"),
       p("Hit first in the start country = the song charted in that country alone before any other chart. ",
         "If migrants carry songs, the routes they use should carry more of these songs."),
-      p("Each cell pools every song that crossed between its country pairs, so busy routes weigh more. ",
-        "The pattern holds without Ukraine (near row: 1.6 → 6.3) and when countries are resampled (95% range of the near-row gap: 2.8–8.7)."),
-      p("Counts drop entries from each chart's first day (countries whose charts started late) and from 1 Jan 2017."),
-      p("Map: different official languages · migrant numbers in the top 40% · at least 20 songs crossed · songs at least the chosen multiple of expected ",
-        "(before and after dropping first-day entries). All routes that meet the rule are drawn.")),
+      p("Each cell = songs that crossed between its country pairs ÷ songs expected from how many songs each country sends and receives (as in ③). ",
+        "Faded cells have fewer than 30 songs."),
+      p("Checks for 'hit first in the start country', different languages: comparing within the same start country and distance band, 61 of 86 comparisons point the same way. ",
+        "Resampling countries, the rise holds at mid distance (99.8% of samples) and near (97%), not far apart."),
+      p("Counts drop entries from each chart's first day (countries whose charts started late) and from 1 Jan 2017.")),
 
     hr(),
     div(class = "alert alert-info", style = "font-size: 17px;",
-        strong("Language sets the routes songs travel. Between neighbours that speak different languages, more migrants means more songs that hit first in the start country cross over (about 2 → 7 of every 100).")),
+        strong("Language sets the routes songs travel. Where languages differ, more migrants means more of the start country's own hits cross over, but only between nearby countries; most of the rest is global hits passing through.")),
     muted("These are patterns that move together, not proof that migrants spread songs. The result holds after removing countries whose charts started late.")
   )
 }
@@ -1647,8 +1643,13 @@ server <- function(input, output, session) {
   output$grid_plot <- renderPlotly({ req(lang_ready, input$grid_split); grid_figure(input$grid_split) })
 
   # ④ 이주민이 길을 낼 때
-  output$home_plot <- renderPlotly({ req(lang_ready); home_figure() })
-  output$hidden_map <- renderPlotly({ req(lang_ready, input$hidden_min); hidden_map(input$hidden_min) })
+  home_sel <- reactiveVal(c(2, 5))
+  output$home_plot <- renderPlotly({ req(lang_ready, input$home_mode); home_figure(input$home_mode, home_sel()) })
+  output$home_routes <- renderPlotly({ req(lang_ready); home_routes(home_sel()) })
+  observeEvent(event_data("plotly_click", source = "home_plot"), {
+    e <- event_data("plotly_click", source = "home_plot")
+    if (!is.null(e$customdata) && grepl("^[0-9]+\\|[0-9]$", e$customdata[[1]])) home_sel(as.integer(strsplit(e$customdata[[1]], "|", fixed = TRUE)[[1]]))
+  })
 
   # ---- AI 탭의 정적 표 ------------------------------------------------------
   # 팀이 실제로 수행한 AI 활용과 검토 내용을 표로 표시한다.
