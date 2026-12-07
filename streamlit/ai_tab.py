@@ -35,6 +35,7 @@ AI_TABLE = [{'Tab': 'PCA',
                  'tested the result by removing influential countries and resampling start countries, stated the conclusion only where it held, and '
                  'interpreted all results as associations, not causal effects.'}]
 
+# 팀원별 성찰 (Shiny에서는 한 칸 안에 이어서 보임)
 REFLECTION = {'Juwon Lee': 'For Data 2, I used AI to implement the figures, but I decided what each figure had to show about songs and migrants, and I checked '
               'every result before using it. For each figure, I asked what a viewer should conclude and kept only the views that answered our '
               'question. When comparing migrant routes with song routes, I did not rely on the shapes of the two circles; I asked how many routes '
@@ -106,11 +107,6 @@ def render_ai():
     st.table(pd.DataFrame(AI_TABLE).set_index("Tab"))
     st.markdown("### Reflection")
     st.write(TEAM_NOTE)
-    for member in TEAM_MEMBERS:
-        text = REFLECTION.get(member, "")
-        if text:
-            st.markdown(f"**{member}**")
-            for para in text.split("\n\n"):
-                st.write(para)
+    st.table(pd.DataFrame({"Member": TEAM_MEMBERS, "Reflection": [REFLECTION.get(m, "").replace("\n\n", " ") for m in TEAM_MEMBERS]}).set_index("Member"))
     st.markdown("### Contribution")
     st.table(pd.DataFrame({"Member": TEAM_MEMBERS, "Contribution": [CONTRIBUTION.get(m, "") for m in TEAM_MEMBERS]}).set_index("Member"))
