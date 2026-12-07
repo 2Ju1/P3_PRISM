@@ -77,3 +77,9 @@ Added a single research question below the Data1 title. Research Design now give
 RQ2 wording now describes a smaller adjusted association in a separate group without days 2–7 diffusion. It no longer asserts that tracks would have spread anyway or interprets the coefficient ratio as causal mediation. The related RQ3 recap is consistent with this interpretation. Estimates, cohorts, controls, model outputs and audio UI/server remain unchanged. Longer Korean explanation and source-verification scope are in a local speaker-notes text file outside the repository; it is not a GitHub upload target.
 
 Findings now repeats the exact input/outcome window in one line: first-market chart days on days 1–7 → new-country entry on days 8–90. The limitations sample label is Descriptive track sample, not EDA tracks, so it does not imply the coverage and market summaries all use the 34,008-track cohort. Latest teammate commit b20261e's chart/audio Data2 bridge is preserved.
+
+## Coverage controls and full-width method tables
+
+Moved market/date controls and clear/reset buttons above the coverage chart so they remain visible without opening the details panel. Input IDs, defaults and reactive scope are unchanged. Renamed the disclosure to Coverage & data details. Expanded the measure-definitions table and Method & market summary to fill the available width, with 18px vertical cell padding and wider line spacing. Narrow screens retain horizontal table scrolling.
+
+Validation: Data1 R checks and protected-scope checks passed. Browser checks confirmed both tables fill their 1,022px desktop containers with 18px/16px cell padding.

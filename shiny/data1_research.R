@@ -63,6 +63,10 @@ data1_ui<-function(){
  .d1r-page .d1r-next{margin:22px 0;padding:18px 22px;background:#F4F8F5;color:#14633F}
  .d1r-page .d1r-days{display:flex;flex-wrap:wrap;gap:8px}.d1r-page .d1r-day{padding:14px;border-radius:4px;background:#EDF0ED}.d1r-page .d1r-day.on{background:#14633F;color:white}
  .d1r-page .d1r-stat{padding:22px 18px;margin:18px 0;border:1px solid #E5EAE7;border-radius:8px;background:#fff}.d1r-page table{width:100%}
+ .d1r-page .d1r-coverage-controls{margin:24px 0 28px;padding:20px;background:#F4F8F5;border:1px solid #D8E5DC;border-radius:8px}.d1r-coverage-controls .shiny-input-container{width:100%}.d1r-coverage-controls>.btn{margin:6px 10px 0 0}
+ .d1r-page .d1r-expanded-data .d1r-method-facts{width:100%;margin:24px 0 30px}.d1r-page .d1r-expanded-data .d1r-method-facts dt,.d1r-page .d1r-expanded-data .d1r-method-facts dd{padding:18px 20px;line-height:1.8}.d1r-page .d1r-expanded-data h4{margin:32px 0 20px;line-height:1.6}
+ .d1r-page .d1r-data-table{width:100%;margin:24px 0;overflow-x:auto}.d1r-page .d1r-data-table table{width:100%!important;table-layout:fixed;margin:0}.d1r-page .d1r-data-table th,.d1r-page .d1r-data-table td{padding:18px 16px!important;line-height:1.8;vertical-align:middle;overflow-wrap:anywhere}.d1r-page .d1r-data-table th{background:#F4F8F5}.d1r-page .d1r-definitions-table th:first-child{width:34%}.d1r-page .d1r-market-table th:first-child{width:28%}
+ @media(max-width:700px){.d1r-page .d1r-data-table table{min-width:640px}.d1r-page .d1r-expanded-data .d1r-method-facts{grid-template-columns:minmax(100px,.35fr) minmax(0,1fr)}.d1r-page .d1r-expanded-data .d1r-method-facts dt,.d1r-page .d1r-expanded-data .d1r-method-facts dd{padding:14px;overflow-wrap:anywhere}}
  .d1r-page .d1r-card{padding:26px 28px;margin:24px 0;border:1px solid #E5EAE7;border-radius:8px;background:#fff}
  .d1r-page .d1r-card h3{font-size:23px;margin-top:0}.d1r-page .d1r-card .help-block{margin:14px 0;color:#52685b}
  .d1r-page .d1r-method-facts{display:grid;grid-template-columns:minmax(110px, .35fr) minmax(0, 1fr);margin:12px 0 22px;gap:0;border:1px solid #E5EAE7;border-radius:6px;overflow:hidden}.d1r-method-facts dt,.d1r-method-facts dd{margin:0;padding:12px 14px;border-bottom:1px solid #E5EAE7;font-size:14px;line-height:1.5}.d1r-method-facts dt{background:#F4F8F5;color:#26312B}.d1r-method-facts dd{background:#fff}.d1r-method-facts dt:last-of-type,.d1r-method-facts dd:last-of-type{border-bottom:0}.d1r-page .d1r-method-list{padding-left:20px;line-height:1.6}.d1r-method-list li{margin:8px 0}
@@ -97,13 +101,14 @@ data1_ui<-function(){
  tabsetPanel(id='d1r_eda',
   tabPanel('Data Check',d1r_block('1. Check the records before counting chart days',
    p(class='d1r-eda-lead','An unobserved chart day is unknown, not evidence that a track left the chart.'),
+   div(class='d1r-coverage-controls',
+    fluidRow(column(7,selectizeInput('d1r_countries','Markets to display: Up to 8',d1r_choices,c('us','gb','jp','vn'),multiple=TRUE,width='100%',options=list(maxItems=8,plugins=list('remove_button')))),column(5,dateRangeInput('d1r_dates','Observation period',start='2017-01-01',end='2018-12-31',min='2017-01-01',max='2018-12-31',language='en',width='100%'))),
+    actionButton('d1r_clear','Clear selection'),actionButton('d1r_reset','Restore default markets')),
    uiOutput('d1r_calendar_ui'),
    div(class='d1r-eda-message',strong('Observed absence ≠ missing observation'),span('Blue: recorded chart entries; grey: unobserved days.')),
-   tags$details(class='d1r-eda-detail',tags$summary('Coverage filters & data details'),
-    fluidRow(column(7,selectizeInput('d1r_countries','Markets to display: Up to 8',d1r_choices,c('us','gb','jp','vn'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button')))),column(5,dateRangeInput('d1r_dates','Observation period',start='2017-01-01',end='2018-12-31',min='2017-01-01',max='2018-12-31',language='en'))),
-    actionButton('d1r_clear','Clear selection'),actionButton('d1r_reset','Restore default markets'),
+   tags$details(class='d1r-eda-detail d1r-expanded-data',tags$summary('Coverage & data details'),
     d1r_facts('Selected sample'=textOutput('d1r_calendar_meta'),'Filters'='Market and date controls affect this chart only','Missing days'='Unknown; not zero; lines stop at gaps'),d1r_coverage_demo(),
-    h4('Measure definitions in the full observed data'),tableOutput('d1r_definitions'),span(class='d1r-result-tag','Full observed data; different from the RQ new-release cohort')),
+    h4('Measure definitions in the full observed data'),div(class='d1r-data-table d1r-definitions-table',tableOutput('d1r_definitions')),span(class='d1r-result-tag','Full observed data; different from the RQ new-release cohort')),
    actionLink('d1r_check_next','Next: consider the starting conditions →'))),
   tabPanel('Starting Conditions',d1r_block('2. Consider differences at the starting point',
    p(class='d1r-eda-lead','Streaming scale differs by market. The RQ models consider starting conditions alongside persistence.'),
@@ -115,8 +120,8 @@ data1_ui<-function(){
    h4('Conditions considered in RQ1–3'),
    div(class='d1r-start-logic',span('Day-one streams'),span('Initial market'),span('Artist history'),span('Label')),
    span(class='d1r-early-note','The market comparison illustrates scale differences; it does not test every model control.'),
-   tags$details(class='d1r-eda-detail',tags$summary('Method & market summary'),
-    d1r_facts('Period'='2017–2018','Main chart'='Mean streams at each original rank, by market','Filter scope'='Selected markets affect both market comparison plots; no date filter','Model use'='log(first-day streams) + initial-market fixed effects; artist history and label enter later adjustments'),tableOutput('d1r_market_table')),
+   tags$details(class='d1r-eda-detail d1r-expanded-data',tags$summary('Method & market summary'),
+    d1r_facts('Period'='2017–2018','Main chart'='Mean streams at each original rank, by market','Filter scope'='Selected markets affect both market comparison plots; no date filter','Model use'='log(first-day streams) + initial-market fixed effects; artist history and label enter later adjustments'),div(class='d1r-data-table d1r-market-table',tableOutput('d1r_market_table'))),
    tags$details(class='d1r-eda-detail',tags$summary('Additional exploration: chart-share normalisation'),
     span(class='d1r-result-tag','Context only: this normalised measure is not used in the RQ models.'),
     uiOutput('d1r_market_share_legend'),plotlyOutput('d1r_market_share_plot',height='400px')),
