@@ -168,3 +168,14 @@ testServer(data1_server,{
  stopifnot(inherits(tryCatch(output$d1r_market_share_plot,error=identity),'shiny.silent.error'))
 })
 cat('PASS Three-step EDA, separate raw/share charts and unchanged stored values\n')
+# Approved transition copy stays compact and does not overstate the subgroup result.
+stopifnot(grepl('Does first-week chart persistence provide information about later country entry?',html,fixed=TRUE),
+ grepl('Why new releases?',html,fixed=TRUE),grepl('First chart entry: −1 to +30 days from release',html,fixed=TRUE),
+ grepl('Design &amp; sample reference',html,fixed=TRUE),
+ !grepl('How much does the first week tell us about later spread?',html,fixed=TRUE),
+ !grepl('songs that spread widely anyway',html,fixed=TRUE),
+ grepl('Separate populations: a smaller association',html,fixed=TRUE))
+cat('PASS Concise research question, cohort rationale, folded design reference and cautious RQ2 wording\n')
+stopifnot(grepl('First-market chart days, days 1–7 → New-country entry, days 8–90',html,fixed=TRUE),
+ grepl('Descriptive track sample',html,fixed=TRUE),!grepl('>EDA tracks<',html,fixed=TRUE))
+cat('PASS Findings variable/window context and scoped descriptive-sample label\n')

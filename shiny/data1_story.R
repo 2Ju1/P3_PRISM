@@ -145,13 +145,13 @@ data1_ui <- function() {
       plotlyOutput("d1w_models", height = "380px"),
       d1_key(sprintf("Even among similar songs the difference remains: %+.3f → %+.3f countries per day", W$models$est[1], m4$est))),
 
-    d1_block("RQ 2 · Not because they stayed longer, but because they were songs that spread widely anyway?",
-      p("We compare again after removing songs that had already entered another country's chart in the first week."),
+    d1_block("RQ 2 · What changes when first-week diffusers are excluded?",
+      p("We estimate the adjusted association separately among tracks with no new-country entry on days 2–7."),
       fluidRow(column(5, plotlyOutput("d1w_early", height = "380px")), column(7, plotlyOutput("d1w_quiet", height = "380px"))),
-      d1_key(sprintf("Looking only at songs that had not spread on days 2–7, the difference goes from %+.3f to %+.3f countries", m4$est, q$est)),
-      p(sprintf("Only %s songs (%.0f%%) had already spread in the first week, but %.0f%% of them also entered a new country on days 8–90. For the other songs it was %.1f%%.",
+      d1_key(sprintf("Adjusted estimates: %+.3f overall versus %+.3f without first-week diffusion", m4$est, q$est)),
+      p(sprintf("Descriptive new-release cohort: %s tracks (%.0f%%) had first-week diffusion. Later entry occurred in %.0f%% of these tracks versus %.1f%% of the other tracks.",
                 fmt_int(W$early$n[2]), 100 * W$early$n[2] / sum(W$early$n), 100 * W$early$any_new[2], 100 * W$early$any_new[1])),
-      p(sprintf("Without these songs the difference falls to about %s but does not reach zero. Much of the extra spread seen for songs that stayed longer overlaps with songs that spread widely anyway, and the rest remains.", d1_pct(q$est / m4$est)))),
+      d1_note("Separate populations: a smaller association does not establish why tracks spread or measure a causal mediation percentage.")),
 
     d1_block("RQ 3 · If we know these conditions, do first-week chart days help prediction?",
       fluidRow(column(7, plotlyOutput("d1w_auc", height = "400px")), column(5, plotlyOutput("d1w_gain", height = "400px"))),

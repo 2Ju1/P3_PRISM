@@ -2256,10 +2256,10 @@
       "checksum": "6f44008a44281afd0196ed78e08c04db"
     },
     "data1_english.R": {
-      "checksum": "ff037de9c23a9d00f893b7fd5e5f99e6"
+      "checksum": "bdcb46b3403a6847b01bfc622fb6862c"
     },
     "data1_journey.R": {
-      "checksum": "535d214021b06375d759657ddfb056a6"
+      "checksum": "e8265c7922b9e024314c9d2dd7561c62"
     },
     "data1_pair_explorer/entries.csv.gz": {
       "checksum": "bba8312fa6dbd58e3569c5aad1be87ae"
@@ -2268,7 +2268,7 @@
       "checksum": "0e78bff2e70c765291dc2892ebc3c4a2"
     },
     "data1_research.R": {
-      "checksum": "574053b1275287a64efe578f978fe35c"
+      "checksum": "c7b9d4a8d69cf1a4adb67d33ca4a5477"
     },
     "data1_research/calendar.csv.gz": {
       "checksum": "479e339c65c821bdf869f31a70bca77d"
@@ -2586,7 +2586,7 @@
       "checksum": "b51d10e6a6c483d44ee71c77eb37c4e2"
     },
     "data1_story.R": {
-      "checksum": "8ada07fafc88ebf743df9c4dce3a53a5"
+      "checksum": "1ac00e3ae0f631fa8b356a690d428e3c"
     },
     "data1/data1_firstweek.rds": {
       "checksum": "64aa4d4e1ae1c2b02a7241fa6eb3e42d"

@@ -69,3 +69,11 @@ This section supersedes earlier four-tab layouts. The visible EDA tabs are Data 
 Checks: original and new outputs render; raw-stream and chart-share series match their respective stored values; empty market selections are handled; all existing filters and data remain; browser verified the three tabs, optional explorations and navigation. Protected audio, Data2, shared main-app code and 2,276 original assets remain unchanged. No model refits.
 
 The market selector is now visible directly above the main chart under Comparison of selected markets. Defaults are unchanged; the chart explicitly represents selected markets only. The method disclosure retains the market table and filter-scope explanation.
+
+## Final transition copy refinement
+
+Added a single research question below the Data1 title. Research Design now gives a short new-release rationale (early chart response near release) and the documented release/entry criteria; full entry dates are in the method facts. These use the existing documented selection rules, not a newly reconstructed cohort. The RQ entrance now has one context strip and a closed Design & sample reference, replacing the duplicated full design block.
+
+RQ2 wording now describes a smaller adjusted association in a separate group without days 2–7 diffusion. It no longer asserts that tracks would have spread anyway or interprets the coefficient ratio as causal mediation. The related RQ3 recap is consistent with this interpretation. Estimates, cohorts, controls, model outputs and audio UI/server remain unchanged. Longer Korean explanation and source-verification scope are in a local speaker-notes text file outside the repository; it is not a GitHub upload target.
+
+Findings now repeats the exact input/outcome window in one line: first-market chart days on days 1–7 → new-country entry on days 8–90. The limitations sample label is Descriptive track sample, not EDA tracks, so it does not imply the coverage and market summaries all use the 34,008-track cohort. Latest teammate commit b20261e's chart/audio Data2 bridge is preserved.

@@ -74,6 +74,7 @@ data1_ui<-function(){
  .d1r-page details.d1r-eda-detail>summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;min-height:54px;padding:15px 18px;border:1px solid #D8E5DC;border-radius:7px;background:#F4F8F5;margin-bottom:0;color:#14633F;cursor:pointer;line-height:1.6}.d1r-page details.d1r-eda-detail>summary::-webkit-details-marker{display:none}.d1r-page details.d1r-eda-detail>summary::marker{content:none}.d1r-page details.d1r-eda-detail>summary::after{content:"";display:block;flex-shrink:0;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:3px}.d1r-page details.d1r-eda-detail[open]>summary{margin-bottom:22px;background:#EDF5EF}.d1r-page details.d1r-eda-detail[open]>summary::after{transform:rotate(45deg)}.d1r-page details.d1r-eda-detail>summary:hover{background:#E7F1EA;border-color:#A9CDB8}.d1r-page details.d1r-eda-detail>summary:focus-visible{outline:2px solid #14633F;outline-offset:3px}
  .d1r-page .d1r-role{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#52685B;margin:0 0 18px}.d1r-used-vs-context{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.d1r-used-vs-context>div{padding:16px 18px;background:#F4F8F5;display:flex;flex-direction:column;gap:8px}.d1r-used-vs-context span{font-size:13px;line-height:1.6;color:#52685B}.d1r-rq-timeline{display:grid;grid-template-columns:1fr auto 1.1fr;gap:18px;align-items:center;margin:24px 0}.d1r-rq-phase{padding:22px;background:#F4F8F5;border:1px solid #D8E5DC;border-radius:8px}.d1r-rq-phase h4{font-size:18px;margin:10px 0 18px}.d1r-rq-phase>span{font-size:12px;color:#52685B}.d1r-rq-days{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.d1r-rq-days span{padding:10px;background:#E5EAE7;border-radius:4px;font-size:12px}.d1r-rq-days span.on{background:#14633F;color:white}.d1r-rq-value{font-size:19px;color:#14633F;font-weight:700;margin:16px 0}.d1r-rq-arrow{font-size:28px;color:#14633F}.d1r-rq-markets{font-size:13px;line-height:1.8;margin:14px 0}.d1r-rq-markets strong{display:block;color:#14633F}.d1r-cohort-strip{display:flex;flex-wrap:wrap;gap:10px 22px;padding:18px;margin:24px 0;background:#FAFAFA;font-size:12px;color:#52685B}.d1r-cohort-strip strong{color:#26312B}.d1r-cohort-strip span:last-child{flex-basis:100%}.d1r-firstweek-split{margin:30px 0}.d1r-firstweek-split .d1r-used-vs-context strong{font-size:25px;color:#14633F}@media(max-width:760px){.d1r-used-vs-context,.d1r-rq-timeline{grid-template-columns:1fr}.d1r-rq-arrow{transform:rotate(90deg);text-align:center}}
  .d1r-page .d1r-research-questions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}.d1r-research-questions>div{display:flex;flex-direction:column;gap:12px;padding:20px;background:#F4F8F5;border-radius:6px}.d1r-research-questions strong{font-size:15px;color:#14633F}.d1r-research-questions span{font-size:13px;line-height:1.7;color:#52685B}@media(max-width:760px){.d1r-page .d1r-research-questions{grid-template-columns:1fr}}
+ .d1r-page .d1r-main-question{font-size:17px;line-height:1.6;color:#14633F;margin:14px 0 24px;max-width:900px}.d1r-cohort-purpose{display:flex;flex-direction:column;gap:8px;padding:18px 20px;background:#F4F8F5;border-radius:6px;margin-top:24px}.d1r-cohort-purpose strong{font-size:15px;color:#26312B}.d1r-cohort-purpose>span{font-size:13px;color:#52685B}.d1r-cohort-purpose>div{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:5px;font-size:12px;color:#52685B}.d1r-page .d1r-rq-context{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 24px;margin:24px 0 14px;padding:16px 20px;background:#F4F8F5;border-radius:6px;font-size:13px;color:#52685B}.d1r-rq-context strong{color:#14633F}.d1r-page .d1r-rq-reminder{margin:10px 0 24px}
  .d1r-page .d1r-eda-lead{color:#52685B;margin:0 0 24px;font-size:16px;max-width:760px}
  .d1r-page .d1r-eda-message{display:flex;flex-direction:column;gap:6px;padding:16px 20px;border-left:3px solid #14633F;background:#F4F8F5;margin:16px 0}
  .d1r-page .d1r-early-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.d1r-early-card{padding:20px;background:#F4F8F5;border:1px solid #E5EAE7;border-radius:8px}.d1r-early-card h4{font-size:16px;margin:0 0 18px;color:#26312B}.d1r-early-comparison{display:flex;align-items:center;gap:24px}.d1r-early-comparison>div{display:flex;flex-direction:column;gap:7px}.d1r-early-comparison strong{font-size:30px;line-height:1.2;color:#14633F}.d1r-early-label,.d1r-early-vs,.d1r-early-note,.d1r-early-scope{font-size:12px;color:#52685B}.d1r-early-note{display:block;margin-top:12px}.d1r-early-scope{grid-column:1/-1}@media(max-width:700px){.d1r-page .d1r-early-summary{grid-template-columns:1fr}}
@@ -90,6 +91,7 @@ data1_ui<-function(){
  .d1r-page .d1r-cohort{padding:18px 22px;background:#F4F8F5;border-left:3px solid #A9CDB8;margin:20px 0}
  @media(max-width:700px){.d1r-page{padding:18px 12px}.d1r-page .d1r-card{padding:18px}.d1r-page .d1r-stat{margin:8px 0}}
  ')),h3('Data 1 · Early Chart Behaviour and Later Diffusion'),
+ div(class='d1r-main-question','Does first-week chart persistence provide information about later country entry?'),
  tabsetPanel(id='d1r_page',type='pills',selected='eda',
  tabPanel('EDA',value='eda',
  tabsetPanel(id='d1r_eda',
@@ -130,6 +132,8 @@ data1_ui<-function(){
   tabPanel('Research Design',d1r_block('3. Separate first-week information from later outcomes',
    p(class='d1r-eda-lead','Measure days in the first market on days 1–7, then examine additional country entry on days 8–90.'),
    d1r_rq_timeline(),
+   div(class='d1r-cohort-purpose',strong('Why new releases?'),span('Focus on early chart response near release.'),
+    div(span('2017–2018 releases'),span('First chart entry: −1 to +30 days from release'))),
    div(class='d1r-cohort-strip',strong(sprintf('%s new releases',fmt_int(W$n))),span(sprintf('%s tracks in adjusted / prediction comparisons',fmt_int(W$n_same))),span('Separate from the 34,008-track descriptive EDA cohort')),
    div(class='d1r-firstweek-split',h4('Why consider first-week diffusion separately?'),
     div(class='d1r-used-vs-context',
@@ -141,12 +145,13 @@ data1_ui<-function(){
     div(strong('RQ2: Early diffusion'),span('What changes without first-week diffusers?')),
     div(strong('RQ3: Prediction'),span('Does persistence add predictive information?'))),
    tags$details(class='d1r-eda-detail d1r-spacious',tags$summary('Method & variable definitions'),
-    d1r_facts('RQ input X'='Days appearing in the first country during days 1–7; range 1–7','Count outcome'='Countries first entered on days 8–90; excludes all countries entered by day 7','Binary outcome'='Whether at least one new country was entered on days 8–90','Illustration'='A fictional timeline for explaining definitions, not an actual track'),d1r_duration_demo()),
+    d1r_facts('RQ input X'='Days appearing in the first country during days 1–7; range 1–7','Count outcome'='Countries first entered on days 8–90; excludes all countries entered by day 7','Binary outcome'='Whether at least one new country was entered on days 8–90','Illustration'='A fictional timeline for explaining definitions, not an actual track','New-release entry period'=paste(W$period,collapse=' to ')),d1r_duration_demo()),
    actionLink('d1r_rq_next','Continue to RQ1–3 →'))))),
  tabPanel('RQ1 · RQ2 · RQ3',value='analysis',d1r_rq_ui()),
  tabPanel('Audio Features',value='audio',d1r_audio_ui()),
  tabPanel('Research Findings',value='results',
   h2('What Did We Find?'),
+  div(class='d1r-rq-context',strong('First-market chart days, days 1–7 → New-country entry, days 8–90')),
   div(class='d1r-findings-list',
    div(class='d1r-card d1r-finding-row',
     div(class='d1r-finding-summary',span(class='d1r-rq-label','RQ1: ADJUSTMENT'),

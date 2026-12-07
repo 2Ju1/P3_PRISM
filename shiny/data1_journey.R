@@ -21,9 +21,14 @@ d1r_legacy_parts<-function(){
 d1r_audio_ui<-function(){z<-d1r_legacy_parts();tagList(
  h2('Beyond Popularity: Does the Music Itself Matter?'),p('Do audio features provide information about international diffusion beyond chart behaviour?'),
  div(class='d1-page d1-audio-page',tags$style(HTML(D1_CSS)),z$audio,z$methods))}
-d1r_design_ui<-function()d1r_block('How much does the first week tell us about later spread?',
- d1r_flow('Day 1–7 · Early information','X · Days in the first market (1–7)','Day 8–90 · Later outcome','Y1 · Number of new countries / Y2 · Whether a new country was entered'),
-  p(sprintf('%s new releases → %s in the common adjusted and prediction sample / %s in the adjusted sample without first-week spread. Prediction positives: %s (%.2f%%).',fmt_int(W$n),fmt_int(W$n_same),fmt_int(W$n_quiet),fmt_int(W$events),100*W$events/W$n_auc)))
+d1r_design_ui<-function()tagList(
+ div(class='d1r-rq-context',strong('First-market days 1–7 → New-country entry on days 8–90'),
+  span(sprintf('%s tracks in adjusted / prediction comparisons',fmt_int(W$n_same)))),
+ tags$details(class='d1r-eda-detail d1r-rq-reminder',tags$summary('Design & sample reference'),
+  d1r_facts('Input'='Days appearing in the first market during days 1–7','Outcomes'='Count of, or any, additional country entries on days 8–90',
+   'New releases'=fmt_int(W$n),'Adjusted / prediction sample'=fmt_int(W$n_same),
+   'No first-week diffusion: adjusted sample'=fmt_int(W$n_quiet),
+   'Prediction positives'=sprintf('%s (%.2f%%)',fmt_int(W$events),100*W$events/W$n_auc))))
 D1R_RQ_NEXT<-list('But could this relationship be related to spread that had already started in the first week?','Even if we know day-one conditions and first-week spread, do first-week chart days add predictive information?','Beyond chart behaviour, does the music itself provide information about spread?')
 d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$audio)==2)
  tagList(d1r_design_ui(),div(class='d1-page',tags$style(HTML(D1_CSS)),tabsetPanel(id='d1r_rq',
@@ -35,9 +40,9 @@ d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$a
    d1_block('Overall: staying longer on the chart is not enough to explain spread',
     p('Saying that a song reaches other countries just because it stayed longer on the chart is an overreach.'),
     tags$ul(
-     tags$li(sprintf('Without songs that had already spread in the first week, the difference per extra day falls to about a quarter (%+.3f → %+.3f countries).',W$models$est[4],W$quiet_fit$est)),
+     tags$li(sprintf('The separate subgroup without first-week diffusion has a smaller estimated association (%+.3f versus %+.3f countries per extra day).',W$models$est[4],W$quiet_fit$est)),
      tags$li(sprintf('First-week chart days alone barely rank the songs that spread (score %.3f), while day-one conditions do much better (%.3f).',W$auc$auc[1],W$auc$auc[2])),
-     tags$li('Other factors matter more: how big a song already was, its artist and label, and early spread. These are associations, not causes.'))),
+     tags$li('The subgroup comparison does not identify a causal effect. Adding persistence provides a modest cross-validated prediction gain.'))),
    d1r_next(D1R_RQ_NEXT[[3]],'Next question · ')))))
 }
 d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META

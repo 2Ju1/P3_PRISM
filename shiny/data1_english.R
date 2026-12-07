@@ -49,7 +49,7 @@ d1r_limitations_ui<-function(){
     tags$ul(tags$li('First observed entry may not be the true debut.'),tags$li('Missing chart days are unknown, not zero.'),tags$li('Market entry does not identify listener movement or artist nationality.'))),
    d1r_limit_card('2.','Different samples answer different questions',
     div(class='d1r-sample-strip',
-     div(strong(fmt_int(D1R_META$eda_n)),span('EDA tracks')),
+     div(strong(fmt_int(D1R_META$eda_n)),span('Descriptive track sample')),
      div(strong(fmt_int(W$n)),span('New-release RQ tracks')),
      div(strong(fmt_int(nrow(audio$songs))),span('Audio-matched tracks'))),
     div(class='d1r-limit-note',sprintf('Adjusted / prediction sample: %s tracks',fmt_int(W$n_same))),
