@@ -80,6 +80,7 @@ D1_CSS <- "
 .d1-block h3.d1-section:first-of-type { margin-top: 0; }
 .d1-block .d1-chart { margin: 20px 0 32px; min-width: 0; }
 .d1-audio-result-row { display: grid; grid-template-columns: minmax(0, 1fr) 180px; gap: 20px; align-items: center; }
+.d1-expansion-result-row .d1-chart { margin-top: 14px; }
 .d1-audio-result { padding: 12px 0; }
 .d1-audio-result-label { color: #666; font-size: 14px; line-height: 1.45; }
 .d1-audio-result-value { font-size: 34px; font-weight: 700; line-height: 1.2; margin: 16px 0; }
@@ -202,7 +203,7 @@ data1_ui <- function() {
     div(class = "d1-chart", plotlyOutput("di_global_onset", height = "390px")),
     h3("② Audio Features and International Diffusion", class = "d1-section"),
     fluidRow(column(4, selectInput("di_sample", "Analysis sample", c("All songs" = "전체 곡", "Songs charting in only one country during the first week" = "첫 주 1개국 차트 곡"))), column(4, selectInput("di_outcome", "Outcome", c("Number of additional countries among entrants" = "진입곡의 추가 국가 수", "Entry into a new country" = "새 국가 진입 여부"), selected = "진입곡의 추가 국가 수")), column(4, selectInput("di_stage", "Covariate adjustment", c("Background factors" = "배경 보정", "Including first-week chart behaviour" = "첫 주 반응 추가"), selected = "첫 주 반응 추가"))),
-    div(class = "d1-audio-result-row",
+    div(class = "d1-audio-result-row d1-expansion-result-row",
       div(class = "d1-chart", plotlyOutput("di_expansion_forest", height = "540px")),
       uiOutput("di_expansion_metric")), uiOutput("di_expansion_result"),
     d1_note("After adjusting for first-week chart behaviour, spectral brightness was negatively associated with the number of additional countries among songs that entered a new country chart.", br(), "No audio feature was significant for entry into a new country after FDR correction."),
