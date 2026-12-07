@@ -20,11 +20,11 @@ x<-d1r_calendar_subset('vn',as.Date(c('2017-01-01','2017-01-10')))
 stopifnot(nrow(x)==10L,!any(x$chart_observed))
 html<-htmltools::renderTags(data1_ui())$html
 for(s in c('EDA','RQ1 · RQ2 · RQ3','Audio Features','Research Findings','RQ1','d1w_group_mean','di_global_forest','d1r_calendar','d1r_pop_days','d1r_result_models','d1r_result_quiet','d1r_result_auc'))stopifnot(grepl(s,html,fixed=TRUE))
-# Pair inputs are inside the longevity EDA pane, with no standalone map tab.
+# Outcome-selected pair examples are archived, not part of the main research UI.
 position<-function(marker)max(gregexpr(marker,html,fixed=TRUE)[[1]])
 stopifnot(!grepl('data-value="maps"',html,fixed=TRUE),
- position('id="d1r_pair"')>position('data-value="Longevity &amp; Spread"'),
- position('id="d1r_pair"')<position('data-value="analysis"'),grepl('Same first market',html,fixed=TRUE))
+ !grepl('id="d1r_pair"',html,fixed=TRUE),!grepl('Two Songs, Similar Starts',html,fixed=TRUE),
+ grepl('id="d1r_rq_next"',html,fixed=TRUE))
 ids<-regmatches(html,gregexpr(' id="[^"]+"',html))[[1]]
 stopifnot(!anyDuplicated(ids))
 D1R_FIGURES<-read.csv('data1_research/figures.csv')
@@ -111,17 +111,25 @@ testServer(data1_server,{
  session$setInputs(d1r_market=character());stopifnot(inherits(tryCatch(output$d1r_market_plot,error=identity),'shiny.silent.error'))
 })
 cat('PASS Overview removed; English EDA/Findings text, chart labels, tables, country names and unchanged numerical results\n')
-# The EDA takeaway must follow the selected observation window and stored bins.
+# Main EDA is first-week only; optional day-one outputs keep their own window.
+stopifnot(!grepl('id="d1r_initial"',html,fixed=TRUE),
+ grepl('Optional background: day-one popularity',html,fixed=TRUE),
+ grepl('Illustrative example, not an actual track',html,fixed=TRUE),
+ grepl('Days in the first market',html,fixed=TRUE),sum(W$early$n)==W$n)
 testServer(data1_server,{
- for(window in c('1','7')){
-  session$setInputs(d1r_initial=window)
-  x<-early();best<-x[which.min(x$popularity_bin),];weak<-x[which.max(x$popularity_bin),]
-  msg<-output$d1r_early_message$html
-  stopifnot(grepl(sprintf('>%.1f<',best$mean_future_days),msg,fixed=TRUE),
-   grepl(sprintf('>%.1f<',weak$mean_future_days),msg,fixed=TRUE))
+ for(window in c(1L,7L)){
+  x<-if(window==7L)early() else dayone()
+  stopifnot(all(x$observation_days==window),sum(x$n)==34008L)
+  msg<-if(window==7L)output$d1r_early_message$html else output$d1r_dayone_message$html
+  stopifnot(grepl(sprintf('>%.1f<',x$mean_future_days[which.min(x$popularity_bin)]),msg,fixed=TRUE))
+  for(k in c('days','markets')){
+   result<-jsonlite::fromJSON(output[[paste0(if(window==7L)'d1r_pop_' else 'd1r_dayone_',k)]],simplifyVector=FALSE)
+   expected<-x[[if(k=='days')'mean_future_days' else 'mean_future_markets']]
+   stopifnot(all(abs(unlist(result$x$data[[1]]$y)-expected)<1e-12))
+  }
  }
 })
-cat('PASS EDA takeaway uses selected-window data\n')
+cat('PASS Fixed first-week main EDA, separate day-one context, stored values and RQ definitions\n')
 # Expanded pair examples use real stored market-entry histories and explicit rules.
 stopifnot(nrow(d1r_pairs)==8L,isTRUE(all.equal(d1r_pairs[1:2,],D1$pairs,check.attributes=FALSE)))
 for(i in seq_len(nrow(d1r_pairs))){
@@ -144,3 +152,19 @@ testServer(data1_server,{
  for(id in c('d1r_calendar_meta','d1r_pop_meta','d1r_early_message','d1r_pop_days','d1r_pop_markets','d1r_result_auc','d1r_map_spread','d1r_map_stay','d1r_pair_curve'))stopifnot(!grepl('·',paste(unlist(output[[id]]),collapse=''),fixed=TRUE))
 })
 cat('PASS EDA and Findings contain no middle-dot separators\n')
+# Three-step EDA keeps raw streams primary and normalisation contextual.
+eda_pane<-html
+for(label in c('Data Check','Starting Conditions','Research Design'))stopifnot(grepl(paste0('data-value="',label,'"'),eda_pane,fixed=TRUE))
+for(label in c('Data Coverage','Market Differences','Early Popularity','Longevity &amp; Spread'))stopifnot(!grepl(paste0('data-value="',label,'"'),eda_pane,fixed=TRUE))
+stopifnot(!grepl('id="d1r_metric"',eda_pane,fixed=TRUE),grepl('Context only: this normalised measure is not used',eda_pane,fixed=TRUE))
+testServer(data1_server,{
+ session$setInputs(d1r_market=c('us','jp'))
+ x<-market();cc<-unique(x$country)[1];z<-x[x$country==cc,];z<-z[order(z$rank),]
+ for(metric in c('mean_streams','mean_share')){
+  widget<-jsonlite::fromJSON(output[[if(metric=='mean_streams')'d1r_market_plot' else 'd1r_market_share_plot']],simplifyVector=FALSE)
+  stopifnot(all(abs(unlist(widget$x$data[[1]]$y)-z[[metric]])<1e-12))
+ }
+ session$setInputs(d1r_market=character())
+ stopifnot(inherits(tryCatch(output$d1r_market_share_plot,error=identity),'shiny.silent.error'))
+})
+cat('PASS Three-step EDA, separate raw/share charts and unchanged stored values\n')

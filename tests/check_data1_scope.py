@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib,json,subprocess
 ROOT=Path(__file__).resolve().parents[1]
-BASE='6a1c1e2'
+BASE='836cd4f'
 def git(*args):return subprocess.check_output(['git',*args],cwd=ROOT)
 # Audio's latest team edits must survive byte for byte.
 for name in ['shiny/data1_story.R','shiny/data1_audio_module.R']:

@@ -36,3 +36,34 @@ The original build script hard-coded two pairs. The original all-track first_mar
 New assets live in shiny/data1_pair_explorer; original RDS assets are untouched. build/export_data1_pairs.R rebuilds them from a supplied first_markets.rds. The map UI now shows eight pairs plus starting-rank/activity/reach comparison values. Browser checked the new Mine comparison and supporting chart spacing. Automated checks cover all eight map outputs, source record counts, matching criteria and original cases. Finding 4 and other teams' code/data remain unchanged.
 
 Both supporting charts now place headings and wrapping legends outside Plotly. Internal legends and titles are disabled; axes have independent standoff and margins. The pair curve uses solid/dashed lines, with an external dynamic song legend. Browser screenshots verify both layouts without overlapping text. Chart values and pairs are unchanged.
+
+## Starting popularity to persistence research
+
+EDA 2 now points to starting conditions. EDA 3 explicitly asks whether a strong start relates to both later chart activity and country entry, with a compact early-information/outcomes flow. Its method rows explain why day one is a baseline before multi-day persistence can be observed, and why the first-week view is a separate descriptive exploration with a different outcome window. A short next-question panel asks whether persistence adds information beyond the starting point; a link takes the viewer to Longevity & Spread before adjusted RQ analyses. No new causal or predictive claim is introduced, and numerical results are unchanged. Browser verified the transition link and both outcome charts.
+
+## Pair case study removed from the presentation UI
+
+The outcome-selected two-song examples were removed from the main EDA UI because their contrasting outcomes were selected deliberately and do not test the persistence–diffusion relationship. Original datasets, export scripts and rendering helpers remain archived. Longevity & Spread now connects the descriptive comparison to the separately defined new-release RQ cohort with a working navigation link. The full R checks pass, including archived-source integrity checks; browser confirms that the pair controls are absent and the next link opens RQ1–3.
+
+## Current EDA roles: first-week main view
+
+This section supersedes the earlier day-one-centred presentation notes.
+
+1. Coverage is analytical preparation; the chart is shorter, with the existing market/date controls retained.
+2. Market differences are analytical preparation. A visible contrast identifies day-one streams and initial market as RQ controls, while chart-share normalisation is contextual EDA only.
+3. Descriptive background now fixes the main plots and numeric cards to first-week popularity with days 8–90 outcomes. Day-one popularity and days 2–90 outcomes remain under a separate optional disclosure with independent outputs. There is no window toggle that silently changes the main graphs. Popularity is explicitly distinguished from first-market persistence.
+4. The main content now defines the actual RQ input and outcomes using a labelled fictional timeline: days in the first country on days 1–7, count of new countries on days 8–90, and any-new-entry indicator. Countries entered by day 7 are excluded from the future count. The new-release cohort (12,788) and adjusted/prediction sample (11,632) are separated from all-track EDA (34,008). Existing stored first-week diffusion counts (529 versus 12,259) motivate the RQ2 restriction; they describe the full new-release cohort, not the adjusted subset. The 90-day activity-group plots remain in optional earlier-exploration areas and are explicitly not the RQ input.
+
+No existing model or data was recomputed. Tests compare both fixed-window plots directly with stored bin values and check the actual cohort totals and UI definitions. Browser verified both independent windows, preparation/control labels, the fictional RQ timeline, and navigation into the team's unchanged RQ section.
+
+Removed the Earlier exploration: 90-day activity and country reach and Supporting comparison: Mean and median country reach disclosures from the visible Longevity & Spread page at the user's request. The underlying stored data and plot-rendering code are preserved. Browser verified that both disclosures are absent.
+
+## Latest presentation: three-step EDA
+
+This section supersedes earlier four-tab layouts. The visible EDA tabs are Data Check, Starting Conditions and Research Design.
+
+- Data Check: one coverage plot, one missing-observation message; market/date filters and full-data definitions are available in a disclosure.
+- Starting Conditions: one fixed raw-stream market comparison, plus the four actual model-control categories. The graph is explicitly a 2017–2018 daily chart summary, not a day-one model result or evidence for every control. Chart-share normalisation and first-week/day-one popularity explorations are separate disclosures. The normalisation output is independent and cannot replace the main raw-stream graph.
+- Research Design: first-market days 1–7 → new countries / any new entry on days 8–90; clearly fictional definition example, actual cohort counts and first-week diffusion counts, and three concise RQ questions. Links move through the three stages and into the unchanged RQ UI.
+
+Checks: original and new outputs render; raw-stream and chart-share series match their respective stored values; empty market selections are handled; all existing filters and data remain; browser verified the three tabs, optional explorations and navigation. Protected audio, Data2, shared main-app code and 2,276 original assets remain unchanged. No model refits.

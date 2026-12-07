@@ -39,6 +39,20 @@ source('data1_english.R',local=TRUE,encoding='UTF-8')
 d1r_pairs<-read.csv('data1_pair_explorer/pairs.csv',stringsAsFactors=FALSE)
 d1r_pair_entries<-read.csv(gzfile('data1_pair_explorer/entries.csv.gz'),stringsAsFactors=FALSE)
 
+
+d1r_rq_timeline<-function()tagList(
+ span(class='d1r-result-tag','Illustrative example, not an actual track'),
+ div(class='d1r-rq-timeline',
+  div(class='d1r-rq-phase',span('DAYS 1–7: INPUT'),h4('Days in the first market'),
+   span('First market: United States'),
+   div(class='d1r-rq-days',lapply(1:7,function(d)span(class=if(d%in%c(1,2,4,7))'on' else '',paste('Day',d)))),
+   div(class='d1r-rq-value','X = 4 active days'),span('Present on days 1, 2, 4 and 7; cumulative, not consecutive')),
+  span(class='d1r-rq-arrow','→'),
+  div(class='d1r-rq-phase',span('DAYS 8–90: OUTCOMES'),h4('Additional countries'),
+   div(class='d1r-rq-markets','Already entered by day 7:',strong('United States, Canada')),
+   div(class='d1r-rq-markets','First entered on days 8–90:',strong('United Kingdom, Germany')),
+   div(class='d1r-rq-value','Count = 2; any new entry = Yes'),span('Countries entered by day 7 are excluded'))))
+
 data1_ui<-function(){
  c<-D1R_EN$copy;m<-D1R_META
  div(class='d1r-page',tags$style(HTML('
@@ -56,6 +70,10 @@ data1_ui<-function(){
  .d1r-page .d1r-chart-key{display:flex;flex-wrap:wrap;gap:14px 28px;margin:20px 0 24px;padding:0 4px;line-height:1.6}.d1r-chart-key>span{display:flex;align-items:baseline;gap:10px;max-width:100%;overflow-wrap:anywhere;color:#52685B;font-size:14px}.d1r-key-swatch{display:inline-block;width:12px;height:12px;flex-shrink:0;background:#14633F}.d1r-key-swatch.median{background:#A9CDB8}.d1r-key-line{display:inline-block;flex-shrink:0;width:26px;border-top:3px solid #14633F}.d1r-key-line.comparison{border-top:3px dashed #E3A21A}.d1r-separated-chart{margin-top:40px}.d1r-separated-chart h4,.d1r-support-chart h4{margin:20px 0!important;line-height:1.6}
  .d1r-page .d1r-limit-intro{display:flex;flex-direction:column;gap:6px;margin:24px 0;color:#52685B}.d1r-limit-intro strong{font-size:20px;color:#26312B}.d1r-limit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.d1r-limit-card{border:1px solid #E5EAE7;border-radius:8px;padding:22px;background:#fff}.d1r-limit-heading{display:flex;gap:12px;align-items:baseline;margin-bottom:22px}.d1r-limit-heading h4{font-size:17px;line-height:1.5;margin:0;color:#26312B}.d1r-limit-number{font-weight:700;color:#14633F}.d1r-boundary{display:grid;gap:12px}.d1r-boundary>div{padding:14px;background:#F4F8F5;border-left:3px solid #A9CDB8}.d1r-boundary>div:last-child{background:#FAFAFA;border-left-color:#ADB5BD}.d1r-boundary span{display:block;font-size:10px;letter-spacing:.06em;margin-bottom:5px}.d1r-boundary strong{font-size:15px;color:#26312B}.d1r-limit-card ul{padding-left:18px;margin:18px 0 0}.d1r-limit-card li{font-size:13px;line-height:1.7;margin:8px 0}.d1r-sample-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:24px 0}.d1r-sample-strip>div{display:flex;flex-direction:column;gap:8px;padding:12px 8px;background:#F4F8F5;border-radius:5px}.d1r-sample-strip strong{font-size:22px;color:#14633F}.d1r-sample-strip span,.d1r-limit-note{font-size:12px;line-height:1.6}.d1r-limit-emphasis{padding-top:16px;margin-top:16px;border-top:1px solid #E5EAE7;font-size:13px;font-weight:600;line-height:1.7;color:#26312B}.d1r-association{display:flex;align-items:center;gap:12px;min-height:74px;padding:16px;background:#F4F8F5;text-align:center}.d1r-association span{flex:1;font-size:14px}.d1r-association strong{font-size:25px;color:#14633F}.d1r-fold-label{font-size:13px}.d1r-folds{display:flex;flex-wrap:wrap;gap:7px;margin:16px 0 24px}.d1r-folds span{padding:9px 10px;background:#F4F8F5;border:1px solid #A9CDB8;border-radius:4px;font-size:12px}.d1r-future-boundary{display:flex;flex-direction:column;gap:6px;padding:14px;border:1px dashed #ADB5BD;font-size:13px}.d1r-limit-footer{margin:22px 0;font-size:12px;line-height:1.8;color:#52685B}@media(max-width:760px){.d1r-limit-grid{grid-template-columns:1fr}.d1r-sample-strip strong{font-size:19px}}
  .d1r-page .d1r-research-bridge{margin-top:32px}.d1r-research-bridge>.d1r-limitations{margin-top:20px}.d1r-bridge-heading{margin:32px 0 24px;padding-top:26px;border-top:1px solid #E5EAE7}.d1r-bridge-heading>span,.d1r-bridge-kicker{font-size:11px;letter-spacing:.07em;font-weight:700;color:#52685B}.d1r-bridge-heading h4{font-size:22px;line-height:1.5;color:#26312B;margin:10px 0}.d1r-bridge-grid{display:grid;grid-template-columns:1fr .8fr 1fr;gap:20px;align-items:stretch}.d1r-bridge-node{padding:24px 22px;background:#F4F8F5;border:1px solid #D8E5DC;border-radius:8px}.d1r-bridge-node h4{font-size:19px;line-height:1.5;margin:12px 0;color:#26312B}.d1r-bridge-unit{font-size:12px;line-height:1.6;color:#52685B}.d1r-bridge-node ul{padding-left:18px;margin:22px 0 0}.d1r-bridge-node li{font-size:14px;line-height:1.7;margin:8px 0}.d1r-bridge-destination{border-top:3px solid #14633F}.d1r-bridge-gap{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:20px 6px;text-align:center;font-size:13px;line-height:1.7;color:#52685B}.d1r-bridge-gap strong{font-size:18px;color:#14633F}.d1r-bridge-arrow{font-size:32px;line-height:1;color:#14633F}.d1r-bridge-caution{margin-top:26px;padding:18px 20px;background:#FAFAFA;border-radius:6px}.d1r-bridge-caution strong{display:block;font-size:13px;color:#52685B}.d1r-bridge-caution>div{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:12px;font-size:12px;color:#52685B}@media(max-width:760px){.d1r-bridge-grid{grid-template-columns:1fr}.d1r-bridge-arrow{transform:rotate(90deg)}.d1r-bridge-gap{padding:12px}}
+ .d1r-page .d1r-start-logic{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin:20px 0 26px;font-size:13px;color:#52685B}.d1r-start-logic span{padding:10px 14px;background:#F4F8F5;border-radius:5px}.d1r-start-logic strong{color:#14633F}.d1r-page .d1r-story-next{display:flex;flex-direction:column;gap:10px;margin:26px 0;padding:22px;border-left:3px solid #14633F;background:#F4F8F5}.d1r-story-next strong{font-size:17px;color:#26312B}.d1r-story-next span{font-size:13px;line-height:1.7;color:#52685B}.d1r-story-next a{align-self:flex-start;font-size:13px;font-weight:600;color:#14633F;margin-top:4px}
+ .d1r-page details.d1r-eda-detail>summary{display:flex;align-items:center;justify-content:space-between;gap:20px;list-style:none;min-height:54px;padding:15px 18px;border:1px solid #D8E5DC;border-radius:7px;background:#F4F8F5;margin-bottom:0;color:#14633F;cursor:pointer;line-height:1.6}.d1r-page details.d1r-eda-detail>summary::-webkit-details-marker{display:none}.d1r-page details.d1r-eda-detail>summary::marker{content:none}.d1r-page details.d1r-eda-detail>summary::after{content:"";display:block;flex-shrink:0;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);margin-right:3px}.d1r-page details.d1r-eda-detail[open]>summary{margin-bottom:22px;background:#EDF5EF}.d1r-page details.d1r-eda-detail[open]>summary::after{transform:rotate(45deg)}.d1r-page details.d1r-eda-detail>summary:hover{background:#E7F1EA;border-color:#A9CDB8}.d1r-page details.d1r-eda-detail>summary:focus-visible{outline:2px solid #14633F;outline-offset:3px}
+ .d1r-page .d1r-role{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;color:#52685B;margin:0 0 18px}.d1r-used-vs-context{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}.d1r-used-vs-context>div{padding:16px 18px;background:#F4F8F5;display:flex;flex-direction:column;gap:8px}.d1r-used-vs-context span{font-size:13px;line-height:1.6;color:#52685B}.d1r-rq-timeline{display:grid;grid-template-columns:1fr auto 1.1fr;gap:18px;align-items:center;margin:24px 0}.d1r-rq-phase{padding:22px;background:#F4F8F5;border:1px solid #D8E5DC;border-radius:8px}.d1r-rq-phase h4{font-size:18px;margin:10px 0 18px}.d1r-rq-phase>span{font-size:12px;color:#52685B}.d1r-rq-days{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0}.d1r-rq-days span{padding:10px;background:#E5EAE7;border-radius:4px;font-size:12px}.d1r-rq-days span.on{background:#14633F;color:white}.d1r-rq-value{font-size:19px;color:#14633F;font-weight:700;margin:16px 0}.d1r-rq-arrow{font-size:28px;color:#14633F}.d1r-rq-markets{font-size:13px;line-height:1.8;margin:14px 0}.d1r-rq-markets strong{display:block;color:#14633F}.d1r-cohort-strip{display:flex;flex-wrap:wrap;gap:10px 22px;padding:18px;margin:24px 0;background:#FAFAFA;font-size:12px;color:#52685B}.d1r-cohort-strip strong{color:#26312B}.d1r-cohort-strip span:last-child{flex-basis:100%}.d1r-firstweek-split{margin:30px 0}.d1r-firstweek-split .d1r-used-vs-context strong{font-size:25px;color:#14633F}@media(max-width:760px){.d1r-used-vs-context,.d1r-rq-timeline{grid-template-columns:1fr}.d1r-rq-arrow{transform:rotate(90deg);text-align:center}}
+ .d1r-page .d1r-research-questions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:26px 0}.d1r-research-questions>div{display:flex;flex-direction:column;gap:12px;padding:20px;background:#F4F8F5;border-radius:6px}.d1r-research-questions strong{font-size:15px;color:#14633F}.d1r-research-questions span{font-size:13px;line-height:1.7;color:#52685B}@media(max-width:760px){.d1r-page .d1r-research-questions{grid-template-columns:1fr}}
  .d1r-page .d1r-eda-lead{color:#52685B;margin:0 0 24px;font-size:16px;max-width:760px}
  .d1r-page .d1r-eda-message{display:flex;flex-direction:column;gap:6px;padding:16px 20px;border-left:3px solid #14633F;background:#F4F8F5;margin:16px 0}
  .d1r-page .d1r-early-summary{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}.d1r-early-card{padding:20px;background:#F4F8F5;border:1px solid #E5EAE7;border-radius:8px}.d1r-early-card h4{font-size:16px;margin:0 0 18px;color:#26312B}.d1r-early-comparison{display:flex;align-items:center;gap:24px}.d1r-early-comparison>div{display:flex;flex-direction:column;gap:7px}.d1r-early-comparison strong{font-size:30px;line-height:1.2;color:#14633F}.d1r-early-label,.d1r-early-vs,.d1r-early-note,.d1r-early-scope{font-size:12px;color:#52685B}.d1r-early-note{display:block;margin-top:12px}.d1r-early-scope{grid-column:1/-1}@media(max-width:700px){.d1r-page .d1r-early-summary{grid-template-columns:1fr}}
@@ -75,36 +93,55 @@ data1_ui<-function(){
  tabsetPanel(id='d1r_page',type='pills',selected='eda',
  tabPanel('EDA',value='eda',
  tabsetPanel(id='d1r_eda',
-  tabPanel('Data Coverage',d1r_block('1. Missing chart data is not a track leaving the chart',
-   p(class='d1r-eda-lead','Check which days were observed before counting how long a track stayed.'),
-   fluidRow(column(7,selectizeInput('d1r_countries','Markets to display: Up to 8',d1r_choices,c('us','gb','jp','vn'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button')))),column(5,dateRangeInput('d1r_dates','Observation period',start='2017-01-01',end='2018-12-31',min='2017-01-01',max='2018-12-31',language='en'))),
-   actionButton('d1r_clear','Clear selection'),actionButton('d1r_reset','Restore default markets'),
+  tabPanel('Data Check',d1r_block('1. Check the records before counting chart days',
+   p(class='d1r-eda-lead','An unobserved chart day is unknown, not evidence that a track left the chart.'),
    uiOutput('d1r_calendar_ui'),
-   div(class='d1r-eda-message',strong('Read the gaps correctly'),span('Blue = observed entries; grey = unobserved days; dotted line = 200 entries')),
-   tags$details(class='d1r-eda-detail',tags$summary('Method & selected sample'),d1r_facts('Selected sample'=textOutput('d1r_calendar_meta'),'Filters'='Market and date controls → this chart only','Missing days'='Unknown; not zero; lines stop at gaps'),d1r_coverage_demo()))),
-  tabPanel('Market Differences',d1r_block('2. The same stream count can mean different things across markets',
-   p(class='d1r-eda-lead','Switch between absolute streams and a track’s share of its daily chart.'),
-   selectizeInput('d1r_market','Markets to compare',d1r_choices,c('us','gb','br','jp'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button'))),
-   radioButtons('d1r_metric','Popularity measure',c('Streams'='mean_streams','Share of chart streams'='mean_share'),inline=TRUE),
-   plotlyOutput('d1r_market_plot',height='420px'),
-   div(class='d1r-eda-message',strong('Why this matters for RQ1'),span('Starting popularity and the initial market need to be considered together.')),
-   tags$details(class='d1r-eda-detail',tags$summary('Method & market summary'),
-    d1r_facts('Period'='2017–2018','Aggregation'='Mean streams or daily chart share, by market and rank','Filters'='Selected markets + popularity measure: No date filter','RQ1 uses'='log(first-day streams) + initial-market fixed effects; chart share is EDA only'),tableOutput('d1r_market_table')))),
-  tabPanel('Early Popularity',d1r_block('3. A strong start: longer chart activity, or wider reach?',
-   p(class='d1r-eda-lead','Compare two later outcomes against the same early popularity measure.'),
-   radioButtons('d1r_initial','Early observation window',c('Day one'=1,'First seven days'=7),inline=TRUE),
-   fluidRow(column(6,plotlyOutput('d1r_pop_days',height='360px')),column(6,plotlyOutput('d1r_pop_markets',height='360px'))),
-   uiOutput('d1r_early_message'),
-   tags$details(class='d1r-eda-detail',tags$summary('Method & observation windows'),d1r_facts('Sample'=textOutput('d1r_pop_meta'),'Rank scale'='Closer to 0 → higher rank','Day-one inputs'='Later outcomes: days 2–90','First-week inputs'='Later outcomes: days 8–90','Interpretation'='Descriptive all-track comparison; different future windows; separate from the new-release RQ cohort')))),
-  tabPanel('Longevity & Spread',d1r_block('4. Staying on a chart and reaching new countries are different outcomes',
-   p(class='d1r-eda-lead','Separate total country reach from countries entered after the first week.'),
-   plotlyOutput('d1r_longevity',height='400px'),
-   div(class='d1r-eda-message',strong('The question for RQ1–3'),span('Does first-week persistence tell us about later diffusion beyond the starting conditions?')),
-   tags$details(class='d1r-eda-detail d1r-spacious',tags$summary('Method & definitions'),
-    d1r_facts('Chart sample'='34,008 tracks: Same 90-day follow-up','Total reach'='All countries entered by day 90','Later reach'='Countries first entered on days 8–90','Interpretation'='Descriptive comparison: Not a causal effect'),d1r_duration_demo(),h4('Definitions across the full observed data'),tableOutput('d1r_definitions'),span(class='d1r-result-tag','Definitions table: full observed sample, beyond the 90-day cohort')),
-   tags$details(class='d1r-eda-detail d1r-spacious',tags$summary('Supporting comparison: Mean and median country reach'),
-    div(class='d1r-support-chart',h4('Country reach by chart-activity group'),div(class='d1r-chart-key',span(span(class='d1r-key-swatch mean'), 'Mean'),span(span(class='d1r-key-swatch median'), 'Median')),plotlyOutput('d1r_recon',height='420px')),div(class='d1r-support-table',tableOutput('d1r_recon_table')),d1r_facts('Mean'='Increases across activity groups','Median'='One country in every group','Read together'='A small number of widely diffused tracks can raise the mean'))),
-   tags$details(class='d1r-eda-detail d1r-case-study',tags$summary('Explore two songs: Similar starts, different journeys'),d1r_pair_ui(),d1r_facts('Similar start'='Same first market: Nearby starting ranks','Different outcome'='Later country reach','Next step'='RQ1–3 examine the relationship in a larger new-release cohort'))))),
+   div(class='d1r-eda-message',strong('Observed absence ≠ missing observation'),span('Blue: recorded chart entries; grey: unobserved days.')),
+   tags$details(class='d1r-eda-detail',tags$summary('Coverage filters & data details'),
+    fluidRow(column(7,selectizeInput('d1r_countries','Markets to display: Up to 8',d1r_choices,c('us','gb','jp','vn'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button')))),column(5,dateRangeInput('d1r_dates','Observation period',start='2017-01-01',end='2018-12-31',min='2017-01-01',max='2018-12-31',language='en'))),
+    actionButton('d1r_clear','Clear selection'),actionButton('d1r_reset','Restore default markets'),
+    d1r_facts('Selected sample'=textOutput('d1r_calendar_meta'),'Filters'='Market and date controls affect this chart only','Missing days'='Unknown; not zero; lines stop at gaps'),d1r_coverage_demo(),
+    h4('Measure definitions in the full observed data'),tableOutput('d1r_definitions'),span(class='d1r-result-tag','Full observed data; different from the RQ new-release cohort')),
+   actionLink('d1r_check_next','Next: consider the starting conditions →'))),
+  tabPanel('Starting Conditions',d1r_block('2. Consider differences at the starting point',
+   p(class='d1r-eda-lead','Streaming scale differs by market. The RQ models consider starting conditions alongside persistence.'),
+   div(class='d1r-separated-chart',h4('Average popularity by original chart rank'),
+    span(class='d1r-early-note','2017–2018 daily chart averages; market context, not a day-one model result.'),
+    uiOutput('d1r_market_legend'),plotlyOutput('d1r_market_plot',height='420px')),
+   h4('Conditions considered in RQ1–3'),
+   div(class='d1r-start-logic',span('Day-one streams'),span('Initial market'),span('Artist history'),span('Label')),
+   span(class='d1r-early-note','The market comparison illustrates scale differences; it does not test every model control.'),
+   tags$details(class='d1r-eda-detail',tags$summary('Market selection & method'),
+    selectizeInput('d1r_market','Markets to compare',d1r_choices,c('us','gb','br','jp'),multiple=TRUE,options=list(maxItems=8,plugins=list('remove_button'))),
+    d1r_facts('Period'='2017–2018','Main chart'='Mean streams at each original rank, by market','Filter scope'='Selected markets affect both market comparison plots; no date filter','Model use'='log(first-day streams) + initial-market fixed effects; artist history and label enter later adjustments'),tableOutput('d1r_market_table')),
+   tags$details(class='d1r-eda-detail',tags$summary('Additional exploration: chart-share normalisation'),
+    span(class='d1r-result-tag','Context only: this normalised measure is not used in the RQ models.'),
+    uiOutput('d1r_market_share_legend'),plotlyOutput('d1r_market_share_plot',height='400px')),
+   tags$details(class='d1r-eda-detail',tags$summary('Additional exploration: early popularity patterns'),
+    h4('First-week popularity and days 8–90 outcomes'),
+    span(class='d1r-result-tag','34,008-track descriptive cohort; popularity is not the first-market persistence input.'),
+    fluidRow(column(6,plotlyOutput('d1r_pop_days',height='360px')),column(6,plotlyOutput('d1r_pop_markets',height='360px'))),uiOutput('d1r_early_message'),
+    tags$details(class='d1r-eda-detail',tags$summary('Optional background: day-one popularity'),
+     span(class='d1r-result-tag','Day-one inputs; days 2–90 outcomes. Different windows are not prediction-score comparisons.'),
+     fluidRow(column(6,plotlyOutput('d1r_dayone_days',height='340px')),column(6,plotlyOutput('d1r_dayone_markets',height='340px'))),uiOutput('d1r_dayone_message')),
+    d1r_facts('Sample'=textOutput('d1r_pop_meta'),'Rank scale'='Closer to 0 means a higher rank','Interpretation'='Descriptive means; separate from adjusted new-release RQ analyses')),
+   div(class='d1r-story-next',strong('Does persistence add information beyond starting conditions?'),actionLink('d1r_early_next','Next: define the research design →')))),
+  tabPanel('Research Design',d1r_block('3. Separate first-week information from later outcomes',
+   p(class='d1r-eda-lead','Measure days in the first market on days 1–7, then examine additional country entry on days 8–90.'),
+   d1r_rq_timeline(),
+   div(class='d1r-cohort-strip',strong(sprintf('%s new releases',fmt_int(W$n))),span(sprintf('%s tracks in adjusted / prediction comparisons',fmt_int(W$n_same))),span('Separate from the 34,008-track descriptive EDA cohort')),
+   div(class='d1r-firstweek-split',h4('Why consider first-week diffusion separately?'),
+    div(class='d1r-used-vs-context',
+     div(strong(fmt_int(W$early$n[2])),span('Entered another country on days 2–7')),
+     div(strong(fmt_int(W$early$n[1])),span('No new-country entry on days 2–7'))),
+    span(class='d1r-early-note','Full new-release cohort. RQ2 repeats the adjusted analysis without first-week diffusers.')),
+   div(class='d1r-research-questions',
+    div(strong('RQ1: Association'),span('Does the association remain after adjustment?')),
+    div(strong('RQ2: Early diffusion'),span('What changes without first-week diffusers?')),
+    div(strong('RQ3: Prediction'),span('Does persistence add predictive information?'))),
+   tags$details(class='d1r-eda-detail d1r-spacious',tags$summary('Method & variable definitions'),
+    d1r_facts('RQ input X'='Days appearing in the first country during days 1–7; range 1–7','Count outcome'='Countries first entered on days 8–90; excludes all countries entered by day 7','Binary outcome'='Whether at least one new country was entered on days 8–90','Illustration'='A fictional timeline for explaining definitions, not an actual track'),d1r_duration_demo()),
+   actionLink('d1r_rq_next','Continue to RQ1–3 →'))))),
  tabPanel('RQ1 · RQ2 · RQ3',value='analysis',d1r_rq_ui()),
  tabPanel('Audio Features',value='audio',d1r_audio_ui()),
  tabPanel('Research Findings',value='results',
@@ -178,7 +215,7 @@ data1_server<-function(input,output,session){
  observeEvent(input$d1r_clear,updateSelectizeInput(session,'d1r_countries',selected=character()))
  observeEvent(input$d1r_reset,updateSelectizeInput(session,'d1r_countries',selected=c('us','gb','jp','vn')))
  output$d1r_calendar_meta<-renderText({x<-calendar();sprintf('Selected markets: %d; market–days: %s; observed market–days: %s',length(unique(x$country)),fmt_int(nrow(x)),fmt_int(sum(x$chart_observed)))})
- output$d1r_calendar_ui<-renderUI(plotlyOutput('d1r_calendar',height=paste0(max(400,160*length(input$d1r_countries)),'px')))
+ output$d1r_calendar_ui<-renderUI(plotlyOutput('d1r_calendar',height=paste0(max(320,115*length(input$d1r_countries)),'px')))
  output$d1r_calendar<-renderPlotly({
   x<-calendar();validate(need(nrow(x)>0,'Select at least one market and a valid date range.'))
   cc<-intersect(input$d1r_countries,unique(x$country))
@@ -193,15 +230,27 @@ data1_server<-function(input,output,session){
   d1r_layout(subplot(plots,nrows=length(plots),shareX=TRUE,titleY=TRUE,margin=.05),'Daily chart entries',d1r_ko(cc[1]))
  })
  market<-reactive({D1R$rank_streams[D1R$rank_streams$country%in%input$d1r_market,]})
- output$d1r_market_plot<-renderPlotly({x<-market();validate(need(nrow(x)>0,'Select at least one market to compare.'));req(input$d1r_metric)
-  p<-plot_ly();for(cc in unique(x$country)){z<-x[x$country==cc,];z<-z[order(z$rank),];p<-add_trace(p,x=z$rank,y=z[[input$d1r_metric]],type='scatter',mode='lines',name=d1r_ko(cc))}
-  d1r_layout(p,'Average popularity by original chart rank',if(input$d1r_metric=='mean_share')'Share of chart streams' else 'Streams')%>%layout(xaxis=list(title='Original chart rank'))
- })
+ market_colors<-c('#3569A8','#D17B32','#35845A','#A54E5E','#8067A9','#3C8D96','#7F7954','#78828C')
+ market_legend<-function(){cc<-unique(market()$country);if(!length(cc))return(NULL);div(class='d1r-chart-key',lapply(seq_along(cc),function(i)span(span(class='d1r-key-line',style=paste0('border-color:',market_colors[i])),d1r_country(cc[i]))))}
+ output$d1r_market_legend<-renderUI(market_legend())
+ output$d1r_market_share_legend<-renderUI(market_legend())
+ market_plot<-function(metric){x<-market();validate(need(nrow(x)>0,'Select at least one market to compare.'))
+  p<-plot_ly();ccs<-unique(x$country);for(i in seq_along(ccs)){cc<-ccs[i];z<-x[x$country==cc,];z<-z[order(z$rank),];p<-add_trace(p,x=z$rank,y=z[[metric]],type='scatter',mode='lines',name=d1r_ko(cc),line=list(color=market_colors[i]))}
+  ylabel<-if(metric=='mean_share')'Share of chart streams' else 'Streams'
+  d1r_layout(p,'',ylabel)%>%layout(showlegend=FALSE,margin=list(t=30,b=100,l=90,r=30),font=list(size=13),xaxis=list(automargin=TRUE,title=list(text='Original chart rank',standoff=28)),yaxis=list(automargin=TRUE,title=list(text=ylabel,standoff=24)))
+ }
+ output$d1r_market_plot<-renderPlotly(market_plot('mean_streams'))
+ output$d1r_market_share_plot<-renderPlotly(market_plot('mean_share'))
  output$d1r_market_table<-renderTable({z<-D1R$markets[D1R$markets$country%in%input$d1r_market,];data.frame(Market=d1r_country(z$country),Tracks=z$unique_tracks,Observed_days=z$observed_days,Min_daily_entries=z$min_daily_rows,Max_daily_entries=z$max_daily_rows)})
- early<-reactive({req(input$d1r_initial);x<-D1R$early_bins;x<-x[x$observation_days==as.integer(input$d1r_initial),];x[order(x$popularity_bin),]})
- for(key in c('days','markets'))local({k<-key;output[[paste0('d1r_pop_',k)]]<-renderPlotly({x<-early();col<-if(k=='days')'mean_future_days' else 'mean_future_markets';label<-if(k=='days')'Later unique active days' else 'Later new countries';p<-plot_ly(x=x$popularity_bin,y=x[[col]],type='scatter',mode='lines+markers',line=list(color='#14633F'),text=paste('Tracks:',x$n),hoverinfo='x+y+text');d1r_layout(p,label,label)%>%layout(xaxis=list(title='Relative-rank bin: Closer to 0 means a higher rank'))})})
- output$d1r_early_message<-renderUI({
-  x<-early();best<-x[which.min(x$popularity_bin),];weak<-x[which.max(x$popularity_bin),];peak<-x[which.max(x$mean_future_markets),]
+ early<-reactive({x<-D1R$early_bins;x<-x[x$observation_days==7L,];x[order(x$popularity_bin),]})
+ dayone<-reactive({x<-D1R$early_bins;x<-x[x$observation_days==1L,];x[order(x$popularity_bin),]})
+ early_plot<-function(x,k){col<-if(k=='days')'mean_future_days' else 'mean_future_markets';label<-if(k=='days')'Later unique active days' else 'Later new countries';p<-plot_ly(x=x$popularity_bin,y=x[[col]],type='scatter',mode='lines+markers',line=list(color='#14633F'),text=paste('Tracks:',x$n),hoverinfo='x+y+text');d1r_layout(p,label,label)%>%layout(xaxis=list(title='Relative-rank bin: Closer to 0 means a higher rank'))}
+ for(key in c('days','markets'))local({k<-key
+  output[[paste0('d1r_pop_',k)]]<-renderPlotly(early_plot(early(),k))
+  output[[paste0('d1r_dayone_',k)]]<-renderPlotly(early_plot(dayone(),k))
+ })
+ early_cards<-function(x,window){
+  best<-x[which.min(x$popularity_bin),];weak<-x[which.max(x$popularity_bin),];peak<-x[which.max(x$mean_future_markets),]
   div(class='d1r-early-summary',
    div(class='d1r-early-card',h4('Later chart activity'),
     div(class='d1r-early-comparison',
@@ -214,9 +263,14 @@ data1_server<-function(input,output,session){
      strong(sprintf('%.2f',peak$mean_future_markets)))),
     span(class='d1r-early-note','Mean new countries: Peak bin differs from highest-rank bin')),
    div(class='d1r-early-scope',sprintf('%s inputs → Days %s–90 outcomes: Descriptive bin averages',
-    if(input$d1r_initial=='1')'Day-one' else 'First-week',if(input$d1r_initial=='1')'2' else '8')))
+    if(window==1L)'Day-one' else 'First-week',if(window==1L)'2' else '8')))
 
- })
+ }
+ output$d1r_early_message<-renderUI(early_cards(early(),7L))
+ output$d1r_dayone_message<-renderUI(early_cards(dayone(),1L))
+ observeEvent(input$d1r_rq_next,updateTabsetPanel(session,'d1r_page',selected='analysis'))
+ observeEvent(input$d1r_early_next,updateTabsetPanel(session,'d1r_eda',selected='Research Design'))
+ observeEvent(input$d1r_check_next,updateTabsetPanel(session,'d1r_eda',selected='Starting Conditions'))
  output$d1r_pop_meta<-renderText({x<-early();paste('Common 90-day EDA cohort:',fmt_int(sum(x$n)),'tracks: Means within early relative-rank bins')})
  output$d1r_longevity<-renderPlotly({z<-D1R$longevity;z$group<-sub('일',' days',z$group,fixed=TRUE);d1r_layout(plot_ly(x=z$group,y=z$mean_total_markets,type='bar',name='Total countries within 90 days',marker=list(color='#A9CDB8'))%>%add_bars(y=z$mean_new8_90,name='New countries on days 8–90',marker=list(color='#14633F'))%>%layout(barmode='group',xaxis=list(categoryorder='array',categoryarray=z$group)),'Different reach measures over the same 90-day follow-up','Mean number of countries')})
  pair<-reactive({req(input$d1r_pair);i<-as.integer(input$d1r_pair);req(i%in%seq_len(nrow(d1r_pairs)));d1r_pairs[i,]})
