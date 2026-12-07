@@ -67,3 +67,5 @@ This section supersedes earlier four-tab layouts. The visible EDA tabs are Data 
 - Research Design: first-market days 1–7 → new countries / any new entry on days 8–90; clearly fictional definition example, actual cohort counts and first-week diffusion counts, and three concise RQ questions. Links move through the three stages and into the unchanged RQ UI.
 
 Checks: original and new outputs render; raw-stream and chart-share series match their respective stored values; empty market selections are handled; all existing filters and data remain; browser verified the three tabs, optional explorations and navigation. Protected audio, Data2, shared main-app code and 2,276 original assets remain unchanged. No model refits.
+
+The market selector is now visible directly above the main chart under Comparison of selected markets. Defaults are unchanged; the chart explicitly represents selected markets only. The method disclosure retains the market table and filter-scope explanation.
