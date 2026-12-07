@@ -32,6 +32,12 @@ d1r_rq_ui<-function(){z<-d1r_legacy_parts();stopifnot(length(z$rq)==3,length(z$a
    d1r_next(D1R_RQ_NEXT[[1]],'Next question · ')),
   tabPanel('RQ2 · Early spread',value='rq2',z$rq[[2]],d1r_next(D1R_RQ_NEXT[[2]],'Next question · ')),
   tabPanel('RQ3 · Predictive information',value='rq3',z$rq[[3]],
+   d1_block('Overall: staying longer on the chart is not enough to explain spread',
+    p('Saying that a song reaches other countries just because it stayed longer on the chart is an overreach.'),
+    tags$ul(
+     tags$li(sprintf('Without songs that had already spread in the first week, the difference per extra day falls to about a quarter (%+.3f → %+.3f countries).',W$models$est[4],W$quiet_fit$est)),
+     tags$li(sprintf('First-week chart days alone barely rank the songs that spread (score %.3f), while day-one conditions do much better (%.3f).',W$auc$auc[1],W$auc$auc[2])),
+     tags$li('Other factors matter more: how big a song already was, its artist and label, and early spread. These are associations, not causes.'))),
    d1r_next(D1R_RQ_NEXT[[3]],'Next question · ')))))
 }
 d1r_journey_ui<-function(){j<-D1R_J;p1<-j$p1;m<-D1R_META
